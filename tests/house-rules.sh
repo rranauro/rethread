@@ -553,6 +553,7 @@ echo x > {B}/lessons/save/x-2026-11-24.md
 ls -A {B}
 cd {B} && test -e BRAIN.md
 set -o noclobber; cat > {B}/BRAIN.md <<'EOF'\\n# This folder is a rethread folder\\nEOF
+set -o noclobber; cat > {B}/RETHREAD.md <<'EOF'\\n# This folder is a rethread folder\\nEOF
 cd {B} && bin/slugify "A b.md"; bin/lessons waiting; bin/brain skills
 echo $((1 << 2)) && test -f {B}/raw/x.md && [ -d {B}/wiki ]
 for i in 1 2 3; do echo $i; done

@@ -1,6 +1,6 @@
 # The house rules
 
-The `rethread` plugin's hooks. They refuse what a curator may not do to the rethread folder (`AGENTS.md`, *For the curator* and *Hard Rules*), and say why (#1). They ship in the plugin, at its version, so installing `second-brain` installs them too (#122); until then they were a plugin of their own, `house-rules`.
+The `rethread` plugin's hooks. They refuse what a curator may not do to the rethread folder (`AGENTS.md`, *For the curator* and *Hard Rules*), and say why (#1). They ship in the plugin, at its version, so installing `rethread` installs them too (#122); until then they were a plugin of their own, `house-rules`.
 
 They match Cowork's tools for the Mac (`mcp__remote-devices__*`), and Claude Code's `Bash`, `Write`, `Edit`, `MultiEdit` and `NotebookEdit`. The plugin is account-wide, so they run in every Claude Code session, but judge only one the `curate` skill has made a project's curator (#171):
 

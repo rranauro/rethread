@@ -17,6 +17,7 @@ mkdir -p "$dest"
 dest="$(cd "$dest" && pwd -P)"
 # The name says which folder it came from (#94). What comes before the _ is the
 # whole name of a backup taken before that, so one listing finds and sorts both.
+# The second-brain- prefix stays after the rename (#6) for the same reason.
 # Filing takes one per conclusion, often within a second: number it, never overwrite.
 folder="${ROOT##*/}" stem="$dest/second-brain-$(date +%Y-%m-%d-%H%M%S)" n=2
 out="${stem}_$folder.tgz"
