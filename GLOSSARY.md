@@ -1,0 +1,67 @@
+# Glossary
+
+The words every role uses for the brain's things. Each one means what it says here and nothing else.
+
+**Owner**: The one person a brain serves: whose thinking it keeps, and whose yes its rules ask for. Whoever speaks in a session of the brain is taken to be its owner.
+_Avoid_: user (whoever is typing, in any session), client (the owner's customers), the owner's name
+
+**Curator**: A session working on the owner's content for one of the brain's projects, in Cowork or Claude Code.
+
+**Maintainer**: A session changing how the brain runs, in the brain's development repository.
+_Avoid_: "Cowork" or "Claude Code" as names for either role.
+
+**Entry**: One file in `wiki/`, covering one topic, written by filing and never by hand.
+_Avoid_: note, page, article
+
+**Raw file**: Anything dropped into `raw/`, whatever its kind: something typed, a link, a transcript. Once moved, it is an **archived raw file**. `note-` and `yt-` are filename prefixes, not kinds of thing.
+_Avoid_: note, item, capture (capture is the act, not the thing)
+
+**Conclusion**: Something the owner settled in conversation (a decision, a position, or an answer to an open question) and agreed to save as a raw file.
+_Avoid_: note, takeaway, learning (that is kept without being settled)
+
+**Learning**: Something the owner took from a source and agreed to keep, without settling what they think or will do about it. It is labelled as learned, names its source, and is dated when the source said it. A later conclusion may settle it.
+_Avoid_: takeaway, conclusion, lesson
+
+**Lesson**: Something doing the work taught about how to do it better, that the owner agreed to keep. It belongs to the skill for that work, and carries no client or project details. It is the owner's content, an overlay on the plugin's skill that keeps winning over it across plugin updates until the owner retires it.
+_Avoid_: learning (that comes from a source), conclusion
+
+**Source**: A raw file that is neither a conclusion nor a learning: material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner saved for a reason. Its claims are dated when the source said them, and they go stale.
+_Avoid_: note, raw (`raw/` is where it waits, not what it is)
+
+**Distilling**: Cutting one source down around the owner's reason for saving it, with every claim dated when the source said it, into a distilled source. The close of a conversation does it; translate never does.
+_Avoid_: translating, filing (a conclusion or a learning is filed, a source is distilled)
+
+**Distilled source**: One file in `sources/`, made by distilling one source. Someone else's claims, never part of the wiki (`SOURCES.md`).
+_Avoid_: note, entry (an entry is in `wiki/` and holds what the owner settled or learned)
+
+**Filing**: Putting a conclusion or a learning where it belongs: into the entry it bears on, and, for a conclusion that is a decision, under the project README's *Decisions*.
+_Avoid_: translating (a source is distilled, a conclusion or a learning is filed)
+
+**Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position, an answer or a learning goes into the entry it bears on.
+_Avoid_: using "decision" for any conclusion
+
+**Cowork session**: A conversation in Cowork. It runs in Anthropic's cloud, whichever client app it was opened from.
+_Avoid_: chat session, local session
+
+**Code session**: A Claude Code session, from the Code tab or the terminal. A **Mac Code session** runs on the Mac; a **cloud Code session** runs in Anthropic's cloud, which holds no content.
+_Avoid_: Cowork code session
+
+**Client app**: The app and device the owner types into. It never defines a kind of session.
+_Avoid_: client (the owner's customers), surface, platform
+
+**Desktop**: The Claude desktop app, as a client app, on the Mac that holds the brain.
+_Avoid_: local (a Cowork session on desktop is not local)
+
+**Host**: Where a session's hooks and its own tools run: the Mac, or Anthropic's cloud.
+_Avoid_: environment, "cloud" as the opposite of desktop
+
+**Reach**: Whether a session can use the brain's content on the Mac: **direct** (it runs there), **bridged** (through the open desktop app, to what the owner has allowed) or **none**.
+_Avoid_: access, online, connected
+
+**Carried**: Arrives with the session, reach or not, such as an account skill, a plugin, or a project's Instructions line.
+
+**Reached**: Read from the brain folder, so it needs reach, such as `AGENTS.md`, `prompts/`, or a project's `INSTRUCTIONS.md`.
+
+**Brain folder**: The folder on the owner's Mac that holds one brain. It is named `second-brain` or `second-brain-<suffix>` (`second-brain-studio`, say), chosen by the owner and changeable within that pattern, may be anywhere, and is known by the `BRAIN.md` that setup writes at its top, not by its name or its `AGENTS.md`.
+
+**Release**: The commit on `main` that sets the `second-brain` plugin's next version after a change to the plugin has merged. Only the release workflow makes one; a PR never sets the version.

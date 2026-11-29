@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Makes the brain folder's scripts/ a copy of these, the plugin's (#121). A
+# session runs the brain's scripts from that copy, and the copy is stamped by
+# VERSION, the plugin's version. Where the copy's VERSION is this one's, nothing is
+# copied. Otherwise every file here is copied byte for byte, each checked, and
+# VERSION last, so a copy that stops partway still reads as stale and is made
+# again. Files the plugin no longer has are left: no instruction runs them.
+#
+#   bash <plugin>/scripts/copy-scripts <brain folder>
+#
+# For where the plugin's folder and the brain folder are on one machine: Claude
+# Code on the Mac, and the tests. A Cowork session follows the same steps with
+# its own tools (AGENTS.md, Scripts).
+set -euo pipefail
+
+CDPATH=
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+die() { echo "copy-scripts: $*" >&2; exit 1; }
+[ $# -eq 1 ] || die "usage: bash <plugin>/scripts/copy-scripts <brain folder>"
+[ -d "$1" ] || die "no such folder: $1; nothing copied"
+COPY="$(cd "$1" && pwd -P)/scripts"
+[ "$COPY" != "$HERE" ] || die "$COPY is the plugin's own folder; nothing copied"
+
+want="$(cat "$HERE/VERSION")"
+have="$(cat "$COPY/VERSION" 2>/dev/null || true)"
+if [ "$have" = "$want" ]; then
+  echo "scripts/ is up to date ($want)"
+  exit 0
+fi
+
+# Each file is written beside its place and renamed into it, so a script another
+# session is running is never seen half written, and two sessions copying at once
+# leave whole files either way: both write the same bytes, and VERSION is last.
+copy() {
+  local tmp="$COPY/.$1.$$"
+  cp -p "$HERE/$1" "$tmp"
+  cmp -s "$HERE/$1" "$tmp" || { rm -f "$tmp"; die "scripts/$1 does not match the plugin's; left unstamped"; }
+  mv -f "$tmp" "$COPY/$1"
+}
+mkdir -p "$COPY"
+rm -f "$COPY/VERSION"  # until the copy is whole, it is stale
+for f in "$HERE"/*; do
+  [ -f "$f" ] && [ "${f##*/}" != VERSION ] && copy "${f##*/}"
+done
+copy VERSION
+echo "copied scripts/ $want (was ${have:-none})"

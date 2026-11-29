@@ -1,0 +1,18 @@
+name: tests
+
+on:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tests/save-skill.sh compares the plugin with main
+      # The names what the plugin ships is checked for (bin/leaks.py, #161).
+      # A PR from a fork gets none, and the check then says it skipped them.
+      - run: bin/test
+        env:
+          BRAIN_NAMES: ${{ secrets.BRAIN_NAMES }}

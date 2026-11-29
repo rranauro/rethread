@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Runs every tests/*.sh and fails if any one of them fails. This is the one list
+# of tests: the GitHub workflow, kit's ship gate and the maintainer before a
+# commit all run it, so a new tests/*.sh reaches all three (#47).
+#
+#   bin/test          run every tests/*.sh
+#   bin/test <dir>    run every *.sh in another directory
+set -uo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIR="${1:-$REPO/tests}"
+
+failed=()
+shopt -s nullglob
+for t in "$DIR"/*.sh; do
+  rel="${t#"$REPO"/}"
+  printf '=== %s\n' "$rel"
+  bash "$t" || failed+=("$rel")
+done
+
+echo
+if [ "${#failed[@]}" -eq 0 ]; then echo "every test passed"; exit 0; fi
+printf 'FAILED %s\n' "${failed[@]}"
+exit 1

@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Sets the second-brain plugin's version after a change to it merges (#136).
+
+A PR leaves the version alone. The release workflow runs this on main: if the
+plugin changed since its last release, it raises the minor version, writes the
+same number into plugin.json, every skill's "This is version" line and
+scripts/VERSION, and commits that as one release commit. Pushing it is the
+workflow's. It decides from main's history, not from what was pushed, so a run
+that failed or was skipped is caught by the next, and a run with nothing to
+release does nothing.
+
+    bin/release                 release, if the plugin changed since the last one.
+                                The workflow's: it refuses off main
+    bin/release --check <base>  fail if this branch changed the version from its
+                                merge-base with <base>, as a PR must not, or if a
+                                stamp disagrees (a skill new since then may state
+                                an older version: the next release restamps it)
+    bin/release --stamps        list every version the plugin states, and fail if
+                                one isn't plugin.json's
+
+A skill's stamp is its "This is version X.Y.Z" line, which a release rewrites;
+any other version it cites is prose. Run it from anywhere in the repository.
+"""
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+PLUGIN = "plugins/second-brain"
+META = f"{PLUGIN}/.claude-plugin/plugin.json"
+VERSION = f"{PLUGIN}/scripts/VERSION"
+STAMP_LINE = re.compile(r"This is version (\d+\.\d+\.\d+)")
+TOP = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TOP / PLUGIN / "scripts"))
+import frontmatter  # noqa: E402
+import leaks  # noqa: E402
+
+
+def git(*args, check=True):
+    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    if check and r.returncode != 0:
+        sys.exit(f"release: git {' '.join(args)}: {r.stderr.strip()}")
+    return r
+
+
+def version_of(text):
+    return json.loads(text)["version"]
+
+
+def version_at(rev):
+    """plugin.json's version at a commit, or None where it has none."""
+    r = git("show", f"{rev}:{META}", check=False)
+    return version_of(r.stdout) if r.returncode == 0 else None
+
+
+def last_release():
+    """The newest commit on main's first-parent line that set a new version, and that version."""
+    # -G narrows to commits whose diff against their first parent touches a
+    # "version" line; the comparison below drops one that didn't change it.
+    log = git("log", "--first-parent", "--diff-merges=first-parent",
+              "--format=%H", "-G", '"version"', "HEAD", "--", META).stdout.split()
+    for c in log:
+        v = version_at(c)
+        if v != version_at(f"{c}^"):
+            return c, v
+    sys.exit(f"release: no commit sets a version in {META}")
+
+
+def stamps(files):
+    """Every version the plugin states, as (where, version), from {path: text}.
+
+    The one definition of a stamp: plugin.json's version, each skill's "This is
+    version" line in its body (not its frontmatter), and scripts/VERSION. A skill
+    with no such line is listed with None, so it never matches.
+    """
+    out = [(META, version_of(files[META]))]
+    for path in sorted(f for f in files if f.endswith("/SKILL.md")):
+        found = sorted(set(STAMP_LINE.findall(frontmatter.split(files[path])[1])))
+        out += [(path, v) for v in found] or [(path, None)]
+    out.append((VERSION, files[VERSION].strip()))
+    return out
+
+
+def read(top):
+    paths = [META, VERSION] + [str(s.relative_to(top)) for s in sorted((top / PLUGIN).glob("skills/*/SKILL.md"))]
+    return {p: (top / p).read_text() for p in paths}
+
+
+def off(found, version):
+    return [(where, v) for where, v in found if v != version]
+
+
+def named(wrong):
+    return ", ".join(f"{where} {v or 'states no version'}" for where, v in wrong)
+
+
+def release(top):
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if branch != "main":
+        sys.exit(f"release: only on main, and this is {branch}. A PR leaves the version alone.")
+    last, was = last_release()
+    if git("diff", "--quiet", last, "HEAD", "--", PLUGIN, check=False).returncode == 0:
+        print(f"nothing to release: the plugin hasn't changed since {was}")
+        return
+    # Every owner gets what ships, so nothing of the developer's may (#161).
+    refused = leaks.refusal(top)
+    if refused:
+        sys.exit(f"release: nothing was released, because {refused}")
+    files = read(top)
+    old = version_of(files[META])
+    new = next_minor(old)
+    files[META] = re.sub(r'("version"\s*:\s*")[^"]*(")', rf"\g<1>{new}\g<2>", files[META], count=1)
+    files[VERSION] = new + "\n"
+    for p in files:
+        if p.endswith("/SKILL.md"):
+            files[p] = STAMP_LINE.sub(f"This is version {new}", files[p])
+    wrong = off(stamps(files), new)
+    if wrong:
+        sys.exit(f"release: these wouldn't state {new}, so nothing was written: {named(wrong)}")
+    for p, text in files.items():
+        (top / p).write_text(text)
+    git("add", "--", *files)
+    git("commit", "-q", "-m", f"Release the second-brain plugin as {new}\n\n"
+        f"Set by bin/release after a change to the plugin merged (#136). It was {old}.\n\n"
+        "Affects both roles: every skill the plugin carries states the new version.")
+    print(f"released {new} (was {old})")
+
+
+def next_minor(v):
+    major, minor, _ = (int(n) for n in v.split("."))
+    return f"{major}.{minor + 1}.0"
+
+
+def check(top, base):
+    mb = git("merge-base", "HEAD", base, check=False)
+    if mb.returncode != 0:
+        sys.exit(f"release: no merge-base with {base}")
+    mb = mb.stdout.strip()
+    was = version_at(mb)
+    now = version_of((top / META).read_text())
+    if was != now:
+        print(f"this branch changes the plugin's version from {was} to {now}. A PR leaves it "
+              f"alone: the release workflow sets it on main after the merge (skills/README.md, The plugin).")
+        return 1
+    # A skill the merge-base lacks was stamped before a release that landed
+    # since; the next release restamps it, so only a stamp line is asked of it.
+    def new_since(where):
+        return where.endswith("/SKILL.md") and git("cat-file", "-e", f"{mb}:{where}", check=False).returncode != 0
+    wrong = [(w, v) for w, v in off(stamps(read(top)), now) if v is None or not new_since(w)]
+    if wrong:
+        print(f"these don't state plugin.json's {now}: {named(wrong)}")
+        return 1
+    print(f"the plugin's version is {now}, as at the merge-base, and every stamp agrees")
+    return 0
+
+
+def list_stamps(top):
+    found = stamps(read(top))
+    for where, v in found:
+        print(f"{v} {where}")
+    wrong = off(found, found[0][1])
+    if wrong:
+        print(f"these don't state plugin.json's {found[0][1]}: {named(wrong)}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def main(argv):
+    top = pathlib.Path(git("rev-parse", "--show-toplevel").stdout.strip())
+    if not argv:
+        release(top)
+        return 0
+    if argv == ["--stamps"]:
+        return list_stamps(top)
+    if argv[0] == "--check" and len(argv) == 2:
+        return check(top, argv[1])
+    sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

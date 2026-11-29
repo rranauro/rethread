@@ -1,0 +1,30 @@
+.DS_Store
+raw
+archive
+wiki
+/sources
+/lessons
+# Who this install's owner is (AGENTS.md, For the curator).
+/OWNER.md
+# What marks this folder as a brain (bin/brain setup, #93): a clone or a worktree has none.
+/BRAIN.md
+# The brain folder's copy of the plugin's scripts, which sessions run (#121;
+# AGENTS.md, Scripts). Its master is plugins/second-brain/scripts/.
+/scripts/
+plans
+tickets
+site
+# The lock and in-brain backups of filing and distilling (scripts/filing).
+.filing.lock*
+backups
+# A project (its instructions, state, decisions, outputs) may hold PII, so it stays
+# on disk. Intake's instructions and the recipe for a project are shared rules
+# (INTAKE.md, prompts/adding-a-project.md), so nothing in projects/ is tracked (#163).
+/projects/
+# Where a Cowork session saves a file it attaches for the owner (seen in #2's runs).
+/Claude outputs/
+# What Python compiles when a helper imports another (a Cowork session leaves
+# it in bin/).
+__pycache__/
+# Per-person Claude Code settings: one developer's own tooling (#143).
+/.claude/settings.local.json

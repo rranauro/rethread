@@ -1,0 +1,1 @@
+- [Renewal terms from the host](email-renewal-terms-2026-11-02.md) — the plan renews at the same price · captured 2026-11-02

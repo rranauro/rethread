@@ -1,0 +1,55 @@
+name: release
+
+# Sets the second-brain plugin's next version after a change to it merges (#136).
+# A PR leaves the version alone; bin/release decides from main's history whether
+# the plugin changed since its last release, and commits the release if so. That
+# commit goes straight to main (CLAUDE.md names the exception), pushed as the
+# deploy key in the RELEASE_DEPLOY_KEY secret: the main ruleset refuses the
+# built-in token and lets deploy keys bypass it (#155). The secret belongs to the
+# versioning environment, whose only deployment branch is main, so a workflow run
+# on any other branch can't read it and push past the ruleset (#160). Unlike the
+# token's, that push starts this workflow again, and that run releases nothing,
+# since the release it pushed is the last one in main's history.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The token only reads: the deploy key pushes.
+permissions:
+  contents: read
+
+# One at a time, queued rather than cancelled. A run whose push is refused,
+# because main moved meanwhile, fails, and the run that move started releases.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: versioning
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}  # origin is then SSH, as this key
+          fetch-depth: 0  # bin/release reads main's history back to the last release
+      - name: Release, if the plugin changed
+        env:
+          HAS_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY != '' }}
+          # What bin/release checks what ships for (#161). Without it, it refuses.
+          BRAIN_NAMES: ${{ secrets.BRAIN_NAMES }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          before="$(git rev-parse HEAD)"
+          bin/release
+          if [ "$(git rev-parse HEAD)" = "$before" ]; then exit 0; fi
+          # Without the key, checkout used the read-only token, which can't push.
+          if [ "$HAS_DEPLOY_KEY" != true ]; then
+            echo "::error::No RELEASE_DEPLOY_KEY secret in the versioning environment, so the release can't be pushed. Add a write deploy key and store its private key as that environment's secret (skills/README.md, The plugin)."
+            exit 1
+          fi
+          git push origin HEAD:main

@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# Checks the scripts a curator runs against content (#121): the plugin carries
+# them in its scripts/, a session runs them from a copy in the brain folder's own
+# scripts/, and that copy is stamped by the plugin's scripts/VERSION. A copy with
+# no stamp, or one whose stamp differs from the plugin's, is made again, byte for
+# byte, before any script runs; a copy whose stamp matches is left as it is.
+#
+#   tests/scripts.sh
+set -uo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PLUGIN="$REPO/plugins/second-brain"
+SRC="$PLUGIN/scripts"
+fails=0
+pass() { printf 'ok   %s\n' "$1"; }
+fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
+
+# --- the plugin carries every script a curator runs, and what they import -------
+for s in filing archive-file lessons slugify backup check-wiki check-sources frontmatter.py copy-scripts VERSION; do
+  if [ -f "$SRC/$s" ]; then pass "the plugin carries scripts/$s"
+  else fail "the plugin carries scripts/$s" "missing"; fi
+done
+# tests/save-skill.sh holds VERSION equal to plugin.json's version.
+version="$(cat "$SRC/VERSION" 2>/dev/null)"
+# Only what the maintainer runs is left in bin/.
+for s in filing archive-file lessons slugify frontmatter.py; do
+  if [ -e "$REPO/bin/$s" ]; then fail "bin/ no longer holds $s" "bin/$s is still there: its master is scripts/$s in the plugin"
+  else pass "bin/ no longer holds $s"; fi
+done
+
+# The guard treats a script in a brain folder's copy as the brain's own only if
+# the plugin ships it, so its list is the plugin's scripts a session runs.
+# Files only: a Python that imported frontmatter from the plugin's own folder may
+# have left __pycache__/ there, which copy-scripts never copies.
+shipped="$(cd "$SRC" && for f in *; do [ -f "$f" ] && echo "$f"; done | grep -vx -e VERSION -e frontmatter.py | LC_ALL=C sort | xargs)"
+guarded="$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import brain; print(*sorted(brain.SCRIPTS))' "$PLUGIN/hooks" | tr ' ' '\n' | LC_ALL=C sort | xargs)"
+if [ "$shipped" = "$guarded" ]; then pass "the guard names the scripts the plugin ships, and no others"
+else fail "the guard names the scripts the plugin ships, and no others" "plugin: $shipped / hooks/brain.py: $guarded"; fi
+
+# --- the copy, in a throwaway brain ---------------------------------------------
+S="$(mktemp -d)"
+trap 'rm -rf "$S"' EXIT
+B="$S/brain"
+mkdir -p "$B"
+run() { out="$(bash "$SRC/copy-scripts" "$@" 2>&1)"; status=$?; }
+same() { diff -r -x __pycache__ "$SRC" "$B/scripts" >/dev/null 2>&1; }
+
+run "$B"
+if [ "$status" -eq 0 ] && same; then pass "a folder with no copy gets one, byte for byte"
+else fail "a folder with no copy gets one, byte for byte" "exit $status: $out"; fi
+if [ "$(cat "$B/scripts/VERSION" 2>/dev/null)" = "$version" ]; then pass "the copy is stamped with the plugin's version"
+else fail "the copy is stamped with the plugin's version" "$(cat "$B/scripts/VERSION" 2>/dev/null)"; fi
+case "$out" in *"copied"*"$version"*) pass "it says it copied, and which version" ;;
+  *) fail "it says it copied, and which version" "$out" ;; esac
+
+# A matching stamp copies nothing, even over a file that differs.
+printf '# changed\n' >> "$B/scripts/slugify"
+run "$B"
+if [ "$status" -eq 0 ] && grep -q '# changed' "$B/scripts/slugify"; then pass "a copy whose stamp matches is run as it is"
+else fail "a copy whose stamp matches is run as it is" "exit $status: $out"; fi
+case "$out" in *"up to date"*) pass "it says the copy is up to date" ;;
+  *) fail "it says the copy is up to date" "$out" ;; esac
+
+# A stamp that differs is copied again, the changed file included.
+printf '0.0.1\n' > "$B/scripts/VERSION"
+run "$B"
+if [ "$status" -eq 0 ] && same; then pass "a copy whose stamp differs is copied again"
+else fail "a copy whose stamp differs is copied again" "exit $status: $out"; fi
+case "$out" in *"0.0.1"*) pass "it says which version it replaced" ;;
+  *) fail "it says which version it replaced" "$out" ;; esac
+
+# A copy that died before its stamp was written is copied again.
+rm "$B/scripts/VERSION"
+printf 'half\n' > "$B/scripts/lessons"
+run "$B"
+if [ "$status" -eq 0 ] && same; then pass "a copy with no stamp is copied again"
+else fail "a copy with no stamp is copied again" "exit $status: $out"; fi
+
+# The copy runs from the brain folder, without an execute bit (a Cowork write
+# sets none), and takes that folder for the brain.
+chmod -x "$B/scripts/"*
+mkdir -p "$B/raw" "$B/archive" "$B/lessons/save"
+printf -- '---\ntitle: "x"\ndate: 2026-11-20\nsource: cowork-conversation\nproject: intake\n---\n\nbody\n' > "$B/raw/note-x-2026-11-20.md"
+printf -- '---\ndate: 2026-11-20\n---\n\nA lesson.\n' > "$B/lessons/save/a-lesson.md"
+if [ "$(cd "$B" && python3 scripts/filing waiting)" = "raw/note-x-2026-11-20.md" ]; then pass "filing runs from the copy"
+else fail "filing runs from the copy" "$(cd "$B" && python3 scripts/filing waiting 2>&1)"; fi
+if [ "$(cd "$B" && python3 scripts/lessons waiting)" = "lessons/save/a-lesson.md" ]; then pass "lessons runs from the copy"
+else fail "lessons runs from the copy" "$(cd "$B" && python3 scripts/lessons waiting 2>&1)"; fi
+out="$(cd "$B" && bash scripts/archive-file raw/note-x-2026-11-20.md 2>&1)"
+if [ "$out" = "archive/note-x-2026-11-20.md" ] && [ -f "$B/archive/note-x-2026-11-20.md" ]; then pass "archive-file runs from the copy, and reaches slugify there"
+else fail "archive-file runs from the copy, and reaches slugify there" "$out"; fi
+out="$(cd "$B" && BRAIN_BACKUP_DIR="$S/backups" bash scripts/backup 2>&1)"
+if ls "$S/backups"/second-brain-*_brain.tgz >/dev/null 2>&1; then pass "backup runs from the copy, and names the brain folder"
+else fail "backup runs from the copy, and names the brain folder" "$out"; fi
+if [ ! -e "$B/scripts/__pycache__" ]; then pass "running the copy leaves nothing beside it"
+else fail "running the copy leaves nothing beside it" "scripts/__pycache__ was written"; fi
+
+# A CDPATH naming a folder with a scripts/ of its own sends no script's cd there,
+# and a copy is replaced by renaming a whole file into place, so a script a
+# session is running is never seen half written, and nothing is left beside it.
+other="$S/other"; mkdir -p "$other/scripts"
+printf 'not mine\n' > "$B/scripts/VERSION"
+before="$(ls -i "$B/scripts/lessons" | cut -d' ' -f1)"
+run "$B"
+after="$(ls -i "$B/scripts/lessons" | cut -d' ' -f1)"
+files() { find "$1" -maxdepth 1 -type f | wc -l; }
+if [ "$before" != "$after" ] && same && [ "$(files "$B/scripts")" = "$(files "$SRC")" ]; then
+  pass "a recopy renames whole files into place and leaves nothing beside them"
+else fail "a recopy renames whole files into place and leaves nothing beside them" "inode $before -> $after: $(ls -A "$B/scripts" | xargs)"; fi
+out="$(cd "$B" && CDPATH="$other" BRAIN_BACKUP_DIR="$S/cdpath" bash scripts/backup 2>&1)"
+if ls "$S/cdpath"/second-brain-*_brain.tgz >/dev/null 2>&1; then pass "backup with a CDPATH naming another folder's scripts/ backs up this brain"
+else fail "backup with a CDPATH naming another folder's scripts/ backs up this brain" "$out"; fi
+
+# A fresh brain has none of the content folders, and a backup makes them, as
+# bin/brain's did, so the archive move that follows filing's backup has one.
+F="$S/fresh"; mkdir -p "$F"; bash "$SRC/copy-scripts" "$F" >/dev/null
+(cd "$F" && python3 scripts/filing backup >/dev/null 2>&1)
+if [ -d "$F/raw" ] && [ -d "$F/wiki" ] && [ -d "$F/archive" ] && [ -d "$F/sources" ]; then pass "filing's backup makes the content folders a fresh brain lacks"
+else fail "filing's backup makes the content folders a fresh brain lacks" "$(ls "$F" | xargs)"; fi
+
+# Refused: no folder, or one that isn't there.
+if bash "$SRC/copy-scripts" >/dev/null 2>&1; then fail "copy-scripts needs a brain folder" "ran with none"
+else pass "copy-scripts needs a brain folder"; fi
+if bash "$SRC/copy-scripts" "$S/nowhere" >/dev/null 2>&1; then fail "copy-scripts refuses a folder that isn't there" "it ran"
+else pass "copy-scripts refuses a folder that isn't there"; fi
+
+# --- the instructions name the copy ----------------------------------------------
+# Every file a session reads that runs a curator script names scripts/<script>,
+# never the bin/ or tests/ path it had before.
+readers="AGENTS.md README.md CLAUDE.md WIKI.md SOURCES.md GLOSSARY.md prompts plugins/second-brain/skills plugins/second-brain/hooks INTAKE.md skills/README.md templates .claude/skills"
+old="$(cd "$REPO" && grep -rnE 'bin/(filing|archive-file|lessons|slugify|frontmatter\.py)|tests/(wiki|sources)\.sh' $readers 2>/dev/null |
+  grep -vF 'The tests that check real content (`tests/wiki.sh`')"  # the maintainer's tests, named as such
+if [ -z "$old" ]; then pass "no instruction runs a curator script from bin/ or tests/"
+else fail "no instruction runs a curator script from bin/ or tests/" "$old"; fi
+if grep -qF 'scripts/VERSION' "$REPO/AGENTS.md" && grep -qF 'copy-scripts' "$REPO/AGENTS.md"; then
+  pass "AGENTS.md says where the scripts run from, and how the copy is checked"
+else fail "AGENTS.md says where the scripts run from, and how the copy is checked" "no scripts/VERSION or copy-scripts in AGENTS.md"; fi
+# The house rules check the copy, so a session adds no check Cowork can't run (#95).
+section() { awk -v h="## $2" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/$1"; }
+case "$(section AGENTS.md Scripts)" in *'the house rules are the check: add none of your own'*)
+  pass "AGENTS.md Scripts says the house rules are the copy's check" ;;
+  *) fail "AGENTS.md Scripts says the house rules are the copy's check" "not under '## Scripts' in AGENTS.md" ;; esac
+# A Cowork session's shell on the Mac can't see the plugin's folder, which is in its cloud workspace (#151).
+scripts_section="$(section AGENTS.md Scripts)"
+case "$scripts_section" in *"Read the plugin's stamp and files in your cloud workspace"*'never through the shell on the Mac'*)
+  pass "AGENTS.md Scripts says where a Cowork session reads the plugin's stamp" ;;
+  *) fail "AGENTS.md Scripts says where a Cowork session reads the plugin's stamp" "not under '## Scripts' in AGENTS.md" ;; esac
+case "$scripts_section" in *"If you can't read the plugin's stamp there"*"or can't write the copy"*'run no script in this session, and tell the owner why'*)
+  pass "a session that can't read the plugin's stamp runs no script, and says why" ;;
+  *) fail "a session that can't read the plugin's stamp runs no script, and says why" "not under '## Scripts' in AGENTS.md" ;; esac
+case "$(section AGENTS.md Filing)" in *"or one that *Scripts* says runs none"*)
+  pass "Filing's no-helpers path covers a session Scripts says runs none" ;;
+  *) fail "Filing's no-helpers path covers a session Scripts says runs none" "not under '## Filing' in AGENTS.md" ;; esac
+case "$(section AGENTS.md 'For the curator')" in *'an exit status of 0, or output that says so'*'whose result you didn'"'"'t see, is unknown'*'never report it as passed'*)
+  pass "a check is passed only by its result, and one unrun or unseen is never reported as passed" ;;
+  *) fail "a check is passed only by its result, and one unrun or unseen is never reported as passed" "not under '## For the curator' in AGENTS.md" ;; esac
+if grep -qxF '/scripts/' "$REPO/.gitignore"; then pass "the copy is gitignored"
+else fail "the copy is gitignored" "no /scripts/ line in .gitignore"; fi
+
+echo
+[ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

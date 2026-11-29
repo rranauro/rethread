@@ -1,0 +1,16 @@
+---
+date: 2026-11-24
+summary: A summary.
+questions:
+  - One?
+  - Two?
+  - Three?
+atoms: []
+---
+# A title
+
+> **Learned: not settled** Agents do better with a written design language than with screenshots — Jo Park, in a video, said 2026-11-20.
+
+## Source
+
+- archive/learning-x-2026-11-24.md

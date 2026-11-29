@@ -1,0 +1,83 @@
+# Skills the brain owns
+
+Cowork skills run from the owner's account, not from this repo. A skill the brain owns still has one **master** here, the copy they can find, see the history of, and change on purpose. Every installed copy is a copy of that master.
+
+A skill is general. A project names the skills it uses, and a skill never names a project, so it can't go stale when one is renamed. It holds the method, carried by the session; content is reached, so a skill with no reach says plainly what it can't do (decided 2026-11-24).
+
+These are Cowork's skills, and the ones Cowork and Claude Code share. Claude Code's own skills are in `.claude/skills/`, where every Claude Code session here loads them; a Cowork skill kept there would load into the wrong role.
+
+## Where a skill is maintained
+
+A skill every project uses is in the plugin: its master is `plugins/second-brain/skills/<name>/`, and the plugin carries it (*The plugin* below). It is tracked, and goes to every session on the account, so it holds no private details. This is where a new general skill goes, and adding it there is all it takes: that folder is the list, so no project declares what is in it.
+
+Each project's declaration lists the skills it uses beyond those as `<name>: <home>` (`prompts/adding-a-project.md`, *The declaration*):
+
+- `repo`: the master is `skills/<name>/` in this folder. It is tracked, so `git log skills/<name>` is its history.
+- `content`: the master is `projects/<project>/content/skills/<name>/`. Use this for a skill that may hold private details, such as client names or pricing. It is gitignored like the rest of `content/`, so it never lands in a tracked file. `bin/brain backup` is its undo.
+- anything else: who maintains it, in a few words (for example `Anthropic, built in`). The brain doesn't own it, so there is no master here.
+
+A skill has one master. Every project that uses it declares the same home, and a `content` skill belongs to one project. `tests/projects.sh` fails a skill with no home, a skill two declarations give two masters, a `repo` skill whose master has no `SKILL.md`, and a declaration that lists a skill the plugin carries. `bin/brain skills` reports two masters rather than picking one.
+
+## The plugin
+
+`second-brain` carries the brain's general skills (`save`, `discuss`, `close`, `examine`, `make-video`, `curate` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
+
+**Installing it, once for the account** (found 2026-11-24, #58):
+
+1. The Claude GitHub App needs access to the brain's private repository, `rranauro/rethread`. Without it, adding the marketplace says "Repository not found."
+2. At claude.ai/plugins, add `rranauro/rethread` as a marketplace, with **Sync automatically** on.
+3. Install `second-brain` from that marketplace. Nothing is uploaded, and no project needs a step of its own.
+
+**Updating it** takes a merge to `main` and nothing else. A changed plugin reached the account about 4 seconds after its merge. A new Cowork session then has it; on the Mac, Claude Code syncs in the background as a session starts, so the first session after a change may still have the old one and the next has the new one. An open session updating was not tested.
+
+**Changing it** means changing the master in a PR, the hooks and the shared rules included: the plugin carries a copy of those rules in `rules/` (`AGENTS.md` *Where the rules are read from*), so a change to one is a change to the plugin. Run `bin/brain rules` after it; `tests/plugin-rules.sh` fails while the copy differs from its masters. The PR leaves the version alone, and `tests/save-skill.sh` fails one that changes it from its merge-base with `main`.
+
+**Its version is set after the merge, by the release workflow** (`.github/workflows/release.yml`, #136), so two plugin PRs open at once never take the same number. On every push to `main`, one run at a time, it runs `bin/release`: if the plugin changed since the last release, that raises the minor version, writes the same number in `version` in `plugins/second-brain/.claude-plugin/plugin.json`, in each skill's `SKILL.md` and in `scripts/VERSION`, the stamp a brain folder's copy of the scripts is checked by (`AGENTS.md` *Scripts*), and the workflow pushes that one commit, a **release**, straight to `main`, as the deploy key whose private key is the secret `RELEASE_DEPLOY_KEY` of the Actions environment `versioning`: the `main` ruleset refuses the built-in token and lets deploy keys bypass it (#155). That push starts the workflow again, and that run releases nothing. A repository that runs this workflow needs the same: a deploy key with write access, and deploy keys in the bypass list of any ruleset on `main`. Its private key goes in an Actions environment named `versioning` whose deployment branches are `main` only, as that environment's secret `RELEASE_DEPLOY_KEY`, and never as a repository secret, which any workflow run on any branch can read and push past the ruleset with. Create that environment, with its restriction, before the workflow first runs: a run that names an environment that doesn't exist creates it with no restriction. Without the environment's secret, a run with a release to push fails and says so. It decides from `main`'s history, not from the push, so a run that failed is caught by the next; a release that failed shows as a red `release` run in the repository's Actions. A skill's stamp is its "This is version" line, which the release rewrites: any other version it cites is prose. Every change gets a new version because whether a change without one syncs was not tested. `tests/save-skill.sh` fails if the stamps differ, and `tests/release.sh` checks `bin/release`.
+
+**What ships holds nothing of its developer's** (#161). Every owner installs the plugin's folder and the marketplace listing, so neither may name the owner, one of the brain's projects other than Intake (by the name the plugin's hooks give Intake's folder, `INTAKE` in `hooks/brain.py`), or a path in a real user's home folder; who made the plugin or the listing is authorship, and allowed, though not a home folder in it. `bin/brain names` refuses to store names without the owner's. `bin/leaks.py` checks for them, and a finding names its file and line, never the name. It runs in `bin/test` (`tests/what-ships.sh`), so a PR sees the refusal before it merges, and `bin/release` refuses a release on a finding, or when it has no names to check by. In a worktree it takes the names from the brain folder `bin/brain where` names; elsewhere, as in CI, from the Actions secret `BRAIN_NAMES`, which the `tests` and `release` workflows pass it. With neither, as in a fresh clone or a PR from a fork, the tests still check home folders and say they couldn't check names. `bin/brain names` reads the names from the brain folder and stores them as that secret: run it once, and again after adding a project, since the secret is only as fresh as its last run. A repository that runs the release workflow needs the secret too. A name that is an ordinary word is left out, on that machine, with `git config --add brain.notNames <word>`.
+
+**Telling whether what is installed is current:**
+
+- In any session, iPhone included, ask "which version of the save skill do you have?" and compare it with `plugin.json` on `main`.
+- On the Mac, `bin/brain skills` compares the installed copies it finds with the master word for word. Run it in the main checkout, pulled up to date.
+
+**Where it loads.** The plugin is account-wide, so it is there in sessions that have nothing to do with the brain, and each skill says it stays out of them. A Claude Code session on the Mac is a session of the brain once `curate` has made it the curator of a project the owner picks (#170); before that, and in a cloud Code session, it is not. To keep it out of a project altogether, commit `"enabledPlugins": {"second-brain@synced": false}` in that project's `.claude/settings.json`.
+
+**Its hooks** are the house rules, which refuse what a curator may not do to the brain and say why (`plugins/second-brain/hooks/README.md` says what they refuse, what they can't, and how to check them). They run in every session on the account, but act only on Cowork's tools for the Mac, and in Claude Code only in a session `curate` made a project's curator: never in the maintainer's, or in any other Code session.
+
+**Not installed, or not synced yet:** a session in the brain with reach reads the master and follows it (`AGENTS.md`, *Saving*, *Discussing and closing*, *Examining* and *Making a video*).
+
+## Changing a skill
+
+This is for a skill no plugin carries; *The plugin* above says how those change. Change the master, then install it again in Cowork. A change made anywhere else, such as in a Cowork session or in the app, is drift:
+
+```sh
+bin/brain skills
+```
+
+It compares every installed copy it can find with its master, and says per skill: `in sync`, `DRIFT` (which copy and which files differ), `not installed`, or `NO MASTER`. It only reports. To keep a change made elsewhere, copy it over the master and commit it; otherwise reinstall from the master.
+
+It looks for installed copies in the desktop app's local skill cache and in `~/.claude/plugins/synced`, where Claude Code keeps the plugins it syncs. Both are other programs' own folders and may move. When it says `not installed` for a skill you know is installed, the folder has moved: point `BRAIN_SKILL_COPIES` at the new one. A copy Claude Code has marked stale, the one a plugin update replaced and nothing loads, is skipped, and the line says how many it skipped.
+
+## Lessons
+
+Every master, in the plugin or in a `repo` or `content` home, has a *Lessons* section, as those in `plugins/second-brain/skills/` do: it names its own folder, `lessons/<name>/`, so a run follows what was learned doing the work before the skill says it, and says when it couldn't look. `AGENTS.md` *Lessons* has the rules, and `CLAUDE.md` how one is folded in. A skill in `.claude/skills/` needs no section, since the sessions that load it always read `AGENTS.md`.
+
+Before one is stamped folded, check that sessions carry the change: for a skill in the plugin, *The plugin* above, *Telling whether what is installed is current*; for a `repo` or `content` one, `bin/brain skills` says `in sync` once it is reinstalled; for one in `.claude/skills/`, the main checkout is pulled up to date.
+
+A lesson kept under the name of a skill since replaced, as a session still running the old copy may keep one, is folded into the skill that replaced it, which follows it until then, as `make-video` *Lessons* says.
+
+## Removing a replaced skill
+
+A replaced skill's copy stays in the owner's account until they remove it, and a session may run it in place of the new one. `simplrstudio-video` was replaced by `make-video` (#64). The owner:
+
+1. Start a new session in a project that makes videos, and check that it has `make-video` and can say which formats have been made.
+2. Once you have seen the new skill work, and not before, remove the old one: in Claude, Customize > Skills > `simplrstudio-video` > "..." > Delete (Claude's help pages, read 2026-11-24). The old one was installed as a plugin of its own, and no page found says how a personal plugin is removed, so if it isn't under Skills, look under Plugins (not checked).
+3. Start another new session and check that it no longer offers the old one. `bin/brain skills` can't tell: it looks only for the plugin's skills and those a project declares.
+
+## Decisions
+
+- **2026-11-25: no project declares a skill the plugin carries** (#83). Each project listed four of them, so adding one that every project uses meant editing every project, which can't be done to a project a client made. The plugin's folder already says what it carries and where each is maintained. `make-video` was declared only by the project that makes videos; that project's purpose still names it.
+- **2026-11-24: one `make-video` skill, in the plugin, replaces `simplrstudio-video`** (#64). Its method was written for one project and one kind of video, and video lessons lived in three places that disagreed. One skill covers every format, since nearly every lesson holds for any of them, and says which have been made. It is a single file: no one has checked that a skill's extra files reach an iPhone session. Worth another look when a second format has been made.
+- **2026-11-24: a general skill's master is in the `second-brain` plugin, and `save` is the first** (#61; `discuss` and `close` came with #62, `examine` with #65). An upload drifted, and a prompt depended on the project and on reach. #58 found that a plugin from this private repo updates itself on each merge, so the plugin's folder is the master. This takes the place of #8's rule that every tracked master is in `skills/`, which nothing uses since #64.
+- **2026-11-23: `simplrstudio-video` is maintained here, as `repo`.** It was made in a SimplrStudio marketing session and synced to the account, so no one could say where it was maintained, and nothing showed its history (#8). Its text is a method with no private details. What changes per video already goes to that project's `content/lessons-learned.md`, which is gitignored. So it is tracked, and that gives it a history. Its master was copied verbatim from the installed copy. (Replaced 2026-11-24 by `make-video`, above.)

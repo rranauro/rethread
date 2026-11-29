@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# A dated snapshot of the whole brain folder: content's undo (README.md, What's
+# in git, and what's the undo). It goes to ~/Backups, or to BRAIN_BACKUP_DIR;
+# python3 scripts/filing backup points that at the brain's own backups/.
+#
+#   bash scripts/backup
+set -euo pipefail
+
+CDPATH=  # or cd could take a relative path to some other folder of that name
+
+# The brain's real folder, so one reached by a link is packed, and named, as itself.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+info() { printf '\033[36m==>\033[0m %s\n' "$*"; }
+
+dest="${BRAIN_BACKUP_DIR:-$HOME/Backups}"
+mkdir -p "$dest"
+dest="$(cd "$dest" && pwd -P)"
+# The name says which folder it came from (#94). What comes before the _ is the
+# whole name of a backup taken before that, so one listing finds and sorts both.
+# Filing takes one per conclusion, often within a second: number it, never overwrite.
+folder="${ROOT##*/}" stem="$dest/second-brain-$(date +%Y-%m-%d-%H%M%S)" n=2
+out="${stem}_$folder.tgz"
+while [ -e "$out" ]; do out="$stem-${n}_$folder.tgz"; n=$((n+1)); done
+# Any folder name may follow, so none may mean something to tar: ./ keeps it from
+# being an option (-x), an archive to merge (@x) or a drive letter (x:y), and
+# --no-unquote, given where only GNU tar looks, keeps that tar from reading a \ in it.
+# A destination inside the brain (filing's backups/) is left out, so
+# backups never nest. --exclude takes a pattern, so escape what one would read.
+nest=()
+case "$dest/" in "$ROOT"/*)
+  nest=(--exclude="$(printf '%s' "./$folder/${dest#"$ROOT"/}" | LC_ALL=C sed 's/[][\\*?]/\\&/g')") ;;
+esac
+# -c create, -z gzip, -f file. --exclude drops the quarantine dir, Finder junk,
+# and filing's lock, which a restored snapshot would otherwise bring back held.
+TAR_OPTIONS="${TAR_OPTIONS:-} --no-unquote" tar -czf "$out" \
+    --exclude='_to_delete' --exclude='.DS_Store' --exclude='.filing.lock*' ${nest[@]+"${nest[@]}"} \
+    -C "${ROOT%/*}/" "./$folder"
+info "wrote $out ($(du -h "$out" | cut -f1))"
