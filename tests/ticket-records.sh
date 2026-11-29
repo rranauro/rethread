@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the brain records a ticket in another repo when it's filed, and
+# Checks that the rethread folder records a ticket in another repo when it's filed, and
 # never its status (#31): the rule is stated once in AGENTS.md, and each place a
 # role writes about such a ticket points at it.
 #
@@ -37,11 +37,11 @@ case "$curator" in
 esac
 has prompts/translate.md "translate points at it" "*$rule*"
 has prompts/translate.md "translate drops a status the file states" "even where the file states its status"
-examine=plugins/second-brain/skills/examine/SKILL.md
+examine=plugins/rethread/skills/examine/SKILL.md
 has $examine "examine points at it" "*$rule*"
 has $examine "examine drops a status a wiki claim states" "even where a wiki entry states its status"
 has CLAUDE.md "the maintainer records a ticket it files" "*$rule*"
-has plugins/second-brain/skills/save/SKILL.md "filing is the owner's yes for the capture that records it" "*$rule*"
+has plugins/rethread/skills/save/SKILL.md "filing is the owner's yes for the capture that records it" "*$rule*"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

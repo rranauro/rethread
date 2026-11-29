@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that git holds how the brain runs, never its content. Content can hold
+# Checks that git holds how rethread runs, never its content. Content can hold
 # personal details, so it stays on disk only (README.md, "What's in git").
 # Reads git's index, so it also catches a `git add -f` before it is committed.
 #
@@ -14,12 +14,12 @@ fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
 # --- nothing tracked is content ---------------------------------------------
 # projects/ is content, every file of it: an install's projects live only in its
-# brain folder, and the plugin carries Intake's instructions and the recipe as
+# rethread folder, and the plugin carries Intake's instructions and the recipe as
 # shared rules (INTAKE.md, prompts/adding-a-project.md; #163).
 tracked_content=""
 while IFS= read -r f; do
   case "$f" in
-    OWNER.md|BRAIN.md|raw/*|wiki/*|archive/*|sources/*|lessons/*|site/*|projects/*|"Claude outputs"/*) tracked_content+="$f"$'\n' ;;
+    OWNER.md|BRAIN.md|RETHREAD.md|raw/*|wiki/*|archive/*|sources/*|lessons/*|site/*|projects/*|"Claude outputs"/*) tracked_content+="$f"$'\n' ;;
   esac
 done < <(git ls-files)
 if [ -z "$tracked_content" ]; then pass "git tracks no content, and nothing under projects/"
@@ -28,7 +28,7 @@ $(printf '%s' "$tracked_content" | sed 's/^/       /')"; fi
 
 # --- new content would be ignored -------------------------------------------
 # Paths that don't need to exist: check-ignore judges the rule, not the file.
-for p in OWNER.md BRAIN.md raw/x.md wiki/x.md archive/x.md sources/x.md lessons/save/x.md site/index.html \
+for p in OWNER.md BRAIN.md RETHREAD.md raw/x.md wiki/x.md archive/x.md sources/x.md lessons/save/x.md site/index.html \
          projects/.gitkeep projects/x.md projects/example/INSTRUCTIONS.md projects/example/content/README.md \
          projects/example/stray-output.md projects/intake/INSTRUCTIONS.md projects/intake/content/README.md \
          .filing.lock.1 .filing.lock.1.released backups/x.tgz "Claude outputs/x.png" \
@@ -43,7 +43,7 @@ for f in INTAKE.md prompts/adding-a-project.md templates/project-INSTRUCTIONS.md
   else fail "git tracks $f" "a fresh clone would not have it"; fi
 done
 # Nothing tracked points into a project's folder, real or planned, but Intake's,
-# which is part of how the brain runs: projects/intake, or projects/brain-intake
+# which is part of how rethread runs: projects/intake, or projects/brain-intake
 # in history, which the check below keeps to dated text. The tests make projects
 # of their own, and `<name>` in a path is never a real one.
 hits="$(git grep -noE '(^|[^A-Za-z])projects/[A-Za-z0-9._-]*[A-Za-z0-9]' -- . ':!tests' \

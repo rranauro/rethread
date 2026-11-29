@@ -1,0 +1,9 @@
+# The names a rethread folder may have, one to a line (#93). The hook knows the
+# folder only by its name, so this list is what it guards: a folder of one of
+# these names, or one followed by -<suffix> (#126), anywhere on the Mac, is a
+# rethread folder, and the outermost such folder in a path is its root. bin/brain
+# setup and the skills read it too, and the first name is the one a new folder
+# is offered. A new name is added here, and an old one stays while folders
+# still have it: second-brain is the name folders had before the rename (#6).
+rethread
+second-brain

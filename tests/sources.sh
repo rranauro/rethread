@@ -21,7 +21,7 @@ has() { # has <file> <label> <fixed string>
 # check is scripts/check-sources, in the plugin, which a session runs after
 # distilling (#121). A scan that fails prints a problem line too.
 check_dir() {
-  python3 -I "$REPO/plugins/second-brain/scripts/check-sources" "$1"
+  python3 -I "$REPO/plugins/rethread/scripts/check-sources" "$1"
   local status=$?
   [ "$status" -le 1 ] || echo "scan of $1 failed (exit $status)"
 }
@@ -45,7 +45,7 @@ for term in '**Distilling**:' '**Distilled source**:'; do
   has GLOSSARY.md "GLOSSARY.md defines ${term%:}" "$term"
 done
 if [ -f "$REPO/SOURCES.md" ]; then pass "SOURCES.md exists"; else fail "SOURCES.md exists" "missing"; fi
-for f in AGENTS.md README.md plugins/second-brain/skills/examine/SKILL.md prompts/distill.md; do
+for f in AGENTS.md README.md plugins/rethread/skills/examine/SKILL.md prompts/distill.md; do
   has "$f" "$f points at SOURCES.md" 'SOURCES.md'
 done
 has SOURCES.md "SOURCES.md has a distilled source say whose claims they are not" "Someone else's claims, not the owner's."
@@ -84,7 +84,7 @@ for d in "$FIX"/bad/*/; do
 done
 
 # --- the real sources/ ------------------------------------------------------------
-# Content is gitignored, so a worktree has none; nor does a brain where nothing
+# Content is gitignored, so a worktree has none; nor does a rethread folder where nothing
 # has been distilled yet.
 if [ -d "$REPO/sources" ] && [ -n "$(ls -A "$REPO/sources")" ]; then
   out="$(check_dir "$REPO/sources")"

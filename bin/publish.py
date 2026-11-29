@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render a brain folder to a browsable static site in its site/.
+"""Render a rethread folder to a browsable static site in its site/.
 
     python3 bin/publish.py <brain-folder>
 
-bin/brain publish passes the brain folder bin/brain where names (#140). The
+bin/brain publish passes the rethread folder bin/brain where names (#140). The
 repository holds no content, so there is nothing to render without one.
 
 Markdown stays canonical. This is a read-only view: nothing here is a source of
@@ -14,10 +14,10 @@ import re, json, html, pathlib, shutil, datetime, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-# The brain's one frontmatter reader is the plugin's, which sessions run (#121).
+# rethread's one frontmatter reader is the plugin's, which sessions run (#121).
 # Writing no bytecode leaves that folder exactly what the plugin ships.
 sys.dont_write_bytecode = True
-sys.path.insert(1, str(HERE.parent / "plugins/second-brain/scripts"))
+sys.path.insert(1, str(HERE.parent / "plugins/rethread/scripts"))
 import mdlite   # local, stdlib-only renderer — no install step
 import frontmatter
 

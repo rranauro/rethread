@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the house rules, the second-brain plugin's hooks (plugins/second-brain/hooks,
+# Checks the house rules, the rethread plugin's hooks (plugins/rethread/hooks,
 # #1, #122): that in a Cowork
 # session it refuses what AGENTS.md says the curator may not do on the Mac, with
 # the reason, that it stops nothing else, that filing works while the session
@@ -10,7 +10,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN=plugins/second-brain
+PLUGIN=plugins/rethread
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -29,11 +29,11 @@ repo = pathlib.Path(sys.argv[1])
 root = repo / sys.argv[2]
 # One plugin carries the skills and these hooks (#122).
 m = json.loads((repo / ".claude-plugin/marketplace.json").read_text())
-assert [x["name"] for x in m["plugins"]] == ["second-brain"], [x["name"] for x in m["plugins"]]
-assert sorted(d.name for d in (repo / "plugins").iterdir()) == ["second-brain"], "plugins/ holds another plugin"
+assert [x["name"] for x in m["plugins"]] == ["rethread"], [x["name"] for x in m["plugins"]]
+assert sorted(d.name for d in (repo / "plugins").iterdir()) == ["rethread"], "plugins/ holds another plugin"
 assert (repo / m["plugins"][0]["source"]).resolve() == root.resolve(), f"source is {m['plugins'][0]['source']}"
 meta = json.loads((root / ".claude-plugin/plugin.json").read_text())
-assert meta["name"] == "second-brain", meta["name"]
+assert meta["name"] == "rethread", meta["name"]
 assert "hooks" not in meta, "plugin.json declares hooks besides hooks/hooks.json"
 hooks = json.loads((root / "hooks/hooks.json").read_text())["hooks"]
 assert sorted(hooks) == ["PostToolUse", "PreToolUse"], sorted(hooks)
@@ -56,18 +56,18 @@ for event, groups in hooks.items():
     for g in groups:
         for h in g["hooks"]:
             assert "${CLAUDE_PLUGIN_ROOT}/hooks/house_rules.py" in h["command"], h["command"]
-assert (root / "hooks/slugify").read_bytes() == (repo / "plugins/second-brain/scripts/slugify").read_bytes(), \
-    "hooks/slugify differs from the second-brain plugin's scripts/slugify"
+assert (root / "hooks/slugify").read_bytes() == (repo / "plugins/rethread/scripts/slugify").read_bytes(), \
+    "hooks/slugify differs from the rethread plugin's scripts/slugify"
 sys.path.insert(0, str(root / "hooks")); sys.dont_write_bytecode = True
 import brain, house_rules
-# The names a brain folder may have are one list (#93), and the hook reads it.
+# The names a rethread folder may have are one list (#93), and the hook reads it.
 listed = [l.strip().lower() for l in (root / "hooks/brain-names").read_text().splitlines() if l.strip() and not l.startswith("#")]
-assert "second-brain" in listed, f"hooks/brain-names lists {listed}"
+assert listed[:2] == ["rethread", "second-brain"], f"hooks/brain-names lists {listed}"
 assert tuple(listed) == brain.NAMES, f"the hook reads {brain.NAMES}, the list says {listed}"
-limit = re.search(r"^LIMIT = timedelta\(minutes=(\d+)\)", (repo / "plugins/second-brain/scripts/filing").read_text(), re.M)
+limit = re.search(r"^LIMIT = timedelta\(minutes=(\d+)\)", (repo / "plugins/rethread/scripts/filing").read_text(), re.M)
 assert limit and int(limit[1]) * 60 == house_rules.LAPSES, "the lock lapses here when scripts/filing's doesn't"
 how = "set -o noclobber; cat > <path> <<'EOF'"
-assert how in brain.CREATE_HOW and how in (repo / "plugins/second-brain/skills/save/SKILL.md").read_text(), how
+assert how in brain.CREATE_HOW and how in (repo / "plugins/rethread/skills/save/SKILL.md").read_text(), how
 # Everything git tracks at the root is guarded: nothing under projects/ is tracked (#163).
 out = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True).stdout
 top = {line.split("/")[0].lower() for line in out.splitlines()}
@@ -86,7 +86,7 @@ sys.path.insert(0, str(hook.parent)); sys.dont_write_bytecode = True
 import house_rules
 TMP = tempfile.TemporaryDirectory()
 B, M = "~/mnt/second-brain", "/Users/someone/dev/second-brain"
-# Brain folders elsewhere on the Mac (#93): one outside home, and one with spaces.
+# rethread folders elsewhere on the Mac (#93): one outside home, and one with spaces.
 V, S = "/Volumes/Data/Brains/second-brain", "/Users/someone/Documents/My Old Stuff/second-brain"
 n = [0]
 def bad(label, why):
@@ -116,7 +116,7 @@ def new(): n[0] += 1; return f"sid{n[0]}"
 def refused(label, got, *words):
     code, err = got
     if code != 2: return bad(label, f"not refused (exit {code}) {err}")
-    if "the second-brain plugin" not in err: return bad(label, f"reason doesn't name the plugin: {err}")
+    if "the rethread plugin" not in err: return bad(label, f"reason doesn't name the plugin: {err}")
     for w in words:
         if w not in err: bad(label, f"reason lacks {w!r}: {err}")
 def allowed(label, got):
@@ -252,7 +252,7 @@ for cmd in each(ALWAYS):
 h = held()
 for cmd in each(ALWAYS):
     refused("while filing: " + cmd, pre(cmd, sid=h))
-# A brain folder may be anywhere on the Mac (#93): the same cases, at a folder
+# A rethread folder may be anywhere on the Mac (#93): the same cases, at a folder
 # outside ~/dev and outside home, are refused just the same.
 for cmd in each(ALWAYS.replace(B, V)):
     refused("elsewhere: " + cmd, pre(cmd, sid=new()))
@@ -393,7 +393,7 @@ refused("a program it doesn't know says so", pre(f"someprogram {B}/raw/x.pdf"), 
 refused("a script file it can't read says so", pre(f"python3 /tmp/extract.py {B}/raw/x.pdf"), "/tmp")
 refused("wiki says the way out", pre(w0), "unlock it")
 allowed("a tool that only reads, whatever its name holds", run("PreToolUse", "mcp__remote-devices__device_upload_output", {"path": f"{M}/raw/x.md"}))
-refused("run says whose it is", pre(f"echo x > {B}/AGENTS.md"), "how the brain runs")
+refused("run says whose it is", pre(f"echo x > {B}/AGENTS.md"), "how rethread runs")
 refused("archive says why", pre(f"rm {B}/archive/x.md"), "archive/", "permanent record")
 refused("wiki says how to file", pre(f"echo x >> {B}/wiki/x.md"), "wiki/", "scripts/filing lock")
 
@@ -552,7 +552,7 @@ set -o noclobber; mkdir -p {B}/lessons/save && cat > {B}/lessons/save/x-2026-11-
 echo x > {B}/lessons/save/x-2026-11-24.md
 ls -A {B}
 cd {B} && test -e BRAIN.md
-set -o noclobber; cat > {B}/BRAIN.md <<'EOF'\\n# This folder is a second brain\\nEOF
+set -o noclobber; cat > {B}/BRAIN.md <<'EOF'\\n# This folder is a rethread folder\\nEOF
 cd {B} && bin/slugify "A b.md"; bin/lessons waiting; bin/brain skills
 echo $((1 << 2)) && test -f {B}/raw/x.md && [ -d {B}/wiki ]
 for i in 1 2 3; do echo $i; done
@@ -621,7 +621,7 @@ for cmd in each(SPACED_OK):
     allowed("spaced, allowed: " + cmd, pre(cmd, sid=new()))
 s = held()
 allowed("spaced, filing", pre(f'echo x > "{S}/wiki/x.md"', sid=s))
-# The folder's names are one list (#93): a name added to it is the brain's too.
+# The folder's names are one list (#93): a name added to it is the rethread folder's too.
 import brain
 was = brain.NAMES
 brain.NAMES = was + ("next-brain",)
@@ -630,15 +630,21 @@ try:
     refused("a name added to the list, mounted", pre("rm ~/mnt/next-brain/raw/x.md", sid=new()), "raw/")
 finally:
     brain.NAMES = was
-# A brain's folder is named second-brain or second-brain-<suffix> (#126), in any
-# case, and the outermost such folder in a path is the root.
-for cmd in ('rm "/Users/someone/Documents/second-brain-old/raw/x.md"', "rm ~/mnt/second-brain-work/raw/x.md",
+# A rethread folder is named rethread or rethread-<suffix>, or, set up before the
+# rename, second-brain or second-brain-<suffix> (#126), in any case, and the
+# outermost such folder in a path is the root.
+for cmd in ("rm /Users/someone/rethread/raw/x.md", "rm ~/mnt/rethread-work/raw/x.md",
+            "rm '/Users/someone/Notes/Rethread-Studio/wiki/x.md'", "rm /Users/someone/rethread-a/archive/x.md",
+            'rm "/Users/someone/Documents/second-brain-old/raw/x.md"', "rm ~/mnt/second-brain-work/raw/x.md",
             "rm '/Users/someone/Notes/Second-Brain-Studio/wiki/x.md'", "rm -rf /Users/someone/second-brain-a",
             "rm /Users/someone/second-brain-a/archive/x.md"):
     refused("a suffixed name: " + cmd, pre(cmd, sid=new()))
 for cmd in ("rm /Users/someone/second-brain-/raw/x.md", "rm /Users/someone/second-brainy/raw/x.md",
-            "rm '/Users/someone/my-second-brain-work/raw/x.md'", "rm /Users/someone/second-brain-a/old/second-brain/raw/x.md"):
-    allowed("not a brain's raw/: " + cmd, pre(cmd, sid=new()))
+            "rm '/Users/someone/my-second-brain-work/raw/x.md'", "rm /Users/someone/second-brain-a/old/second-brain/raw/x.md",
+            "rm /Users/someone/rethread-/raw/x.md", "rm /Users/someone/rethreads/raw/x.md",
+            "rm /Users/someone/rethread-a/old/second-brain/raw/x.md"):
+    allowed("not a rethread folder's raw/: " + cmd, pre(cmd, sid=new()))
+assert brain.named("rethread") and brain.named("Rethread-work") and not brain.named("rethread-"), "brain.named"
 assert brain.named("second-brain-work") and brain.named("Second-Brain") and not brain.named("second-brain-"), "brain.named"
 p = new(); lock = f"cd {B} && bin/filing lock a"
 refused("as Cowork runs it", pre(f"rm {B}/raw/x.md", sid=p, process=True), "raw/")
@@ -729,7 +735,7 @@ allowed("told once, it isn't stopped", pre(broken, sid=s)); allowed("corrected",
 refused("no header", pre(cap("note-x-2026-11-24.md", "hello\n"), sid=new()), "no valid header")
 refused("a bad date", pre(cap("note-x-today.md", GOOD), sid=new()), "date")
 refused("a messy name", pre(cap("note-Final-x-2026-11-24.md", GOOD), sid=new()), "slugify")
-refused("in the brain's own folder", pre(f"cd {B} && set -C && cat > raw/note-x-2026-11-24.md <<EOF\nhello\nEOF", sid=new()), "no valid header")
+refused("in the rethread folder's own folder", pre(f"cd {B} && set -C && cat > raw/note-x-2026-11-24.md <<EOF\nhello\nEOF", sid=new()), "no valid header")
 allowed("not a capture", pre(cap("thoughts.md", "hello\n"), sid=new()))
 allowed("what is beside it can't be seen, so isn't judged", pre(cap("file-x-2026-11-24.md", '---\ntitle: "X"\nfile: x.pdf\ncaptured: 2026-11-24\nsource: file\nwhy: "y"\n---\n'), sid=new()))
 for c in (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/note-x-2026-11-24.md", f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/", f"mv -n /tmp/note-x-2026-11-24.md {B}/raw",
@@ -737,7 +743,7 @@ for c in (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/note-x-2026-11-24.md", f"cp 
     allowed("text it can't see: " + c, pre(c)); code, err = post(c)
     if code != 2 or "tests/capture.sh raw" not in err: bad("a capture it can't read is checked on the Mac: " + c, f"exit {code} {err}")
 # 7. A curator in Claude Code (#171): judged once curate has marked the session, with Cowork's reasons.
-MARK = ": second-brain curator retirement"
+MARK = ": rethread curator retirement"
 def ccall(event, tool, given, sid, cwd="/Users/someone/dev/app", **k): return run(event, tool, given, sid=sid, cwd=cwd, **k)
 def cbash(cmd, sid, event="PreToolUse", **k): return ccall(event, "Bash", {"command": cmd}, sid, **k)
 def marked():
@@ -766,9 +772,9 @@ allowed("another session isn't marked", cbash(f"rm {M}/raw/x.md", new()))
 refused("Write in raw/ may overwrite", ccall("PreToolUse", "Write", {"file_path": f"{M}/raw/note-x-2026-11-24.md", "content": "x"}, c), "noclobber")
 refused("Edit in wiki/ without the lock", ccall("PreToolUse", "Edit", {"file_path": f"{M}/wiki/x.md", "old_string": "a", "new_string": "b"}, c), "filing lock")
 refused("NotebookEdit in archive/", ccall("PreToolUse", "NotebookEdit", {"notebook_path": f"{M}/archive/x.ipynb"}, c), "permanent record")
-refused("Write to how the brain runs", ccall("PreToolUse", "Write", {"file_path": f"{M}/AGENTS.md", "content": "x"}, c), "how the brain runs")
+refused("Write to how rethread runs", ccall("PreToolUse", "Write", {"file_path": f"{M}/AGENTS.md", "content": "x"}, c), "how rethread runs")
 allowed("Write to a project's content", ccall("PreToolUse", "Write", {"file_path": f"{M}/projects/retirement/content/README.md", "content": "x"}, c))
-allowed("Edit outside the brain", ccall("PreToolUse", "Edit", {"file_path": "/Users/someone/dev/app/a.rb"}, c))
+allowed("Edit outside the rethread folder", ccall("PreToolUse", "Edit", {"file_path": "/Users/someone/dev/app/a.rb"}, c))
 allowed("Write a project's instructions by name", ccall("PreToolUse", "Write", {"file_path": f"{M}/projects/retirement/INSTRUCTIONS.md", "content": "x"}, c))
 allowed("Write the plugin's own script into scripts/", ccall("PreToolUse", "Write", {"file_path": f"{M}/scripts/VERSION", "content": (hook.parent.parent / "scripts/VERSION").read_text()}, c))
 refused("Write another script into scripts/", ccall("PreToolUse", "Write", {"file_path": f"{M}/scripts/VERSION", "content": "0\n"}, c), "only copy the plugin's scripts")
@@ -794,7 +800,7 @@ mnt = "/Users/someone/mnt/app"
 allowed("a folder in ~/mnt on the Mac isn't a project's", cbash("rm INSTRUCTIONS.md", c, cwd=mnt))
 allowed("nor named outright", ccall("PreToolUse", "Write", {"file_path": f"{mnt}/INSTRUCTIONS.md", "content": "x"}, c))
 refused("in Cowork it still is", pre(f"rm {mnt}/INSTRUCTIONS.md", sid=new()), "INSTRUCTIONS.md")
-refused("and a brain in ~/mnt on the Mac is still the brain", cbash("rm raw/x.md", c, cwd="/Users/someone/mnt/second-brain"), "raw/")
+refused("and a rethread folder in ~/mnt on the Mac is still the rethread folder", cbash("rm raw/x.md", c, cwd="/Users/someone/mnt/second-brain"), "raw/")
 leftover = [f.name for f in pathlib.Path(TMP.name).iterdir() if f.name.endswith(".json") is False and f.is_file() and ".json." in f.name]
 if leftover: bad("state is written aside and renamed into place", leftover)
 # The filing lock, in a Code session, as in Cowork.
@@ -861,7 +867,7 @@ def run(shell, event, command, call, root, path=None):
 B = "~/mnt/second-brain"
 ORDINARY = f"ls {B}/raw"
 # What each hook says with the plugin whole, and a part of the reason it gives.
-SAYS = {"PreToolUse": (f"rm {B}/raw/x.md", "Refused by the second brain's house rules (the second-brain plugin"),
+SAYS = {"PreToolUse": (f"rm {B}/raw/x.md", "Refused by the house rules (the rethread plugin"),
         "PostToolUse": (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/", "tests/capture.sh raw")}
 whole = plugin("whole")
 # A state, the plugin's folder in it, the PATH, and whether its hooks say nothing at all.
@@ -895,19 +901,19 @@ report "run as shipped, the hooks refuse what they should, and a broken one lets
 
 # --- what the files say -----------------------------------------------------------
 recipe=prompts/adding-a-project.md
-has "$recipe" "setting up a project says the guard comes with the plugin" "come with the \`second-brain\` plugin"
-has "$recipe" "setting up a project says where the guard is described" "plugins/second-brain/hooks/README.md"
-has skills/README.md "the plugin's README says what its hooks do" "plugins/second-brain/hooks/README.md"
-has README.md "setting up installs one plugin" "Install the account's plugin, \`second-brain\`"
+has "$recipe" "setting up a project says the guard comes with the plugin" "come with the \`rethread\` plugin"
+has "$recipe" "setting up a project says where the guard is described" "plugins/rethread/hooks/README.md"
+has skills/README.md "the plugin's README says what its hooks do" "plugins/rethread/hooks/README.md"
+has README.md "setting up installs one plugin" "Install the account's plugin, \`rethread\`"
 has "$recipe" "the final check confirms it is active" "touch -c"
 has AGENTS.md "Cowork is told what the refusals are" "house rules"
-has plugins/second-brain/skills/save/SKILL.md "the save skill says how to create a file in Cowork" "set -o noclobber"
+has plugins/rethread/skills/save/SKILL.md "the save skill says how to create a file in Cowork" "set -o noclobber"
 # Nothing still says they never act in Claude Code (#171).
 said="$(git -C "$REPO" grep -n -i -E "nothing here runs in a Claude Code session|in Claude Code nothing does|don't act in Claude Code|in Claude Code \\(where they don't act\\)|act only on Cowork's tools for the Mac\\.|act only in Cowork's|no Claude Code session ever runs" -- . ':!tests/house-rules.sh' ':!tests/curate.sh' 2>/dev/null; true)"
 if [ -z "$said" ]; then pass "nothing says the house rules never act in Claude Code"
 else fail "nothing says the house rules never act in Claude Code" "$(head -3 <<<"$said")"; fi
-has plugins/second-brain/hooks/README.md "the hooks README says which Code sessions they judge" "judge only one the \`curate\` skill has made a project's curator"
-has plugins/second-brain/skills/save/SKILL.md "the save skill says how a Code curator creates a file" "or a project's curator in Claude Code, create a file in \`raw/\`"
+has plugins/rethread/hooks/README.md "the hooks README says which Code sessions they judge" "judge only one the \`curate\` skill has made a project's curator"
+has plugins/rethread/skills/save/SKILL.md "the save skill says how a Code curator creates a file" "or a project's curator in Claude Code, create a file in \`raw/\`"
 if [ -e "$REPO/plugins/cowork-probe" ] || git -C "$REPO" grep -q 'cowork-probe' -- README.md .claude-plugin .gitignore; then
   fail "the probe it replaces is gone" "cowork-probe is still here"
 else pass "the probe it replaces is gone"; fi

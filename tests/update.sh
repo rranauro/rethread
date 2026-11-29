@@ -26,12 +26,12 @@ awk -v out="$T/block" '/^## /{on=($0=="## Updating")} on&&/^```sh$/{n++; in_bloc
 usual="$T/block1" once="$T/block2" recover="$T/block3"
 for b in "$usual" "$once" "$recover"; do [ -s "$b" ] || fail "DEVELOPING.md, Updating, gives its commands" "no $(basename "$b")"; done
 
-# A brain from before the change, and an update that makes it: the real .gitignore,
+# A rethread folder from before the change, and an update that makes it: the real .gitignore,
 # and no project but Intake.
 origin="$T/origin"
 mkdir -p "$origin/bin" "$T/brains"; git -C "$origin" init -q -b main
 cp "$REPO/bin/brain" "$origin/bin/"
-mkdir -p "$origin/plugins/second-brain" && cp -R "$REPO/plugins/second-brain/scripts" "$origin/plugins/second-brain/"
+mkdir -p "$origin/plugins/rethread" && cp -R "$REPO/plugins/rethread/scripts" "$origin/plugins/rethread/"
 for p in brain-intake kept edited; do
   mkdir -p "$origin/projects/$p"; printf '# %s\n\nline\n' "$p" > "$origin/projects/$p/INSTRUCTIONS.md"
 done
@@ -49,7 +49,7 @@ install() { # install <name>
   B="$T/brains/$1"
   git clone -q "$origin" "$B" && git -C "$B" reset -q --hard "$before"
   # Set up as bin/brain setup leaves a clone: marked, and naming itself (#140).
-  echo "# a brain" > "$B/BRAIN.md"; "$B/bin/brain" where "$B" >/dev/null 2>&1
+  echo "# a rethread folder" > "$B/BRAIN.md"; "$B/bin/brain" where "$B" >/dev/null 2>&1
   printf 'my own line, no newline' >> "$B/projects/edited/INSTRUCTIONS.md"
   for p in kept made; do mkdir -p "$B/projects/$p/content"; echo "$p" > "$B/projects/$p/content/README.md"; done
   mkdir "$B/projects/bare"

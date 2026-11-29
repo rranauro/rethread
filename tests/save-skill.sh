@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that saving is a carried skill (#61): the second-brain plugin in the
+# Checks that saving is a carried skill (#61): the rethread plugin in the
 # brain's marketplace holds it, it is the one master of the capture rules, it
 # names no project, it says which version it is, and the instructions that used
 # to name a prompt send every session to it. tests/capture.sh checks the capture
@@ -9,7 +9,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN=plugins/second-brain
+PLUGIN=plugins/rethread
 SKILL=$PLUGIN/skills/save/SKILL.md
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
@@ -29,16 +29,16 @@ under() { # under <label> <heading> <fixed string>: the skill says it in that se
 layout="$(python3 -I - "$REPO" <<'PY' 2>&1
 import json, pathlib, re, sys
 repo = pathlib.Path(sys.argv[1])
-sys.path.insert(0, str(repo / "plugins/second-brain/scripts"))
+sys.path.insert(0, str(repo / "plugins/rethread/scripts"))
 import frontmatter
 m = json.loads((repo / ".claude-plugin/marketplace.json").read_text())
-p = [x for x in m["plugins"] if x["name"] == "second-brain"]
-assert p, "marketplace does not list second-brain"
+p = [x for x in m["plugins"] if x["name"] == "rethread"]
+assert p, "marketplace does not list rethread"
 assert "version" not in p[0], "the version belongs in plugin.json alone"
 root = (repo / p[0]["source"]).resolve()
-assert root == (repo / "plugins/second-brain").resolve(), f"source is {p[0]['source']}"
+assert root == (repo / "plugins/rethread").resolve(), f"source is {p[0]['source']}"
 meta = json.loads((root / ".claude-plugin/plugin.json").read_text())
-assert meta["name"] == "second-brain", meta["name"]
+assert meta["name"] == "rethread", meta["name"]
 assert re.fullmatch(r"\d+\.\d+\.\d+", meta["version"]), meta["version"]
 for s in sorted(root.glob("skills/*/SKILL.md")):
     fields, body = frontmatter.split(s.read_text())
@@ -51,7 +51,7 @@ if [ -z "$layout" ]; then pass "the marketplace lists the plugin, and each skill
 else fail "the marketplace lists the plugin, and each skill is named for its folder" "$layout"; fi
 
 # bin/release, which writes the stamps, is the one definition of them: every
-# skill's "This is version" line and the scripts' stamp, which a brain folder's
+# skill's "This is version" line and the scripts' stamp, which a rethread folder's
 # copy is checked by (#121), state plugin.json's version. A PR leaves the version
 # alone: the release workflow sets it on main after the merge, so two PRs open at
 # once never take the same number (#136). --check compares it with the merge-base,
@@ -70,7 +70,7 @@ else fail "its skills and scripts state plugin.json's version" "$out"; fi
 # word the skills use.
 fields() { # fields <key> <file>...: that frontmatter key's value in each file
   python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import frontmatter
-for f in sys.argv[3:]: print(frontmatter.split(open(f, encoding="utf-8").read())[0][sys.argv[2]])' "$REPO/plugins/second-brain/scripts" "$@"
+for f in sys.argv[3:]: print(frontmatter.split(open(f, encoding="utf-8").read())[0][sys.argv[2]])' "$REPO/plugins/rethread/scripts" "$@"
 }
 # The only project the repository ships is Intake (#163): its folder's name and
 # the name its instructions declare.
@@ -88,25 +88,25 @@ if [ -z "$hits" ]; then pass "the plugin holds no address"; else fail "the plugi
 # --- where it applies, and what it does with no reach ------------------------------
 desc="$(fields description "$REPO/$SKILL")"
 case "$desc" in
-  *"only when the owner names the second brain"*) pass "the description keeps it out of sessions outside the brain" ;;
-  *) fail "the description keeps it out of sessions outside the brain" "$desc" ;;
+  *"only when the owner names the rethread folder"*) pass "the description keeps it out of sessions outside the rethread folder" ;;
+  *) fail "the description keeps it out of sessions outside the rethread folder" "$desc" ;;
 esac
 case "$desc" in
   *"In any session at all, use it when the owner asks which version"*) pass "the version question is answered in any session" ;;
   *) fail "the version question is answered in any session" "$desc" ;;
 esac
-under "outside the brain it saves only on the owner's word" "Where this applies" "unless the owner names the second brain"
-under "outside the brain, a bare request to save isn't the owner's word" "Where this applies" "is not them saying so"
-under "outside the brain it leaves filing alone" "Where this applies" "File nothing"
+under "outside the rethread folder it saves only on the owner's word" "Where this applies" "unless the owner names the rethread folder"
+under "outside the rethread folder, a bare request to save isn't the owner's word" "Where this applies" "is not them saying so"
+under "outside the rethread folder it leaves filing alone" "Where this applies" "File nothing"
 under "with no reach it says not saved, in settled words" "Reach" "Not saved. It is still in this conversation."
 under "with no reach it claims nothing else" "Reach" "Claim nothing else"
 under "reach back: it asks for the folder" "Reach" "ask for access to it"
 under "reach back: it looks again and saves from the conversation" "Reach" "save it from the conversation"
-# A session whose own instructions name the brain folder has it (#167): that is how
-# a Code session in the brain's repository finds it, and the skill names no repository.
-under "a folder the session's instructions name is one it has" "Reach" "instructions name as the brain folder"
+# A session whose own instructions name the rethread folder has it (#167): that is how
+# a Code session in rethread's repository finds it, and the skill names no repository.
+under "a folder the session's instructions name is one it has" "Reach" "instructions name as the rethread folder"
 under "it never makes raw/" "Reach" "Never create \`raw/\`"
-# With the Mac's tools but no folder connected, a save asks for the brain folder
+# With the Mac's tools but no folder connected, a save asks for the rethread folder
 # before it answers (#152): the request comes first in Reach, ahead of the
 # no-reach answer, and the description offers "not saved" only after it.
 under "with no folder connected, it asks before it answers" "Reach" "Never give the no-reach answer before you have asked"
@@ -116,23 +116,23 @@ case "$order" in
   *) fail "the request for the folder comes before the no-reach answer" "first in Reach: ${order:-neither}" ;;
 esac
 case "$desc" in
-  *"still can't reach the brain after asking for its folder"*) pass "the description offers not saved only after asking" ;;
+  *"still can't reach the rethread folder after asking for its folder"*) pass "the description offers not saved only after asking" ;;
   *) fail "the description offers not saved only after asking" "$desc" ;;
 esac
-# Which folder is the brain (#93): the marker setup writes, not a path or AGENTS.md.
-under "the brain is the folder holding BRAIN.md" "Reach" "the one that holds \`BRAIN.md\` at its top"
-under "its name or AGENTS.md doesn't make a folder the brain" "Reach" "Its name, \`AGENTS.md\` or \`raw/\` don't make a folder the brain"
-under "with no brain folder, it asks for the owner's" "Reach" "ask the owner for their brain's folder"
+# Which folder is the rethread folder (#93): the marker setup writes, not a path or AGENTS.md.
+under "the rethread folder is the folder holding RETHREAD.md or BRAIN.md" "Reach" "the one that holds \`RETHREAD.md\` or \`BRAIN.md\` at its top"
+under "its name or AGENTS.md doesn't make a folder the rethread folder" "Reach" "Its name, \`AGENTS.md\` or \`raw/\` don't make a folder the rethread folder"
+under "with no rethread folder, it asks for the owner's" "Reach" "ask the owner for their rethread folder"
 under "with two, it asks which" "Reach" "ask the owner which"
 under "with two, it never touches the other" "Reach" "Never read, save or file in the other"
 under "a named folder with no marker is said" "Reach" "isn't set up"
-under "the names are the one list" "Reach" "plugins/second-brain/hooks/brain-names"
+under "the names are the one list" "Reach" "plugins/rethread/hooks/brain-names"
 # There, CLAUDE.md names it with bin/brain where (tests/filing.sh checks the rule).
-# A checkout isn't taken for the brain because it holds no BRAIN.md, the one
+# A checkout isn't taken for the rethread folder because it holds no BRAIN.md, the one
 # thing Reach takes a folder by: git never tracks one (tests/content.sh too).
-if [ -z "$(git -C "$REPO" ls-files -- BRAIN.md)" ]; then pass "a checkout holds no BRAIN.md, so it isn't taken for the brain"
-else fail "a checkout holds no BRAIN.md, so it isn't taken for the brain" "git tracks BRAIN.md"; fi
-under "it never makes the marker" "Reach" "or \`BRAIN.md\`"
+if [ -z "$(git -C "$REPO" ls-files -- RETHREAD.md BRAIN.md)" ]; then pass "a checkout holds no marker, so it isn't taken for the rethread folder"
+else fail "a checkout holds no marker, so it isn't taken for the rethread folder" "git tracks a marker"; fi
+under "it never makes the marker" "Reach" "\`RETHREAD.md\` or \`BRAIN.md\`."
 if sed -n '/^## Reach/,/^## /p' "$REPO/$SKILL" | grep -qF "holds both"; then
   fail "the old test of AGENTS.md and raw/ is gone" "Reach still says it"
 else pass "the old test of AGENTS.md and raw/ is gone"; fi
@@ -156,7 +156,7 @@ for f in AGENTS.md CLAUDE.md README.md; do has "$f" "$f names the save skill" "\
 recipe=prompts/adding-a-project.md
 step="$(grep -E '^7\. \*\*Connectors and skills' "$REPO/$recipe")"
 case "$step" in
-  *second-brain*skills/README.md*) pass "setup tells the owner how the plugin's skills get there" ;;
+  *rethread*skills/README.md*) pass "setup tells the owner how the plugin's skills get there" ;;
   *) fail "setup tells the owner how the plugin's skills get there" "step 7 of $recipe: $step" ;;
 esac
 if grep -E '^9\. ' "$REPO/$recipe" | grep -qF "version of the save skill"; then pass "setup's final check asks for the skill's version"

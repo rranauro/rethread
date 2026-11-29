@@ -22,8 +22,8 @@ S="$(mktemp -d)"
 trap 'rm -rf "$S"' EXIT
 B="$S/brain"
 mkdir -p "$B/raw" "$B/wiki"
-# The scripts run from the brain folder's copy of the plugin's (#121).
-bash "$REPO/plugins/second-brain/scripts/copy-scripts" "$B" >/dev/null
+# The scripts run from the rethread folder's copy of the plugin's (#121).
+bash "$REPO/plugins/rethread/scripts/copy-scripts" "$B" >/dev/null
 F="$B/scripts/filing"
 
 note() {  # name, decided date, saved time (touch -t form)
@@ -67,7 +67,7 @@ if [ "$("$F" waiting | tail -1)" = "raw/note-undated-2026-11-01.md" ]; then
 else fail "an undated conclusion still waits, filed last" "$("$F" waiting | xargs)"; fi
 rm "$B/raw/note-undated-2026-11-01.md"
 
-empty="$(mktemp -d)"; bash "$REPO/plugins/second-brain/scripts/copy-scripts" "$empty" >/dev/null
+empty="$(mktemp -d)"; bash "$REPO/plugins/rethread/scripts/copy-scripts" "$empty" >/dev/null
 out="$("$empty/scripts/filing" waiting 2>&1)"; rc=$?
 if [ "$rc" -eq 0 ] && [ -z "$out" ]; then pass "waiting with nothing waiting prints nothing"
 else fail "waiting with nothing waiting prints nothing" "exit $rc: $out"; fi
@@ -91,8 +91,8 @@ refused() { out="$("$F" lock "$2" 2>&1)"; rc=$?
   if [ "$rc" -ne 0 ]; then pass "$1"; else fail "$1" "exit 0: $out"; fi; }
 
 takes "lock is taken when nobody holds it" "Cowork, Intake"
-if [ -n "$(locks)" ]; then pass "the lock lives in the brain folder"
-else fail "the lock lives in the brain folder" "no $B/.filing.lock*"; fi
+if [ -n "$(locks)" ]; then pass "the lock lives in the rethread folder"
+else fail "the lock lives in the rethread folder" "no $B/.filing.lock*"; fi
 case "$(ls -A "$B/raw" | xargs)" in *lock*) fail "the lock is not in raw/" "$(ls -A "$B/raw")" ;; *) pass "the lock is not in raw/" ;; esac
 
 refused "a second filing refuses while one is running" "Claude Code, maintainer"
@@ -263,12 +263,12 @@ mkdir -p "$B/archive"; mv "$B/raw/note-earliest-2026-11-10.md" "$B/archive/"
 "$F" filed note-earliest-2026-11-10.md >/dev/null 2>&1 \
   && pass "filed takes the bare name too" || fail "filed takes the bare name too" "non-zero exit"
 
-# --- backup: inside the brain, never nesting --------------------------------------
+# --- backup: inside the rethread folder, never nesting --------------------------------------
 echo x > "$B/OWNER.md"
 out="$("$F" backup 2>&1)"; rc=$?
 n="$(ls "$B/backups" 2>/dev/null | wc -l | tr -d ' ')"
-if [ "$rc" -eq 0 ] && [ "$n" = 1 ]; then pass "backup writes one snapshot to backups/ in the brain"
-else fail "backup writes one snapshot to backups/ in the brain" "exit $rc, $n files: $out"; fi
+if [ "$rc" -eq 0 ] && [ "$n" = 1 ]; then pass "backup writes one snapshot to backups/ in the rethread folder"
+else fail "backup writes one snapshot to backups/ in the rethread folder" "exit $rc, $n files: $out"; fi
 "$F" backup >/dev/null 2>&1
 second="$(ls "$B/backups" | sort | tail -1)"
 if grep -q '/backups/' <<<"$(tar -tzf "$B/backups/$second")"; then
@@ -310,18 +310,18 @@ for folder in brain 'my brain' ' two  spaces ' -dash -Cdash @at a:b '[a]b' 'st*r
   done
   [ "$taken" = 3 ] || why="${why:-$taken of 3 backups were kept}"
   [ ! -s "$N/err" ] || why="${why:-tar complained}"
-  if [ -z "$why" ]; then pass "a brain in a folder called '$folder' gets backups that say so, and restore"
-  else fail "a brain in a folder called '$folder' gets backups that say so, and restore" "$why: $(cat "$N/err")"; fi
+  if [ -z "$why" ]; then pass "a rethread folder in a folder called '$folder' gets backups that say so, and restore"
+  else fail "a rethread folder in a folder called '$folder' gets backups that say so, and restore" "$why: $(cat "$N/err")"; fi
 done
 
-# Reached by a link, a brain is still backed up, under its folder's own name.
+# Reached by a link, a rethread folder is still backed up, under its folder's own name.
 ln -s "$B" "$S/link"; mkdir "$S/linked"
 BRAIN_BACKUP_DIR="$S/linked" bash "$S/link/scripts/backup" >/dev/null 2>&1
 f="$(ls "$S/linked")"
-case "$f" in *_brain.tgz) pass "a brain reached by a link is backed up under its folder's own name" ;;
-  *) fail "a brain reached by a link is backed up under its folder's own name" "named: $f" ;; esac
-if grep -q '/OWNER\.md$' <<<"$(tar -tzf "$S/linked/$f" 2>/dev/null)"; then pass "and that backup holds the brain, not the link"
-else fail "and that backup holds the brain, not the link" "$(tar -tzf "$S/linked/$f" 2>&1 | head -3)"; fi
+case "$f" in *_brain.tgz) pass "a rethread folder reached by a link is backed up under its folder's own name" ;;
+  *) fail "a rethread folder reached by a link is backed up under its folder's own name" "named: $f" ;; esac
+if grep -q '/OWNER\.md$' <<<"$(tar -tzf "$S/linked/$f" 2>/dev/null)"; then pass "and that backup holds the rethread folder, not the link"
+else fail "and that backup holds the rethread folder, not the link" "$(tar -tzf "$S/linked/$f" 2>&1 | head -3)"; fi
 
 # Earlier backups keep their names and their bytes, and one listing finds old and new.
 mkdir "$S/both"
@@ -359,9 +359,9 @@ for w in 'scripts/filing waiting' 'scripts/filing lock' 'scripts/filing backup' 
          'curator' 'maintainer' 'stop' 'still waiting' 'raw/learning-*.md' 'learning'; do
   says "Filing says: $w" "$section" "$w"
 done
-# In the brain's repository, the brain folder is the one bin/brain where names,
+# In rethread's repository, the rethread folder is the one bin/brain where names,
 # which only the maintainer's instructions say (#162).
-rule="$(grep -F '**Where a shared rule says the brain folder,**' "$REPO/CLAUDE.md")"
+rule="$(grep -F '**Where a shared rule says the rethread folder,**' "$REPO/CLAUDE.md")"
 for w in 'bin/brain where' 'scripts/filing waiting' 'copy-scripts'; do
   says "CLAUDE.md says, in the repository: $w" "$rule" "$w"
 done
@@ -393,7 +393,7 @@ lacks AGENTS.md "the yes to saving is no longer the yes to filing" "The owner's 
 says "a ticket's record is filed only on the owner's yes to its change" \
   "$(sed -n '/^## Tickets in other repos$/,/^## /p' "$REPO/AGENTS.md")" "its filing waits for the owner's yes to its proposed change"
 says "save files only after the yes to the proposed change" \
-  "$(cat "$REPO/plugins/second-brain/skills/save/SKILL.md")" "said yes to its proposed change"
+  "$(cat "$REPO/plugins/rethread/skills/save/SKILL.md")" "said yes to its proposed change"
 says "README's filing step waits on the owner's yes" "$(cat "$REPO/README.md")" "proposed change"
 says "the maintainer files a saved item only after the yes to its change" "$kept" "proposed change"
 

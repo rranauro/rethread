@@ -14,29 +14,29 @@ eq()   { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "expected '$3', got 
 sandbox() {
   local dir; dir="$(mktemp -d)"
   mkdir -p "$dir/raw" "$dir/archive"
-  bash "$REPO/plugins/second-brain/scripts/copy-scripts" "$dir" >/dev/null
+  bash "$REPO/plugins/rethread/scripts/copy-scripts" "$dir" >/dev/null
   printf '%s' "$dir"
 }
 
 # --- slugify: date goes at the end -------------------------------------------
 eq "date-first name moves its date to the end" \
-  "$("$REPO/plugins/second-brain/scripts/slugify" "2026-08-22-this-week-in-claude-code-design-concise-output.md")" \
+  "$("$REPO/plugins/rethread/scripts/slugify" "2026-08-22-this-week-in-claude-code-design-concise-output.md")" \
   "this-week-in-claude-code-design-concise-output-2026-08-22.md"
 
 eq "export noise is stripped and the date normalised" \
-  "$("$REPO/plugins/second-brain/scripts/slugify" "Some Horrible Name - 2026_08_24 13_59 EDT.md")" \
+  "$("$REPO/plugins/rethread/scripts/slugify" "Some Horrible Name - 2026_08_24 13_59 EDT.md")" \
   "some-horrible-name-2026-08-24.md"
 
 eq "yt- prefix is kept" \
-  "$("$REPO/plugins/second-brain/scripts/slugify" "yt-first-10-customers-explained.md")" \
+  "$("$REPO/plugins/rethread/scripts/slugify" "yt-first-10-customers-explained.md")" \
   "yt-first-10-customers-explained.md"
 
 eq "a name with no date is just slugified" \
-  "$("$REPO/plugins/second-brain/scripts/slugify" "My Note (draft).md")" \
+  "$("$REPO/plugins/rethread/scripts/slugify" "My Note (draft).md")" \
   "my-note.md"
 
 eq "an already-conforming date-last name is unchanged" \
-  "$("$REPO/plugins/second-brain/scripts/slugify" "editor-feedback-2026-08-27.md")" \
+  "$("$REPO/plugins/rethread/scripts/slugify" "editor-feedback-2026-08-27.md")" \
   "editor-feedback-2026-08-27.md"
 
 # --- archive-file: verified move ---------------------------------------------
@@ -76,7 +76,7 @@ eq "a path through .. into raw/ archives" "$out" "archive/dotted.md"
 ln -s "$S" "$S/brain-link"
 printf 'linked\n' > "$S/raw/linked-folder.md"
 out="$(cd / && "$S/scripts/archive-file" "$S/brain-link/raw/linked-folder.md")"
-eq "a path through a link to the brain archives" "$out" "archive/linked-folder.md"
+eq "a path through a link to the rethread folder archives" "$out" "archive/linked-folder.md"
 mkdir "$S/raw/sub"
 printf 'sub\n' > "$S/raw/sub/nested.md"
 out="$(cd "$S/raw/sub" && ../../scripts/archive-file nested.md)"
@@ -126,7 +126,7 @@ ln -s raw/here.md "$S/here-link.md"
 ln -s ../wiki "$S/raw/wiki-link"
 
 NOT_IN="it is not in $S/raw/"
-refuses "$NOT_IN" "a file at the top of the brain" "$S" AGENTS.md
+refuses "$NOT_IN" "a file at the top of the rethread folder" "$S" AGENTS.md
 refuses "$NOT_IN" "its absolute path" / "$S/AGENTS.md"
 refuses "$NOT_IN" "a path that leaves raw/ through .." "$S" raw/../AGENTS.md
 refuses "$NOT_IN" "a path that leaves raw/ from inside it" "$S/raw" ../AGENTS.md
@@ -139,7 +139,7 @@ refuses "it is a link" "a link in raw/ to a file in raw/" "$S" raw/here-link.md
 refuses "it is a link" "a link elsewhere to a file in raw/" "$S" here-link.md
 refuses "$NOT_IN" "a file reached through a linked folder in raw/" "$S" raw/wiki-link/entry.md
 
-# With raw/ itself a link, what it leads to isn't the brain's raw/.
+# With raw/ itself a link, what it leads to isn't the rethread folder's raw/.
 rm -rf "$S/raw"; ln -s . "$S/raw"
 refuses "$S/raw/ is a link" "every file when raw/ is a link" "$S" raw/AGENTS.md
 

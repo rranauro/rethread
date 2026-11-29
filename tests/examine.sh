@@ -9,7 +9,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SKILLS=plugins/second-brain/skills
+SKILLS=plugins/rethread/skills
 E=$SKILLS/examine/SKILL.md
 C=$SKILLS/close/SKILL.md
 fails=0
@@ -26,17 +26,17 @@ under() { # under <file> <label> <heading> <fixed string>
 # --- carried as save is, kept out of other sessions, and only when asked -----------
 has "$E" "examine is a skill the plugin carries" "name: examine"
 desc="$(sed -n 's/^description: //p' "$REPO/$E" 2>/dev/null | head -1)"
-for w in "Use only in a session of the second brain" "only when the owner asks"; do
+for w in "Use only in a session of the rethread folder" "only when the owner asks"; do
   case "$desc" in *"$w"*) pass "examine's description says: $w" ;;
     *) fail "examine's description says: $w" "$desc" ;; esac
 done
-under "$E" "examine does nothing outside the brain" "Where this applies" "Anywhere else"
+under "$E" "examine does nothing outside the rethread folder" "Where this applies" "Anywhere else"
 under "$E" "examine is never offered" "When" "Don't offer"
 under AGENTS.md "AGENTS.md sends a session without examine to its master" "Examining" "$E"
 
 # --- with no reach it says it can't ------------------------------------------------
-under "$E" "with no reach it says so in settled words" "With no reach" "I can't examine: I can't reach the brain from here."
-under "$E" "with no reach it stands nothing in for the brain" "With no reach" "Cowork's memory"
+under "$E" "with no reach it says so in settled words" "With no reach" "I can't examine: I can't reach the rethread folder from here."
+under "$E" "with no reach it stands nothing in for the rethread folder" "With no reach" "Cowork's memory"
 
 # --- a topic: whose claim is whose, dated and linked ---------------------------------
 under "$E" "it takes any period" "A topic" "period"
@@ -67,7 +67,7 @@ for part in "Read the README first and merge" "_nothing yet_" "Unresolved:" \
 done
 
 # --- it writes nothing; what the owner keeps goes through close ------------------------------
-under "$E" "examining changes nothing in the brain" "Writing nothing" "Examining changes nothing in the brain"
+under "$E" "examining changes nothing in the rethread folder" "Writing nothing" "Examining changes nothing in the rethread folder"
 under "$E" "what they keep goes through close" "Writing nothing" "\`close\`"
 under "$C" "close lists a README change" "The list" "- README change"
 under "$C" "a README change is made only as examine says" "Keeping it" "\`examine\`"
@@ -87,9 +87,9 @@ has AGENTS.md "neither filing nor examining moves a step" "examining never opens
 S="$(mktemp -d)"; trap 'rm -rf "$S"' EXIT
 B="$S/brain"; mkdir -p "$B/projects/sample/content" "$B/raw" "$B/wiki" "$B/archive" "$S/path"
 cp -R "$REPO/bin" "$B/bin"
-mkdir -p "$B/plugins/second-brain" && cp -R "$REPO/plugins/second-brain/scripts" "$B/plugins/second-brain/"
+mkdir -p "$B/plugins/rethread" && cp -R "$REPO/plugins/rethread/scripts" "$B/plugins/rethread/"
 # A clone that bin/brain setup marked, so bin/brain where names it (#140).
-git -C "$B" init -q; echo "# a brain" > "$B/BRAIN.md"; "$B/bin/brain" where "$B" >/dev/null 2>&1
+git -C "$B" init -q; echo "# a rethread folder" > "$B/BRAIN.md"; "$B/bin/brain" where "$B" >/dev/null 2>&1
 printf '# Sample\n\n**Status:** active\n\nWhat this is.\n' > "$B/projects/sample/content/README.md"
 printf '# Some entry\n\nA claim, as of 2026-10-01.\n' > "$B/wiki/some-entry.md"
 printf '#!/usr/bin/env bash\necho called >> "%s/calls"\n' "$S" > "$S/path/claude"

@@ -11,7 +11,7 @@ skills: []
 
 <!-- Copy to /projects/<kebab-name>/INSTRUCTIONS.md. The block above is the
      declaration: prompts/adding-a-project.md, "The declaration", says what each
-     key means, and "In the brain folder" what goes below it. The rules every project
+     key means, and "In the rethread folder" what goes below it. The rules every project
      shares are in AGENTS.md, never here. -->
 
 ## What this project is for
@@ -20,4 +20,4 @@ _nothing yet_
 
 ## Where the rules are
 
-The rules every project shares, `AGENTS.md` first, come with the `second-brain` plugin: in Cowork at `/mnt/skills/plugin-files/second-brain/rules/`, in Claude Code in the plugin's `rules/`, or the repository's own in the brain's repository. This project's own files are in the brain folder.
+The rules every project shares, `AGENTS.md` first, come with the `rethread` plugin: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, in Claude Code in the plugin's `rules/`, or the repository's own in rethread's repository. This project's own files are in the rethread folder.

@@ -6,7 +6,7 @@ Their yes to a distilled source at the close of a conversation (the `close` skil
 
 **A run writes exactly three things:** one distilled source in `sources/`, its line in `sources/INDEX.md`, and the original's move into `archive/`; besides those, only its own backup and lock (`scripts/filing`). Never write `wiki/` or any project's `content/`, and never edit a file in `raw/` or `archive/`. It is a rule you follow: the house rules refuse some of what breaks it in a curator's session, in Cowork or in Claude Code, and in the maintainer's nothing does.
 
-**Work in the brain folder.** Content lives only there, so read and write at its paths. Every path below is relative to it. If you can't run the helpers there, distill nothing and say so: the source stays waiting.
+**Work in the rethread folder.** Content lives only there, so read and write at its paths. Every path below is relative to it. If you can't run the helpers there, distill nothing and say so: the source stays waiting.
 
 **Follow the lessons waiting for `distill`**, as `AGENTS.md` *Lessons* says, before you start.
 
@@ -18,7 +18,7 @@ Their yes to a distilled source at the close of a conversation (the `close` skil
 
 ## Steps
 
-1. **Read the source** by its `source:` key (the `save` skill, `plugins/second-brain/skills/save/SKILL.md`, has each kind's header). When it was said is its `said:` line, or `published:` in an older `yt-` capture.
+1. **Read the source** by its `source:` key (the `save` skill, `plugins/rethread/skills/save/SKILL.md`, has each kind's header). When it was said is its `said:` line, or `published:` in an older `yt-` capture.
    - `youtube-paste`: keep a timestamp only where it points at something worth re-watching.
    - `email`: drop signatures, footers and quoted history that add nothing.
    - `web-page`: where its `content:` is `fetched` or `pasted`, read what is there, and never fetch it again. What it holds under its last `## From the owner` is the owner's own remark, not one of the page's claims: use it with the `why`.

@@ -1,19 +1,19 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "second-brain",
-  "description": "Plugins the second brain keeps.",
+  "name": "rethread",
+  "description": "The rethread plugin, which keeps the owner's second brain.",
   "owner": {
     "name": "Ron Ranauro"
   },
   "plugins": [
     {
-      "name": "second-brain",
-      "description": "The second brain's skills, carried by every session on the account, and its house rules, which refuse what a curator may not do to the brain. The skills act only in the brain's own sessions, or where the owner names the second brain; the house rules act on Cowork's tools for the Mac, and in Claude Code only in a session the curate skill made a project's curator.",
+      "name": "rethread",
+      "description": "Rethread keeps the owner's second brain: a folder on their Mac, the rethread folder, of what they save, settle and learn. Its skills are carried by every session on the account, and its house rules refuse what a curator may not do to the rethread folder. The skills act only in the rethread folder's own sessions, or where the owner names it or their second brain; the house rules act on Cowork's tools for the Mac, and in Claude Code only in a session the curate skill made a project's curator.",
       "author": {
         "name": "Ron Ranauro"
       },
       "category": "productivity",
-      "source": "./plugins/second-brain"
+      "source": "./plugins/rethread"
     }
   ]
 }

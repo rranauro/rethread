@@ -18,7 +18,7 @@ pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 
-R="$T/repo"; P="$R/plugins/second-brain"
+R="$T/repo"; P="$R/plugins/rethread"
 g() { git -C "$R" -c user.name=t -c user.email=t@t "$@"; }
 mkdir -p "$P/.claude-plugin" "$P/skills/save" "$P/skills/close" "$P/scripts"
 printf '{\n  "name": "second-brain",\n  "version": "1.4.0"\n}\n' > "$P/.claude-plugin/plugin.json"
@@ -43,15 +43,15 @@ if [ "$(commits)" = "$before" ] && [ "$(stamps)" = "1.4.0 1.4.0 1.4.0 1.4.0" ]; 
 else fail "with no change since the last version, it releases nothing" "$out / $(stamps)"; fi
 
 # --- two PRs open at once, merged in turn ------------------------------------------
-branch one plugins/second-brain/skills/save/notes.md "one"
-branch two plugins/second-brain/scripts/filing "two"
+branch one plugins/rethread/skills/save/notes.md "one"
+branch two plugins/rethread/scripts/filing "two"
 merge one; out="$(release)"
 first="$(stamps)"
 if [ "$first" = "1.5.0 1.5.0 1.5.0 1.5.0" ]; then pass "the first merged change is released as the next minor, in every stamp"
 else fail "the first merged change is released as the next minor, in every stamp" "$out / $first"; fi
 case "$out" in *1.5.0*) pass "it says which version it released" ;; *) fail "it says which version it released" "$out" ;; esac
 if [ "$(g log -1 --format=%s)" != "Merge one" ] && g diff --quiet HEAD -- && [ "$(g diff --name-only HEAD^ HEAD | sort | xargs)" = \
-  "plugins/second-brain/.claude-plugin/plugin.json plugins/second-brain/scripts/VERSION plugins/second-brain/skills/close/SKILL.md plugins/second-brain/skills/save/SKILL.md" ]
+  "plugins/rethread/.claude-plugin/plugin.json plugins/rethread/scripts/VERSION plugins/rethread/skills/close/SKILL.md plugins/rethread/skills/save/SKILL.md" ]
 then pass "the release is one commit that changes only the stamps"
 else fail "the release is one commit that changes only the stamps" "$(g log -1 --format=%s): $(g diff --name-only HEAD^ HEAD | xargs)"; fi
 merge two; out="$(release)"
@@ -68,8 +68,8 @@ if [ "$(commits)" = "$before" ] && [ "$(stamps)" = "1.6.0 1.6.0 1.6.0 1.6.0" ]; 
 else fail "a change outside the plugin is not released" "$out / $(stamps)"; fi
 
 # --- a run that was missed is caught by the next ---------------------------------
-branch three plugins/second-brain/skills/close/notes.md "three"
-branch four plugins/second-brain/skills/save/notes.md "four"
+branch three plugins/rethread/skills/close/notes.md "three"
+branch four plugins/rethread/skills/save/notes.md "four"
 merge three; merge four; out="$(release)"
 if [ "$(stamps)" = "1.7.0 1.7.0 1.7.0 1.7.0" ]; then pass "two merges with one missed run between them are released together, newer than before"
 else fail "two merges with one missed run between them are released together, newer than before" "$out / $(stamps)"; fi
@@ -82,14 +82,14 @@ if [ "$(stamps)" = "1.8.0 1.8.0 1.8.0 1.8.0 1.8.0" ]; then pass "a skill a PR ad
 else fail "a skill a PR added at an older version states the released one" "$out / $(stamps)"; fi
 
 # --- a version a skill cites in prose isn't a stamp -------------------------------
-branch six plugins/second-brain/skills/close/SKILL.md "$(printf -- '---\nname: close\n---\n\nThis is version 1.8.0. It needs Claude Code 2.1.0.')"
+branch six plugins/rethread/skills/close/SKILL.md "$(printf -- '---\nname: close\n---\n\nThis is version 1.8.0. It needs Claude Code 2.1.0.')"
 merge six; out="$(release)"
 if [ "$(stamps)" = "1.9.0 1.9.0 1.9.0 1.9.0 1.9.0" ] && grep -qF "Claude Code 2.1.0" "$P/skills/close/SKILL.md"; then
   pass "a version a skill cites in prose is left alone, and doesn't stop the release"
 else fail "a version a skill cites in prose is left alone, and doesn't stop the release" "$out / $(stamps)"; fi
 
 # --- a plugin that names the developer's isn't released (#161) ---------------------
-branch leak plugins/second-brain/skills/save/notes.md "As Examplia said, in /Users/someone/x."; merge leak
+branch leak plugins/rethread/skills/save/notes.md "As Examplia said, in /Users/someone/x."; merge leak
 before="$(commits)"; out="$(release)"
 if [ "$(commits)" = "$before" ] && [ "$(stamps)" = "1.9.0 1.9.0 1.9.0 1.9.0 1.9.0" ] \
   && [[ "$out" == *"skills/save/notes.md:1"* ]] && [[ "$out" != *Examplia* ]]; then
@@ -101,7 +101,7 @@ if [ "$(commits)" = "$before" ] && [[ "$out" == *"BRAIN_NAMES"* ]]; then pass "w
 else fail "with no names to check for, nothing is released, and it says why" "$out"; fi
 
 # --- the release stages only the stamps, and only on main ---------------------------
-branch seven plugins/second-brain/skills/save/notes.md "seven"; merge seven
+branch seven plugins/rethread/skills/save/notes.md "seven"; merge seven
 printf 'wip\n' > "$P/skills/save/draft.md"; out="$(release)"
 if [ "$(stamps)" = "1.10.0 1.10.0 1.10.0 1.10.0 1.10.0" ] && [ -z "$(g ls-files -- "$P/skills/save/draft.md")" ]; then
   pass "the release commits only the stamps, not a file it didn't write"
@@ -155,6 +155,22 @@ if out="$(check main)"; then fail "a skill with no 'This is version' line fails"
 else pass "a skill with no 'This is version' line fails"; fi
 g checkout -q -- "$P/skills/save/SKILL.md"
 g checkout -q main
+
+# --- the plugin's folder moved (#6): its version history follows it ----------------
+# Released under plugins/second-brain, then moved to plugins/rethread by a PR: the PR
+# leaves the version alone, and the release after it is the next minor.
+M="$T/moved"; g2() { git -C "$M" -c user.name=t -c user.email=t@t "$@"; }
+O="$M/plugins/second-brain"; mkdir -p "$O/.claude-plugin" "$O/skills/save" "$O/scripts"
+printf '{\n  "name": "second-brain",\n  "version": "2.3.0"\n}\n' > "$O/.claude-plugin/plugin.json"
+printf -- '---\nname: save\n---\n\nThis is version 2.3.0.\n' > "$O/skills/save/SKILL.md"; printf '2.3.0\n' > "$O/scripts/VERSION"
+git init -q -b main "$M" && g2 add -A && g2 commit -qm start
+g2 checkout -q -b move && g2 mv plugins/second-brain plugins/rethread && g2 commit -qm move
+if out="$(cd "$M" && "$RELEASE" --check main 2>&1)"; then pass "a PR that moves the plugin's folder leaves its version alone"
+else fail "a PR that moves the plugin's folder leaves its version alone" "$out"; fi
+g2 checkout -q main && g2 merge -q --no-ff -m "Merge move" move
+out="$(cd "$M" && "$RELEASE" 2>&1)"
+if [ "$(cd "$M" && "$RELEASE" --stamps 2>/dev/null | cut -d' ' -f1 | xargs)" = "2.4.0 2.4.0 2.4.0" ]; then pass "the move is released as the next minor"
+else fail "the move is released as the next minor" "$out"; fi
 
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it

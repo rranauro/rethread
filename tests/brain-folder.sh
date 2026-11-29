@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Checks that the brain works from a folder named second-brain anywhere on the Mac
+# Checks that the rethread folder works from a folder named second-brain anywhere on the Mac
 # (#93): no tracked file takes it to be at one path, the folder's name is matched
-# only through the one list (plugins/second-brain/hooks/brain-names), a project's
-# work goes through the brain folder the session found, and setup is written down
+# only through the one list (plugins/rethread/hooks/brain-names), a project's
+# work goes through the rethread folder the session found, and setup is written down
 # and ends by seeing the house rules refuse something there.
 #
 #   tests/brain-folder.sh
@@ -18,25 +18,25 @@ says() { # says <label> <text> <fixed string>
   if grep -qF -- "$3" <<<"$2"; then pass "$1"; else fail "$1" "doesn't say: $3"; fi
 }
 
-# --- no tracked file puts the brain at one path ---------------------------------
+# --- no tracked file puts the rethread folder at one path ---------------------------------
 # Tests may name the old path, to check it is still guarded.
 hits="$(git grep -n -E '(~|\$HOME|/Users/[^/ ]+)/dev/second-brain' -- . ':!tests/')"
-if [ -z "$hits" ]; then pass "no tracked file takes the brain to be at ~/dev/second-brain"
-else fail "no tracked file takes the brain to be at ~/dev/second-brain" "$hits"; fi
+if [ -z "$hits" ]; then pass "no tracked file takes the rethread folder to be at ~/dev/second-brain"
+else fail "no tracked file takes the rethread folder to be at ~/dev/second-brain" "$hits"; fi
 
 # --- the folder's name is matched only through the list ---------------------------
 # Docs may say the name. Code that matched it itself would miss a name added to
-# the list. The second-brain plugin, its name and its own folder, is a different thing.
+# the list. The rethread plugin, its name and its own folder, is a different thing.
 hits="$(git grep -n -P '(^|[/~"'"'"'])(?<!plugins/)(?<!PLUGIN = ")second-brain(?=$|[/"'"'"'\s)])' -- . ':!*.md' ':!tests/' \
-        ':!*.claude-plugin/*' ':!plugins/second-brain/hooks/brain-names')"
-if [ -z "$hits" ]; then pass "only hooks/brain-names says what a brain folder is named"
-else fail "only hooks/brain-names says what a brain folder is named" "$hits"; fi
+        ':!*.claude-plugin/*' ':!plugins/rethread/hooks/brain-names')"
+if [ -z "$hits" ]; then pass "only hooks/brain-names says what a rethread folder is named"
+else fail "only hooks/brain-names says what a rethread folder is named" "$hits"; fi
 
-# --- a project's work goes through the brain folder the session found ------------
+# --- a project's work goes through the rethread folder the session found ------------
 cowork="$(section AGENTS.md 'For the curator')"
-says "AGENTS.md: a project's files are the brain folder's projects/<name>/" "$cowork" "the brain folder's \`projects/<name>/\`"
-says "AGENTS.md: the first folder is compared with the brain's copies" "$cowork" "compare its \`INSTRUCTIONS.md\` and \`content/README.md\` with"
-says "AGENTS.md: a project connecting another brain's folder writes nothing there" "$cowork" "another brain's folder"
+says "AGENTS.md: a project's files are the rethread folder's projects/<name>/" "$cowork" "the rethread folder's \`projects/<name>/\`"
+says "AGENTS.md: the first folder is compared with the rethread folder's copies" "$cowork" "compare its \`INSTRUCTIONS.md\` and \`content/README.md\` with"
+says "AGENTS.md: a project connecting another rethread folder writes nothing there" "$cowork" "another rethread folder"
 
 # --- setup is written down, and ends with the house rules refusing something -----
 setup="$(section README.md 'Setting up')"
@@ -45,11 +45,11 @@ says "DEVELOPING.md sets up from a clone, with bin/brain setup" "$clone" "bin/br
 says "and with the plugin's setup skill, for an install with no clone" "$setup" "The plugin's \`setup\` skill"
 says "setup: a folder named second-brain, anywhere on the Mac" "$setup" "anywhere on the Mac"
 says "setup ends with house-rules refusing touch -c" "$setup" "touch -c wiki/house-rules-check.md"
-says "setup gives the upgrade step for an install that has a brain already" "$setup" "already"
-says "GLOSSARY.md defines a brain folder" "$(cat GLOSSARY.md)" "**Brain folder**"
+says "setup gives the upgrade step for an install that has a rethread folder already" "$setup" "already"
+says "GLOSSARY.md defines a rethread folder" "$(cat GLOSSARY.md)" "**Rethread folder**"
 
-# --- the brain is developed in rethread, under its licence (#178) ----------------
-says "DEVELOPING.md clones the brain from rethread" "$clone" "Clone \`rranauro/rethread\`"
+# --- rethread is developed in rethread, under its licence (#178) ----------------
+says "DEVELOPING.md clones the rethread folder from rethread" "$clone" "Clone \`rranauro/rethread\`"
 says "skills/README.md installs the plugin from rethread's marketplace" "$(cat skills/README.md)" "add \`rranauro/rethread\` as a marketplace"
 says "LICENSE is MIT, held by the Rethread contributors" "$(cat LICENSE)" "Copyright (c) 2026 the Rethread contributors"
 

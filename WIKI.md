@@ -58,7 +58,7 @@ summary: One or two plain sentences saying what the entry concludes, not what it
 questions:
   - How should wiki entries be structured so they're easy to find?
   - What should go in a wiki entry's frontmatter?
-  - Why not use embeddings for the second brain's search?
+  - Why not use embeddings for the rethread folder's search?
 atoms:
   - decision: Explicit supersedes links instead of recency decay, because newer isn't always more correct (2026-11-04)
   - command: grep -rn "decision:" wiki/ lists every recorded decision (2026-11-04)

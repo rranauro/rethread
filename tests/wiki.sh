@@ -5,7 +5,7 @@
 # form WIKI.md gives (#59) — and that the site renderer doesn't list
 # the index as an entry.
 #
-#   tests/wiki.sh            check the real wiki/, the brain folder's that
+#   tests/wiki.sh            check the real wiki/, the rethread folder's that
 #                            bin/brain where names (#140)
 #   tests/wiki.sh <dir>      check another wiki directory
 #
@@ -14,7 +14,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CHECK="$REPO/plugins/second-brain/scripts/check-wiki"
+CHECK="$REPO/plugins/rethread/scripts/check-wiki"
 WIKI="${1:-}"
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
@@ -41,7 +41,7 @@ for k in date summary questions atoms; do
 done
 if [ -n "$KINDS" ]; then pass "WIKI.md defines atom kinds: $KINDS"
 else fail "WIKI.md defines atom kinds" "no '  - \`kind\`' bullets under *Frontmatter*"; fi
-# The check carries the definition itself, since a brain folder may have no
+# The check carries the definition itself, since a rethread folder may have no
 # WIKI.md to read it from (#121), so it must say what WIKI.md says.
 defn="$(python3 -I "$CHECK" --definition 2>&1)"
 if [ "$(sed -n 1p <<<"$defn" | tr ' ' '\n' | sort | xargs)" = "$KEYS" ] &&
@@ -49,7 +49,7 @@ if [ "$(sed -n 1p <<<"$defn" | tr ' ' '\n' | sort | xargs)" = "$KEYS" ] &&
   pass "scripts/check-wiki checks the keys and atom kinds WIKI.md defines"
 else fail "scripts/check-wiki checks the keys and atom kinds WIKI.md defines" "WIKI.md: $KEYS / $KINDS
      check-wiki: $(echo $defn)"; fi
-for f in AGENTS.md README.md prompts/translate.md plugins/second-brain/skills/examine/SKILL.md; do
+for f in AGENTS.md README.md prompts/translate.md plugins/rethread/skills/examine/SKILL.md; do
   if grep -qF "WIKI.md" "$REPO/$f"; then pass "$f points at WIKI.md"
   else fail "$f points at WIKI.md" "no mention of WIKI.md"; fi
 done
@@ -57,7 +57,7 @@ for phrase in "All claims as of" "As of YYYY-MM-DD" "kind: text (YYYY-MM-DD)" \
               "· updated YYYY-MM-DD" "3 to 5 questions" "frontmatter first" \
               "redacted credential" "> **Learned, not settled:**" "> **Learned, settled YYYY-MM-DD:**" "Owner: <what they settled"; do
   if ! grep -qiF -- "$phrase" "$DEF"; then fail "WIKI.md says: $phrase" "not in WIKI.md"; continue; fi
-  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- . ':!WIKI.md' ':!plugins/second-brain/rules' ':!tests/wiki.sh' ':!plugins/second-brain/scripts/check-wiki' ':!tests/fixtures/learned')"
+  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- . ':!WIKI.md' ':!plugins/rethread/rules' ':!tests/wiki.sh' ':!plugins/rethread/scripts/check-wiki' ':!tests/fixtures/learned')"
   if [ -z "$elsewhere" ]; then pass "only WIKI.md says: $phrase"
   else fail "only WIKI.md says: $phrase" "also in: $(echo $elsewhere)"; fi
 done
@@ -82,17 +82,17 @@ learned_problems() {
 undated_in() { python3 -I "$CHECK" --undated "$1"; [ $? -le 1 ]; }
 
 # --- the real wiki ---------------------------------------------------------------
-# Content is the brain folder's, never the repository's, so with no <dir> given the
+# Content is the rethread folder's, never the repository's, so with no <dir> given the
 # real wiki is the one in the folder bin/brain where names. Where it names none (a
-# clone with no brain folder set, or the fresh clone GitHub's workflow runs in),
-# skip to the checks that build their own. A brain folder that has lost wiki/ is
+# clone with no rethread folder set, or the fresh clone GitHub's workflow runs in),
+# skip to the checks that build their own. A rethread folder that has lost wiki/ is
 # still the real brain, and still fails.
 real_wiki=1
 if [ -z "$WIKI" ]; then
   if brain="$("$REPO/bin/brain" where 2>/dev/null)"; then WIKI="$brain/wiki"
   else
     real_wiki=0
-    printf 'skip %s\n' "real-wiki checks: bin/brain where names no brain folder for this clone"
+    printf 'skip %s\n' "real-wiki checks: bin/brain where names no rethread folder for this clone"
   fi
 fi
 
@@ -130,14 +130,14 @@ $out"; fi
 rm -rf "$S"
 
 # --- publish doesn't list the index as an entry --------------------------------
-# It renders the brain folder it is given (#140), which holds no copy of bin/.
+# It renders the rethread folder it is given (#140), which holds no copy of bin/.
 S="$(mktemp -d)"
 mkdir -p "$S/wiki" "$S/projects" "$S/archive"
 printf '# Some entry\n\nA claim, as of 2026-10-01.\n' > "$S/wiki/some-entry.md"
 printf '# Wiki index\n\n- [Some entry](some-entry.md) — a claim · updated 2026-10-01\n' > "$S/wiki/INDEX.md"
 python3 "$REPO/bin/publish.py" "$S" >/dev/null 2>&1
-if [ -f "$S/site/wiki.html" ]; then pass "publish renders into the brain folder it is given"
-else fail "publish renders into the brain folder it is given" "no $S/site"; fi
+if [ -f "$S/site/wiki.html" ]; then pass "publish renders into the rethread folder it is given"
+else fail "publish renders into the rethread folder it is given" "no $S/site"; fi
 if grep -q "Some entry" "$S/site/wiki.html" 2>/dev/null; then pass "publish lists ordinary entries"
 else fail "publish lists ordinary entries" "Some entry missing from wiki.html"; fi
 if grep -q "Wiki index" "$S/site/wiki.html" 2>/dev/null; then
@@ -146,8 +146,8 @@ else pass "publish does not list the index as an entry"; fi
 rm -rf "$S"
 S="$(mktemp -d)"; mkdir -p "$S/wiki"
 printf '# Some entry\n\nA claim, as of 2026-10-01.\n' > "$S/wiki/some-entry.md"
-if python3 "$REPO/bin/publish.py" "$S" >/dev/null 2>&1 && [ -f "$S/site/index.html" ]; then pass "publish renders a brain folder with no projects/ or archive/ yet"
-else fail "publish renders a brain folder with no projects/ or archive/ yet" "$(python3 "$REPO/bin/publish.py" "$S" 2>&1 | tail -2)"; fi
+if python3 "$REPO/bin/publish.py" "$S" >/dev/null 2>&1 && [ -f "$S/site/index.html" ]; then pass "publish renders a rethread folder with no projects/ or archive/ yet"
+else fail "publish renders a rethread folder with no projects/ or archive/ yet" "$(python3 "$REPO/bin/publish.py" "$S" 2>&1 | tail -2)"; fi
 rm -rf "$S"
 
 echo

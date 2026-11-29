@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks `bin/brain skills`, the drift report for brain-owned skills
+# Checks `bin/brain skills`, the drift report for rethread-owned skills
 # (skills/README.md). It builds a throwaway brain with one skill homed in the
 # repo, one homed in a project's content/, one carried by the plugin, and one
 # maintained elsewhere, then installs copies of them and checks what the report
@@ -35,7 +35,7 @@ skills:
 EOF
 skill "$T/brain/skills/shared" "shared master"
 skill "$T/brain/projects/p/content/skills/private" "private master"
-skill "$T/brain/plugins/second-brain/skills/carried" "carried master"
+skill "$T/brain/plugins/rethread/skills/carried" "carried master"
 
 plugin() {  # plugin <dir> <name>: make <dir> a plugin of that name
   mkdir -p "$1/.claude-plugin"; printf '{"name": "%s", "version": "1.0.0"}\n' "$2" > "$1/.claude-plugin/plugin.json"
@@ -95,20 +95,20 @@ has "a copy with the master's size and timestamp is still read" '^DRIFT +shared'
 # --- a skill the plugin carries ---------------------------------------------------
 # Counted only inside an installed copy of that plugin: another plugin's skill of
 # the same name, or one with no readable plugin.json above it, is not a copy of it.
-plugin "$T/synced/bucket/a" second-brain; skill "$T/synced/bucket/a/skills/carried" "carried master"
+plugin "$T/synced/bucket/a" rethread; skill "$T/synced/bucket/a/skills/carried" "carried master"
 plugin "$T/synced/bucket/b" other;        skill "$T/synced/bucket/b/skills/carried" "someone else's skill"
 skill "$T/synced/loose/skills/carried" "no plugin"
 mkdir -p "$T/synced/bucket/c/.claude-plugin"; printf 'not json\n' > "$T/synced/bucket/c/.claude-plugin/plugin.json"
 skill "$T/synced/bucket/c/skills/carried" "broken plugin"
 report "$T/synced"
 has "a plugin's skill is in sync, counting only that plugin's copies" '^in sync +carried  \(1 installed\)'
-skill "$T/old/rpm/plugin_1/skills/carried" "carried, last version"; plugin "$T/old/rpm/plugin_1" second-brain
+skill "$T/old/rpm/plugin_1/skills/carried" "carried, last version"; plugin "$T/old/rpm/plugin_1" rethread
 report "$T/old:$T/synced"
 has "an installed plugin that is behind is drift, beside one that is current" '^DRIFT +carried  \(1 of 2 '
 out="$(env -u BRAIN_SKILL_COPIES HOME="$T/home" python3 -I "$REPO/bin/skills.py" "$T/brain" 2>&1)"
 has "with nothing on disk, a plugin's skill is not installed" '^not installed +carried'
 # Where Claude Code keeps the plugins it syncs is searched by default, beside the app's cache.
-plugin "$T/home/.claude/plugins/synced/b/p" second-brain
+plugin "$T/home/.claude/plugins/synced/b/p" rethread
 skill "$T/home/.claude/plugins/synced/b/p/skills/carried" "carried master"
 out="$(env -u BRAIN_SKILL_COPIES HOME="$T/home" python3 -I "$REPO/bin/skills.py" "$T/brain" 2>&1)"
 has "Claude Code's synced plugins are searched by default" '^in sync +carried'
@@ -118,34 +118,34 @@ has "Claude Code's synced plugins are searched by default" '^in sync +carried'
 # `staleDirs` in the account folder's manifest.json until it cleans it up. Nothing
 # loads it, so it is not drift, and the report says it skipped it.
 acct="$T/stale/acct"
-plugin "$acct/second-brain~g3" second-brain; skill "$acct/second-brain~g3/skills/carried" "carried master"
-plugin "$acct/second-brain" second-brain;    skill "$acct/second-brain/skills/carried" "carried, last version"
-printf '{"lastUpdated": 1, "plugins": [], "staleDirs": ["second-brain"]}\n' > "$acct/manifest.json"
+plugin "$acct/rethread~g3" rethread; skill "$acct/rethread~g3/skills/carried" "carried master"
+plugin "$acct/rethread" rethread;    skill "$acct/rethread/skills/carried" "carried, last version"
+printf '{"lastUpdated": 1, "plugins": [], "staleDirs": ["rethread"]}\n' > "$acct/manifest.json"
 report "$T/stale"
 has "a copy the manifest calls stale is not drift" '^in sync +carried  \(1 installed; 1 stale copy skipped\)'
 [ "$status" -eq 0 ] && pass "a stale copy alone does not fail the report" || fail "a stale copy alone does not fail the report" "exit $status"
-skill "$acct/second-brain~g3/skills/carried" "carried, edited"
+skill "$acct/rethread~g3/skills/carried" "carried, edited"
 report "$T/stale"
 has "a loadable copy beside a stale one is still drift" '^DRIFT +carried  \(1 of 1 installed copies; 1 stale copy skipped\)'
-lacks "the stale copy is not listed as drifted" 'acct/second-brain/skills'
-rm -rf "$acct/second-brain~g3"
+lacks "the stale copy is not listed as drifted" 'acct/rethread/skills'
+rm -rf "$acct/rethread~g3"
 report "$T/stale"
 has "with only a stale copy, the skill says it skipped one" '^not installed +carried  \(1 stale copy skipped\)'
 # A root named inside another, here the stale folder itself, doesn't cut the walk short.
-report "$acct/second-brain:$T/stale"
+report "$acct/rethread:$T/stale"
 has "a root nested in another still finds the stale mark above it" '^not installed +carried  \(1 stale copy skipped\)'
 printf 'not json\n' > "$acct/manifest.json"
 report "$T/stale"
 has "an unreadable manifest marks nothing stale" '^DRIFT +carried'
 
 # --- the plugin's own folder says what it carries ----------------------------------
-skill "$T/brain/plugins/second-brain/skills/added" "a new one"
+skill "$T/brain/plugins/rethread/skills/added" "a new one"
 report "$T/none"
 has "a skill added to the plugin is checked with no project changed" '^not installed +added'
-rm "$T/brain/plugins/second-brain/skills/added/SKILL.md"
+rm "$T/brain/plugins/rethread/skills/added/SKILL.md"
 report "$T/none"
 has "a folder in the plugin with no SKILL.md is reported" '^NO MASTER +added'
-rmdir "$T/brain/plugins/second-brain/skills/added"
+rmdir "$T/brain/plugins/rethread/skills/added"
 p="$T/brain/projects/p/INSTRUCTIONS.md"; cp "$p" "$T/p.before"
 awk '{print} /^skills:/{print "  - carried: content"}' "$T/p.before" > "$p"
 report "$T/none"
@@ -169,23 +169,23 @@ has "a missing master is reported" '^NO MASTER +shared'
 [ "$status" -ne 0 ] && pass "a missing master exits non-zero" || fail "a missing master exits non-zero" "exit 0"
 
 # --- bin/brain runs it -----------------------------------------------------------
-# From a clone of its own, on the brain folder that clone names (#140): the masters
-# are the clone's, the projects that declare skills are the brain folder's.
+# From a clone of its own, on the rethread folder that clone names (#140): the masters
+# are the clone's, the projects that declare skills are the rethread folder's.
 skill "$T/brain/skills/shared" "shared master"
-R="$T/repo"; mkdir -p "$R/plugins/second-brain"
+R="$T/repo"; mkdir -p "$R/plugins/rethread"
 cp -R "$REPO/bin" "$R/bin"
-cp -R "$REPO/plugins/second-brain/scripts" "$T/brain/plugins/second-brain/skills" "$R/plugins/second-brain/"
+cp -R "$REPO/plugins/rethread/scripts" "$T/brain/plugins/rethread/skills" "$R/plugins/rethread/"
 cp -R "$T/brain/skills" "$R/skills"
 git -C "$R" init -q
 out="$(BRAIN_SKILL_COPIES="$T/none" "$R/bin/brain" skills 2>&1)"
-[ $? -ne 0 ] && pass "bin/brain skills fails with no brain folder set" || fail "bin/brain skills fails with no brain folder set" "$out"
+[ $? -ne 0 ] && pass "bin/brain skills fails with no rethread folder set" || fail "bin/brain skills fails with no rethread folder set" "$out"
 has "and says how to set one" 'bin/brain where <folder>'
-echo "# a brain" > "$T/brain/BRAIN.md"
+echo "# a rethread folder" > "$T/brain/BRAIN.md"
 "$R/bin/brain" where "$T/brain" >/dev/null 2>&1
 rm -rf "$T/brain/skills/shared"
 out="$(BRAIN_SKILL_COPIES="$T/none" "$R/bin/brain" skills 2>&1)"
 has "bin/brain skills runs the report, with a repo skill's master from the clone" '^not installed +shared'
-has "and a project's declaration and content master from the brain folder" '^not installed +private'
+has "and a project's declaration and content master from the rethread folder" '^not installed +private'
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

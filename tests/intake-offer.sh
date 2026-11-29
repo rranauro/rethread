@@ -50,7 +50,7 @@ for f in "AGENTS.md|Only an Intake chat waits, for the owner's answer to its clo
 done
 
 # --- the capture recipe lets a project's instructions choose another -----------
-if grep -qE "^project:.*unless its instructions" "$REPO/plugins/second-brain/skills/save/SKILL.md"; then
+if grep -qE "^project:.*unless its instructions" "$REPO/plugins/rethread/skills/save/SKILL.md"; then
   pass "capture's project line lets a project's instructions choose another"
 else
   fail "capture's project line lets a project's instructions choose another" \

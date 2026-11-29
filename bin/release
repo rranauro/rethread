@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sets the second-brain plugin's version after a change to it merges (#136).
+"""Sets the rethread plugin's version after a change to it merges (#136).
 
 A PR leaves the version alone. The release workflow runs this on main: if the
 plugin changed since its last release, it raises the minor version, writes the
@@ -27,9 +27,12 @@ import re
 import subprocess
 import sys
 
-PLUGIN = "plugins/second-brain"
+PLUGIN = "plugins/rethread"
 META = f"{PLUGIN}/.claude-plugin/plugin.json"
 VERSION = f"{PLUGIN}/scripts/VERSION"
+# Where plugin.json was before the plugin's folder moved (#6), so the version
+# history before the move is still read.
+METAS = (META, "plugins/second-brain/.claude-plugin/plugin.json")
 STAMP_LINE = re.compile(r"This is version (\d+\.\d+\.\d+)")
 TOP = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOP / PLUGIN / "scripts"))
@@ -50,8 +53,11 @@ def version_of(text):
 
 def version_at(rev):
     """plugin.json's version at a commit, or None where it has none."""
-    r = git("show", f"{rev}:{META}", check=False)
-    return version_of(r.stdout) if r.returncode == 0 else None
+    for meta in METAS:
+        r = git("show", f"{rev}:{meta}", check=False)
+        if r.returncode == 0:
+            return version_of(r.stdout)
+    return None
 
 
 def last_release():
@@ -59,7 +65,7 @@ def last_release():
     # -G narrows to commits whose diff against their first parent touches a
     # "version" line; the comparison below drops one that didn't change it.
     log = git("log", "--first-parent", "--diff-merges=first-parent",
-              "--format=%H", "-G", '"version"', "HEAD", "--", META).stdout.split()
+              "--format=%H", "-G", '"version"', "HEAD", "--", *METAS).stdout.split()
     for c in log:
         v = version_at(c)
         if v != version_at(f"{c}^"):
@@ -121,7 +127,7 @@ def release(top):
     for p, text in files.items():
         (top / p).write_text(text)
     git("add", "--", *files)
-    git("commit", "-q", "-m", f"Release the second-brain plugin as {new}\n\n"
+    git("commit", "-q", "-m", f"Release the rethread plugin as {new}\n\n"
         f"Set by bin/release after a change to the plugin merged (#136). It was {old}.\n\n"
         "Affects both roles: every skill the plugin carries states the new version.")
     print(f"released {new} (was {old})")

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Checks that what the plugin ships, its folder and the marketplace listing, names
-# neither the owner, one of the brain's projects but Intake, nor a home folder
+# neither the owner, one of the rethread folder's projects but Intake, nor a home folder
 # (#161), with bin/leaks.py. Its names are the Actions secret BRAIN_NAMES in CI,
-# the brain folder's in a worktree; with neither it checks home folders only and
+# the rethread folder's in a worktree; with neither it checks home folders only and
 # says so. bin/release refuses a release by the same check (tests/release.sh).
 #
 #   tests/what-ships.sh
@@ -39,7 +39,7 @@ M="$TMP/main"; W="$TMP/work"; B="$TMP/second-brain"
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset BRAIN_NAMES
-P=plugins/second-brain
+P=plugins/rethread
 mkdir -p "$M/bin" "$M/$P/.claude-plugin" "$M/$P/hooks" "$M/$P/rules/projects/intake" "$M/.claude-plugin" \
   "$B/projects/acme-shop" "$B/projects/intake" "$B/projects/paper" "$B/projects/.hidden"
 cp "$REPO/bin/brain" "$REPO/bin/leaks.py" "$M/bin/"
@@ -49,7 +49,7 @@ printf '{\n  "name": "p",\n  "author": {\n    "name": "Examplia Ownerby"\n  }\n}
 printf '{\n  "owner": {"name": "Examplia Ownerby"},\n  "plugins": [{"author": {"name": "Examplia"}, "source": "./%s"}]\n}\n' "$P" > "$M/.claude-plugin/marketplace.json"
 printf 'The owner says so.\n' > "$M/README.md"
 git -C "$M" init -q && git -C "$M" add -A && git -C "$M" commit -qm start && git -C "$M" worktree add -q "$W" -b work
-printf '# a brain\n' > "$B/BRAIN.md"
+printf '# a rethread folder\n' > "$B/BRAIN.md"
 sed 's|^\(- \*\*Name:\*\* \).*|\1Examplia Ownerby|' "$REPO/templates/OWNER.md" > "$B/OWNER.md"
 "$M/bin/brain" where "$B" >/dev/null 2>&1
 git -C "$M" config --add brain.notNames paper
@@ -92,7 +92,7 @@ in_file "a repository given to gh is checked too" $P/x.md 'gh issue list -R Some
 git clone -q "$M" "$TMP/clone"
 printf 'See /Users/examplia/x and Examplia.\n' > "$TMP/clone/$P/x.md"
 out="$(leaks "$TMP/clone")"; status=$?
-if [ "$status" = 1 ] && [ "$out" = "skip BRAIN_NAMES isn't set, and this isn't a worktree, where the brain is developed
+if [ "$status" = 1 ] && [ "$out" = "skip BRAIN_NAMES isn't set, and this isn't a worktree, where rethread is developed
 home $P/x.md:1" ]; then pass "with no names it says so, and still checks home folders"
 else fail "with no names it says so, and still checks home folders" "$status: $out"; fi
 rm "$TMP/clone/$P/x.md"
@@ -105,8 +105,8 @@ else fail "in CI the names are the BRAIN_NAMES secret's" "$out"; fi
 rm "$TMP/clone/$P/x.md"
 printf 'For Acme Shop.\n' > "$W/$P/x.md"
 out="$(BRAIN_NAMES=Someoneelse leaks)"
-if [ "$out" = "named $P/x.md:1" ]; then pass "in a worktree the brain folder's names win over a secret that may be stale"
-else fail "in a worktree the brain folder's names win over a secret that may be stale" "$out"; fi
+if [ "$out" = "named $P/x.md:1" ]; then pass "in a worktree the rethread folder's names win over a secret that may be stale"
+else fail "in a worktree the rethread folder's names win over a secret that may be stale" "$out"; fi
 rm "$W/$P/x.md"
 
 out="$(leaks "$M" --names)"
@@ -118,8 +118,8 @@ if [ "$status" != 0 ] && [[ "$out" == *"no OWNER.md"* ]]; then pass "--names wit
 else fail "--names with no owner's name fails, so no secret goes without it" "$status: $out"; fi
 mv "$B/OWNER.md.away" "$B/OWNER.md"
 out="$(leaks "$TMP/clone" --names)"; status=$?
-if [ "$status" != 0 ] && [[ "$out" == *"no brain folder"* ]]; then pass "--names with no brain folder fails, and says why"
-else fail "--names with no brain folder fails, and says why" "$status: $out"; fi
+if [ "$status" != 0 ] && [[ "$out" == *"no rethread folder"* ]]; then pass "--names with no rethread folder fails, and says why"
+else fail "--names with no rethread folder fails, and says why" "$status: $out"; fi
 
 # --- bin/brain names stores them as the secret ------------------------------------
 mkdir "$TMP/fake"
@@ -127,13 +127,13 @@ printf '#!/usr/bin/env bash\n[ "$1" = repo ] && { echo someone/brain; exit; }\np
 chmod +x "$TMP/fake/gh"
 out="$(PATH="$TMP/fake:$PATH" "$M/bin/brain" names 2>&1)"; status=$?
 if [ "$status" = 0 ] && [ "$(cat "$TMP/gh.args")" = "secret set BRAIN_NAMES -R someone/brain" ] && [[ "$out" == *someone/brain* ]] && [ "$(cat "$TMP/gh.in")" = $'Examplia\nOwnerby\nacme-shop' ]
-then pass "bin/brain names stores the brain folder's names as the secret BRAIN_NAMES, and says in which repository"
-else fail "bin/brain names stores the brain folder's names as the secret BRAIN_NAMES, and says in which repository" "$status: $out / $(cat "$TMP/gh.args" 2>/dev/null)"; fi
+then pass "bin/brain names stores the rethread folder's names as the secret BRAIN_NAMES, and says in which repository"
+else fail "bin/brain names stores the rethread folder's names as the secret BRAIN_NAMES, and says in which repository" "$status: $out / $(cat "$TMP/gh.args" 2>/dev/null)"; fi
 case "$out" in *xamplia*|*cme*) fail "bin/brain names doesn't print the names" "$out" ;; *) pass "bin/brain names doesn't print the names" ;; esac
 rm -f "$TMP/gh.args"
 out="$(PATH="$TMP/fake:$PATH" "$TMP/clone/bin/brain" names 2>&1)"; status=$?
-if [ "$status" != 0 ] && [ ! -e "$TMP/gh.args" ]; then pass "bin/brain names with no brain folder stores nothing, and fails"
-else fail "bin/brain names with no brain folder stores nothing, and fails" "$status: $out"; fi
+if [ "$status" != 0 ] && [ ! -e "$TMP/gh.args" ]; then pass "bin/brain names with no rethread folder stores nothing, and fails"
+else fail "bin/brain names with no rethread folder stores nothing, and fails" "$status: $out"; fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

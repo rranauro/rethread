@@ -46,7 +46,7 @@ One dated by capture ends `· captured YYYY-MM-DD` instead.
 
 ## Finding a saved source
 
-A saved source keeps its content from the day it was saved (the `save` skill): in `raw/` while it waits, in `archive/` once distilled. Any session may look for one by what it is about, and read it, whether or not it has been distilled. Run these from the brain folder, or search the same way with whatever search tool you have:
+A saved source keeps its content from the day it was saved (the `save` skill): in `raw/` while it waits, in `archive/` once distilled. Any session may look for one by what it is about, and read it, whether or not it has been distilled. Run these from the rethread folder, or search the same way with whatever search tool you have:
 
 ```sh
 grep -rliE --exclude='note-*' --exclude='learning-*' --exclude=INDEX.tsv '<words>' raw archive  # every saved source that uses these words

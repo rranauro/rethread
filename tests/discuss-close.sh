@@ -9,7 +9,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SKILLS=plugins/second-brain/skills
+SKILLS=plugins/rethread/skills
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -28,14 +28,14 @@ under() { # under <file> <label> <heading> <fixed string>
 }
 description() { sed -n 's/^description: //p' "$REPO/$SKILLS/$1/SKILL.md" 2>/dev/null | head -1; }
 
-# --- carried as save is, and kept out of sessions outside the brain ---------------
+# --- carried as save is, and kept out of sessions outside the rethread folder ---------------
 for s in discuss close; do
   has "$SKILLS/$s/SKILL.md" "$s is a skill the plugin carries" "name: $s"
   case "$(description "$s")" in
-    *"Use only in a session of the second brain"*) pass "$s's description keeps it out of sessions outside the brain" ;;
-    *) fail "$s's description keeps it out of sessions outside the brain" "$(description "$s")" ;;
+    *"Use only in a session of the rethread folder"*) pass "$s's description keeps it out of sessions outside the rethread folder" ;;
+    *) fail "$s's description keeps it out of sessions outside the rethread folder" "$(description "$s")" ;;
   esac
-  under "$SKILLS/$s/SKILL.md" "$s does nothing outside the brain" "Where this applies" "Anywhere else"
+  under "$SKILLS/$s/SKILL.md" "$s does nothing outside the rethread folder" "Where this applies" "Anywhere else"
   under AGENTS.md "AGENTS.md sends a session without $s to its master" "Discussing and closing" "$SKILLS/$s/SKILL.md"
 done
 
@@ -44,7 +44,7 @@ D=$SKILLS/discuss/SKILL.md
 under "$D" "discuss finds the source as SOURCES.md says" "Read first" "*Finding a saved source*"
 under "$D" "discuss reads what the wiki says on the topic" "Read first" "\`wiki/INDEX.md\`"
 under "$D" "discuss says so when it couldn't read the wiki" "What you couldn't read" "I couldn't read the wiki"
-under "$D" "discuss changes nothing in the brain" "Writing nothing" "Discussing changes nothing in the brain"
+under "$D" "discuss changes nothing in the rethread folder" "Writing nothing" "Discussing changes nothing in the rethread folder"
 under "$D" "discuss makes no offer to keep anything" "Writing nothing" "Don't offer to keep"
 
 # --- close: one list, one yes ------------------------------------------------------

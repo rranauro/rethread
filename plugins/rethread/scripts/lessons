@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""The lessons the owner kept, and which still wait to be folded into their skill
+(AGENTS.md, Lessons). A lesson is one file in lessons/<skill>/. It waits until
+its header has a `folded:` line.
+
+  python3 scripts/lessons waiting           every waiting lesson, skill by skill, each
+                                            skill's oldest first: its date: line, then the order they
+                                            were saved
+  python3 scripts/lessons waiting <skill>   one skill's
+  python3 scripts/lessons folded <file>     stamp it folded today, so it stops waiting
+"""
+import os
+import sys
+from datetime import date
+
+# A copy a Cowork session wrote is compared with the plugin's byte for byte, so
+# importing frontmatter leaves no __pycache__/ beside it.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import frontmatter  # noqa: E402  rethread's one frontmatter reader
+
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+LESSONS = os.path.join(ROOT, "lessons")
+
+
+def die(msg, code=1):
+    print(f"lessons: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def read(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return f.read()
+
+
+def header(path):
+    """The lesson's header fields; {} when there are none to read, so it still waits."""
+    try:
+        return frontmatter.split(read(path))[0] or {}
+    except (OSError, UnicodeDecodeError, frontmatter.FrontmatterError):
+        return {}
+
+
+def waiting(skill=None):
+    if not os.path.isdir(LESSONS):
+        print("lessons: no lessons/ here. No lesson has been kept yet, or this isn't the rethread folder "
+              "folder.", file=sys.stderr)
+        return
+    # A plugin's skill runs as <plugin>:<skill>; its lessons are under <skill>.
+    wanted = None if skill is None else skill.rpartition(":")[2]
+    for s in sorted(os.listdir(LESSONS)):
+        folder = os.path.join(LESSONS, s)
+        if not os.path.isdir(folder) or wanted not in (None, s):
+            continue
+        found = []
+        for name in os.listdir(folder):
+            path = os.path.join(folder, name)
+            if not name.endswith(".md") or os.path.islink(path) or not os.path.isfile(path):
+                continue
+            fields = header(path)
+            if "folded" not in fields:
+                day = fields.get("date") or ""
+                found.append((not day, str(day), os.path.getmtime(path), name))
+        for *_, name in sorted(found):
+            print(f"lessons/{s}/{name}")
+
+
+def folded(arg):
+    path = os.path.realpath(os.path.join(ROOT, arg))
+    if os.path.dirname(os.path.dirname(path)) != LESSONS or not path.endswith(".md") or not os.path.isfile(path):
+        die(f"{arg} is not a lesson (lessons/<skill>/<file>.md); nothing changed")
+    try:
+        text = read(path)
+        fields, _ = frontmatter.split(text)
+    except (UnicodeDecodeError, frontmatter.FrontmatterError) as e:
+        die(f"{arg}: {e}; nothing changed")
+    if fields is None:
+        die(f"{arg} has no header to stamp; nothing changed")
+    if "folded" in fields:
+        die(f"{arg} already has a folded: line; nothing changed")
+    fence = frontmatter.FENCE + "\n"
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(f"{fence}folded: {date.today().isoformat()}\n{text[len(fence):]}")
+    print(f"{os.path.relpath(path, ROOT)} is folded")
+
+
+def main(argv):
+    cmd, args = (argv[1] if len(argv) > 1 else "help"), argv[2:]
+    if cmd == "waiting" and len(args) <= 1:
+        waiting(*args)
+    elif cmd == "folded" and len(args) == 1:
+        folded(args[0])
+    elif cmd in ("help", "-h", "--help"):
+        print(__doc__.strip())
+    else:
+        die(f"unknown command: {' '.join(argv[1:])}\n\n{__doc__.strip()}", 2)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

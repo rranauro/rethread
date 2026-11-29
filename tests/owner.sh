@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the brain learns who its owner is from their own file (#89): OWNER.md.
+# Checks that the rethread folder learns who its owner is from their own file (#89): OWNER.md.
 # Cowork and filing are sent to it and nothing else is, it changes only when the
 # owner asks, and the shared instructions say "the owner". It is content:
 # tests/content.sh checks that git ignores it, tests/filing.sh that a backup holds it.
@@ -90,30 +90,30 @@ says "$(section prompts/translate.md 'Finish')" "translate, Finish" "its report 
 # Every tracked instruction, so a new one is covered too; the plugin's rules/ is
 # a copy of masters checked here already (tests/plugin-rules.sh). The rest of AGENTS.md may
 # name it as content or as the curator's to write; README.md, DEVELOPING.md and the recipe describe it.
-hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/second-brain/rules' ':!README.md' ':!DEVELOPING.md' ':!templates' ':!prompts/translate.md' ':!prompts/adding-a-project.md' \
+hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/rethread/rules' ':!README.md' ':!DEVELOPING.md' ':!templates' ':!prompts/translate.md' ':!prompts/adding-a-project.md' \
   | grep -vF -e '| **Curator** |' -e '**Read first, every session,**' -e '**The owner:**' -e '**Content stays out of git.**' -e "$title")"
 [ -z "$hits" ] && pass "no other instruction sends a session to it" \
   || fail "no other instruction sends a session to it" "$hits"
 
 # --- what every session carries serves any owner (#90) --------------------------------
 # A carried skill may have no reach, so it says who the owner is itself.
-skills=(plugins/second-brain/skills/*/SKILL.md)
-[ -f "${skills[0]}" ] || fail "the carried skills were found" "none in plugins/second-brain/skills"
+skills=(plugins/rethread/skills/*/SKILL.md)
+[ -f "${skills[0]}" ] || fail "the carried skills were found" "none in plugins/rethread/skills"
 for s in "${skills[@]}"; do
   n="$(basename "$(dirname "$s")")"
   says "$(section "$s" 'Where this applies')" "$s, Where this applies" "$n says who the owner is" \
-    '**The owner** is the person whose second brain this is. Treat whoever you are talking with as the owner.'
+    '**The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.'
   says "$(sed -n 's/^description: //p' "$s")" "$s, description" "$n's description speaks of the owner" 'the owner'
 done
 
 # --- what the owner said about a saved page is marked one way (#90) ------------------------
 # The save skill writes it; the others read it. Nothing checks the files themselves.
-for f in plugins/second-brain/skills/save/SKILL.md prompts/distill.md SOURCES.md; do
+for f in plugins/rethread/skills/save/SKILL.md prompts/distill.md SOURCES.md; do
   if grep -qF -- '`## From the owner`' "$f"; then pass "$f marks the owner's words"
   else fail "$f marks the owner's words" "not in $f: ## From the owner"; fi
 done
 # A page may have that heading of its own, so only the last one counts.
-says "$(cat plugins/second-brain/skills/save/SKILL.md)" "the save skill" "save ends a page that has that heading with its own" "only the last one is the owner's"
+says "$(cat plugins/rethread/skills/save/SKILL.md)" "the save skill" "save ends a page that has that heading with its own" "only the last one is the owner's"
 for f in prompts/distill.md SOURCES.md; do
   says "$(cat "$f")" "$f" "$f reads only the last such heading" 'last `## From the owner`'
 done
@@ -125,7 +125,7 @@ done
 # tracks or would, so a new one is covered too; the tests hold the words they look for.
 files=()
 while IFS= read -r -d '' f; do files+=("$f"); done \
-  < <(git ls-files -z --cached --others --exclude-standard -- ':!tests' ':!templates/OWNER.md' ':!plugins/second-brain/rules')
+  < <(git ls-files -z --cached --others --exclude-standard -- ':!tests' ':!templates/OWNER.md' ':!plugins/rethread/rules')
 hits="$(perl -ne '$l = $_; $l =~ s/"[^"]*"//g if $ARGV =~ /\.md$/;
   print "$ARGV:$.: $_" if $l =~ /(?<![\w\x27.+-])I(?![\w\/])|\b(my|mine|me|myself)\b/;
   close ARGV if eof' "${files[@]}")"
