@@ -17,12 +17,14 @@ fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 has() { # has <file> <label> <fixed string>
   if grep -qF -- "$3" "$REPO/$1"; then pass "$2"; else fail "$2" "not in $1: $3"; fi
 }
-section() { # section <heading>: the skill's text under that heading
-  awk -v h="## $1" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/$SKILL" 2>/dev/null
+section() { # section <heading>: the skill's text under "## <heading>", or under a
+  # heading given with its own level ("### <heading>"), up to the next at that level or above
+  local h="$1"; case "$h" in "#"*) ;; *) h="## $h" ;; esac
+  awk -v h="$h" 'BEGIN{n=index(h," ")-1} $0==h{on=1;next} on&&match($0,/^#+ /)&&RLENGTH-1<=n{exit} on' "$REPO/$SKILL" 2>/dev/null
 }
 under() { # under <label> <heading> <fixed string>: the skill says it in that section
   if grep -qF -- "$3" <<<"$(section "$2")"; then pass "$1"
-  else fail "$1" "not under '## $2' in $SKILL: $3"; fi
+  else fail "$1" "not under '$2' in $SKILL: $3"; fi
 }
 
 # --- the plugin is in the marketplace, and the skill states its version ----------
@@ -100,34 +102,23 @@ under "outside the rethread folder, a bare request to save isn't the owner's wor
 under "outside the rethread folder it leaves filing alone" "Where this applies" "File nothing"
 # Outside the rethread folder's sessions, a save is named by the folder's name or
 # one of its projects' (#10), and the rule has a subsection of its own.
-subsection() { # subsection <heading>: the skill's text under that ### heading
-  awk -v h="### $1" '$0==h{on=1;next} on&&/^##/{exit} on' "$REPO/$SKILL" 2>/dev/null
-}
-within() { # within <label> <heading> <fixed string>: the skill says it in that subsection
-  if grep -qF -- "$3" <<<"$(subsection "$2")"; then pass "$1"
-  else fail "$1" "not under '### $2' in $SKILL: $3"; fi
-}
 case "$desc" in
-  *"names the rethread folder"*"or one of its projects"*) pass "the description answers to one of the rethread folder's projects outside it" ;;
-  *) fail "the description answers to one of the rethread folder's projects outside it" "$desc" ;;
-esac
-case "$desc" in
-  *"rethread"*"second brain"*"or one of its projects"*) pass "the description names both of the rethread folder's names" ;;
-  *) fail "the description names both of the rethread folder's names" "$desc" ;;
+  *'names the rethread folder ("rethread" or "second brain") or one of its projects'*) pass "the description answers to both the rethread folder's names, and its projects', outside it" ;;
+  *) fail "the description answers to both the rethread folder's names, and its projects', outside it" "$desc" ;;
 esac
 under "anywhere else points to how a save is named from outside" "Where this applies" "*Named from outside*"
-within "the rethread folder's name saves as before, with Reach's request" "Named from outside" "the request for the folder under *Reach* included"
-within "a project's name counts only where the session already has the folder" "Named from outside" "among the folders this session already has"
-within "a session outside reads nothing of a project but its name" "Named from outside" "read nothing inside them"
-within "a project's name matches ignoring case and hyphens" "Named from outside" "ignoring case and reading a hyphen as a space"
-within "a project's name never sends it looking for the folder" "Named from outside" "Never look for the rethread folder, or ask for it, because a project was named"
-within "without the folder, a project's name gets no answer about it" "Named from outside" "say nothing about the rethread folder"
-within "a project's name is confirmed once" "Named from outside" "\"Save this to the <Project> project in your rethread folder?\""
-within "a no writes nothing" "Named from outside" "A no writes nothing"
-within "only a conclusion records the project" "Named from outside" "only a conclusion records it, as \`project:\`"
-within "two folders holding the project: one question, not two" "Named from outside" "in place of *Reach*'s question"
-within "project, thread or conversation alone names nothing" "Named from outside" "\"project\", \"thread\" or \"conversation\" alone"
-within "the no-reach answer stays for the rethread folder's name" "Named from outside" "\"Not saved\" is the answer only when the rethread folder's name was said"
+under "the rethread folder's name saves as before, with Reach's request" "### Named from outside" "the request for the folder under *Reach* included"
+under "a project's name counts only where the session already has the folder" "### Named from outside" "among the folders this session already has"
+under "a session outside reads nothing of a project but its name" "### Named from outside" "read nothing inside them"
+under "a project's name matches ignoring case and hyphens" "### Named from outside" "ignoring case and reading a hyphen as a space"
+under "a project's name never sends it looking for the folder" "### Named from outside" "Never look for the rethread folder, or ask for it, because a project was named"
+under "without the folder, a project's name gets no answer about it" "### Named from outside" "say nothing about the rethread folder"
+under "a project's name is confirmed once" "### Named from outside" "\"Save this to the <Project> project in your rethread folder?\""
+under "a no writes nothing" "### Named from outside" "A no writes nothing"
+under "only a conclusion records the project" "### Named from outside" "only a conclusion records it, as \`project:\`"
+under "two folders holding the project: one question, not two" "### Named from outside" "in place of *Reach*'s question"
+under "project, thread or conversation alone names nothing" "### Named from outside" "\"project\", \"thread\" or \"conversation\" alone"
+under "the no-reach answer stays for the rethread folder's name" "### Named from outside" "\"Not saved\" is the answer only when the rethread folder's name was said"
 under "a project's name never asks for the folder in Reach" "Reach" "a project's name never makes this request"
 under "from outside, a conclusion's project is the one the owner named" "A conclusion from the conversation" "the project the owner named (*Named from outside*)"
 under "with no reach it says not saved, in settled words" "Reach" "Not saved. It is still in this conversation."
