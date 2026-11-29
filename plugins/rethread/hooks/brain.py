@@ -14,7 +14,7 @@ NAMES = tuple(line.strip().lower() for line in (pathlib.Path(__file__).resolve()
 
 # Everything git tracks at the rethread folder's root (tests/house-rules.sh compares it
 # with git), and .git itself: how rethread runs.
-RUN = {"agents.md", "bin", "claude.md", "developing.md", "glossary.md", "intake.md", "license", "plugins", "prompts",
+RUN = {"add-ons", "agents.md", "bin", "claude.md", "developing.md", "glossary.md", "intake.md", "license", "plugins", "prompts",
        "readme.md", "skills", "sources.md", "templates", "tests", "wiki.md",
        ".claude", ".claude-plugin", ".github", ".gitignore", ".worktreeinclude",
        ".git"}

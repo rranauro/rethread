@@ -17,7 +17,7 @@ has() {
   else fail "$2" "not found in $1: $3"; fi
 }
 
-# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88) and 2026-11-28 (#169)
+# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169) and 2026-11-29 (#5)
 G="$REPO/GLOSSARY.md"
 if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "missing"; G=/dev/null; fi
 # The wording was settled, so every entry is checked as written: changing or adding
@@ -94,7 +94,9 @@ _Avoid_: access, online, connected
 **Rethread folder**: The folder on the owner's Mac that holds their rethread content. It is named `rethread` or `rethread-<suffix>` (`rethread-studio`, say), or, set up before the rename, `second-brain` or `second-brain-<suffix>`. The owner chooses the name, and may change it within those patterns. It may be anywhere, and it is known by the `RETHREAD.md` or `BRAIN.md` at its top, which setup writes, not by its name or its `AGENTS.md`.
 _Avoid_: the brain, brain folder, second brain (positioning only, never the folder's name)
 
-**Release**: The commit on `main` that sets the `rethread` plugin's next version after a change to the plugin has merged. Only the release workflow makes one; a PR never sets the version.
+**Release**: The commit on `main` that sets the next version of each plugin the marketplace lists that changed since its own last release, after the change merged. Only the release workflow makes one; a PR never sets a version.
+
+**Add-on**: A task skill a project may use, as a plugin of its own beside Rethread in the same marketplace, which an owner installs only if they want it. Rethread's own plugin holds its processes and names no add-on. An add-on that reads the rethread folder says it needs Rethread when Rethread isn't there.
 TERMS
 drift="$(diff <(grep . <<<"$pinned") <(grep . "$G"))"
 if [ -z "$drift" ]; then pass "every glossary entry says what was settled"
@@ -139,7 +141,7 @@ else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi
 # a letter is allowed; GLOSSARY.md names "note" only to avoid it.
 # Globs expand from the repository root, wherever the script was started.
 cd "$REPO" || exit 1
-files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md WIKI.md prompts/*.md templates/*.md plugins/rethread/skills/*/SKILL.md)
+files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md WIKI.md prompts/*.md templates/*.md plugins/rethread/skills/*/SKILL.md add-ons/*/skills/*/SKILL.md)
 hits="$(perl -ne 'print "$ARGV:$.: $_" if /(?<![-\w])notes?(?![-\w])/i; close ARGV if eof' "${files[@]}")"
 if [ -z "$hits" ]; then pass "no system instruction file says \"note\""
 else fail "no system instruction file says \"note\"" "$hits"; fi

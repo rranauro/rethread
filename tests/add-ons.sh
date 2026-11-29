@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Checks add-ons (#5, GLOSSARY.md *Add-on*): each is a plugin of its own under
+# add-ons/, listed in the same marketplace as Rethread's, and installed only by an
+# owner who wants it; Rethread's own plugin, the shared rules it carries included,
+# names none of them; and an add-on that reads the rethread folder says it needs
+# Rethread where Rethread isn't there. tests/release.sh checks that each plugin is
+# released on its own, and tests/what-ships.sh that each is checked for what ships.
+#
+#   tests/add-ons.sh
+set -uo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fails=0
+pass() { printf 'ok   %s\n' "$1"; }
+fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
+has() { # has <file> <label> <fixed string>
+  if grep -qF -- "$3" "$REPO/$1" 2>/dev/null; then pass "$2"; else fail "$2" "not in $1: $3"; fi
+}
+
+# --- each is listed, apart from Rethread's, as a plugin of its own -----------------
+# add_ons: "<name> <folder>" for each listed plugin but Rethread's.
+add_ons="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1] + "/bin"); import listing
+for n, f in listing.add_ons(sys.argv[1]): print(n, f)' "$REPO")"
+case "$add_ons" in *"make-video add-ons/make-video"*) pass "the marketplace lists make-video as an add-on of its own" ;;
+  *) fail "the marketplace lists make-video as an add-on of its own" "listed: $add_ons" ;; esac
+layout="$(python3 -I - "$REPO" <<'PY' 2>&1
+import json, pathlib, sys
+repo = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(repo / "bin"))
+import listing
+for name, folder in listing.add_ons(repo):
+    assert folder.startswith("add-ons/"), f"{name} is at {folder}, not under add-ons/"
+    meta = json.loads((repo / folder / ".claude-plugin/plugin.json").read_text())
+    assert meta["name"] == name, f"{folder}'s plugin.json names {meta['name']}"
+    assert not (repo / folder / "hooks").exists(), f"{name} carries hooks: the house rules are Rethread's"
+    assert not (repo / folder / "rules").exists(), f"{name} carries a copy of the rules: it borrows Rethread's"
+    skills = sorted(d.name for d in (repo / folder / "skills").iterdir() if d.is_dir())
+    assert skills, f"{name} carries no skill"
+    for s in skills:
+        assert not (repo / "plugins/rethread/skills" / s).exists(), f"Rethread's plugin carries {s} too"
+assert sorted(d.name for d in (repo / "add-ons").iterdir() if d.is_dir()) == sorted(n for n, _ in listing.add_ons(repo)), \
+    "a folder in add-ons/ isn't listed, or one listed isn't there"
+PY
+)"
+if [ -z "$layout" ]; then pass "each add-on is a plugin of its own under add-ons/, with its skills, and no hooks or rules"
+else fail "each add-on is a plugin of its own under add-ons/, with its skills, and no hooks or rules" "$layout"; fi
+
+# --- Rethread's own plugin names no add-on ---------------------------------------------
+# By its plugin's name or a skill's, as a whole word, anywhere in Rethread's folder:
+# its skills, its hooks, and its copy of the shared rules.
+names="$(while read -r name folder; do
+  [ -n "$name" ] || continue
+  echo "$name"; for d in "$REPO/$folder"/skills/*/; do basename "$d"; done
+done <<<"$add_ons" | sort -u)"
+named=""
+while IFS= read -r n; do
+  [ -n "$n" ] || continue
+  hits="$(grep -rnwF -- "$n" "$REPO/plugins/rethread" | sed "s|^$REPO/||")"
+  [ -n "$hits" ] && named+="$hits"$'\n'
+done <<<"$names"
+if [ -z "$named" ]; then pass "Rethread's plugin, the rules it carries included, names no add-on"
+else fail "Rethread's plugin, the rules it carries included, names no add-on" "$named"; fi
+# The check catches a name where it would be written.
+for line in 'the `make-video` skill' 'make-video, beside save' '(make-video)'; do
+  if grep -qwF -- make-video <<<"$line"; then pass "the check catches: $line"
+  else fail "the check catches: $line" "the pattern misses it"; fi
+done
+
+# --- an add-on says it needs Rethread, and borrows its rules ----------------------------
+COWORK=/mnt/skills/plugin-files/rethread/rules/
+while read -r name folder; do
+  [ -n "$name" ] || continue
+  for f in "$REPO/$folder"/skills/*/SKILL.md; do
+    rel="${f#"$REPO"/}"
+    rules="$(grep -F '**Where its rules are read from.**' "$f")"
+    case "$rules" in *"$COWORK"*curate*) pass "$rel reads Rethread's rules, in Cowork and as curate did in Claude Code" ;;
+      *) fail "$rel reads Rethread's rules, in Cowork and as curate did in Claude Code" "${rules:-no **Where its rules are read from.**}" ;; esac
+    needs="$(awk '$0=="## Needs Rethread"{on=1;next} on&&/^## /{exit} on' "$f")"
+    for want in "needs Rethread" "do nothing else"; do
+      if grep -qF -- "$want" <<<"$needs"; then pass "$rel, where Rethread isn't there, says: $want"
+      else fail "$rel, where Rethread isn't there, says: $want" "not under '## Needs Rethread'"; fi
+    done
+  done
+done <<<"$add_ons"
+
+# --- an owner is told, without an add-on's skills being named ---------------------------
+readme="$(awk '$0=="## Add-ons"{on=1;next} on&&/^## /{exit} on' "$REPO/README.md")"
+for want in "Add-on" "same marketplace" "only if"; do
+  if grep -qiF -- "$want" <<<"$readme"; then pass "README.md's Add-ons says: $want"
+  else fail "README.md's Add-ons says: $want" "not under '## Add-ons'"; fi
+done
+has GLOSSARY.md "the glossary defines an add-on as settled" \
+  "**Add-on**: A task skill a project may use, as a plugin of its own beside Rethread in the same marketplace, which an owner installs only if they want it. Rethread's own plugin holds its processes and names no add-on. An add-on that reads the rethread folder says it needs Rethread when Rethread isn't there."
+
+# --- what the maintainer is told --------------------------------------------------------
+has skills/README.md "skills/README.md says where an add-on's master is" 'add-ons/<name>/skills/<skill>/'
+has DEVELOPING.md "DEVELOPING.md says what add-ons/ holds" '`/add-ons`'
+
+echo
+[ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

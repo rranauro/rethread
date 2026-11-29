@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "rethread",
-  "description": "The rethread plugin, which keeps the owner's second brain.",
+  "description": "The rethread plugin, which keeps the owner's second brain, and the add-ons an owner may install beside it.",
   "owner": {
     "name": "Ron Ranauro"
   },
@@ -14,6 +14,15 @@
       },
       "category": "productivity",
       "source": "./plugins/rethread"
+    },
+    {
+      "name": "make-video",
+      "description": "An add-on to Rethread, installed beside it only by an owner who wants it: makes a video of any kind on any topic for a project in the rethread folder, from settling what it is to publishing. It needs Rethread, and says so where Rethread isn't installed.",
+      "author": {
+        "name": "Ron Ranauro"
+      },
+      "category": "productivity",
+      "source": "./add-ons/make-video"
     }
   ]
 }

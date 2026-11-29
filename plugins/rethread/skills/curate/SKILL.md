@@ -56,7 +56,7 @@ Start from what the project has kept, and from nothing else: no transcript of a 
 
 ## From then on
 
-This session is that project's curator. Its instructions are `AGENTS.md` *For the curator* and the project's, boundaries included, and it follows them as a Cowork session in the project does. The plugin's other skills, `save`, `discuss`, `close`, `examine` and `make-video`, act in it as they do in a Cowork session of the project.
+This session is that project's curator. Its instructions are `AGENTS.md` *For the curator* and the project's, boundaries included, and it follows them as a Cowork session in the project does. The plugin's other skills, `save`, `discuss`, `close` and `examine`, act in it as they do in a Cowork session of the project.
 
 *For the curator* says three things this session most needs:
 

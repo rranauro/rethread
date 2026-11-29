@@ -91,7 +91,7 @@ else fail "the mark it makes is the one the house rules know" "${mark:-no mark i
 under "$K" "entering a project only offers to file what waits" "Reading in" "Picking the project is not their yes to filing"
 
 # --- the other skills admit it (tests/plugin-rules.sh pins their In the rethread folder line) ---
-for s in save discuss close examine make-video; do
+for s in save discuss close examine; do
   f=$SKILLS/$s/SKILL.md
   d="$(sed -n 's/^description: //p' "$REPO/$f" | head -1)"
   case "$d" in *"curate skill's in Claude Code"*) pass "$s's description admits it too" ;;
@@ -111,8 +111,8 @@ under AGENTS.md "in Claude Code a backup stands in for the house rules" "For the
 under AGENTS.md "a session in the development repository is still the maintainer" "Two roles" "A session in rethread's development repository is the maintainer"
 
 # --- the plugin's list of skills names it ------------------------------------------
-has skills/README.md "skills/README.md lists curate" "\`make-video\`, \`curate\` and \`setup\`"
-has DEVELOPING.md "DEVELOPING.md lists curate" "\`make-video\`, \`curate\` and \`setup\`"
+has skills/README.md "skills/README.md lists curate" "\`examine\`, \`curate\` and \`setup\`"
+has DEVELOPING.md "DEVELOPING.md lists curate" "\`examine\`, \`curate\` and \`setup\`"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

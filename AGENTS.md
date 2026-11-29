@@ -93,12 +93,6 @@ The owner has a topic, over any period, or a project looked back over in a conve
 
 ---
 
-## Making a video
-
-A video of any kind, for any of the rethread folder's projects, is made by the `make-video` skill, which your session carries, curator or maintainer. If this one lacks it, read its master, `plugins/rethread/skills/make-video/SKILL.md`, and follow that. It and the lessons kept for it (*Lessons* below) are the one place video lessons are followed from.
-
----
-
 ## Filing
 
 Filing (`GLOSSARY.md`) is done by the session that saved the conclusion or the learning, in Cowork or in Claude Code, right after saving it, with nothing for the owner to run. Nothing reaches the wiki or a project's *Decisions* until the owner says yes to its proposed change (`GLOSSARY.md` *Proposed change*). At close, their one yes covers saving and filing (the `close` skill). Saved any other way, a conclusion or learning is filed on their yes to the change shown right after it is saved: no yes to saving it is a yes to filing it.

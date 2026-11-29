@@ -126,7 +126,7 @@ under "$S" "a lesson says no more than the owner said or agreed to" "$L" "no mor
 under "$S" "an addition is offered on its own, for its own yes" "$L" "offer it separately, as a lesson of its own, for its own yes"
 
 # --- every skill rethread owns reads what waits for it, or says it couldn't ----------
-for f in "$REPO"/plugins/rethread/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md; do
+for f in "$REPO"/plugins/rethread/skills/*/SKILL.md "$REPO"/add-ons/*/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md; do
   rel="${f#"$REPO"/}"; name="$(basename "$(dirname "$f")")"
   under "$rel" "$name reads the lessons waiting for it" "Lessons" "lessons/$name/"
   under "$rel" "$name: the lesson wins" "Lessons" "the lesson wins"
@@ -176,7 +176,7 @@ under skills/README.md "a skill's master carries its Lessons section" "Lessons" 
 
 # --- nothing sends a lesson anywhere else ------------------------------------------------
 hits="$(grep -nE 'Append what this video taught|is where new lessons land|write it into this project.s `content/` so the next video' \
-  "$REPO"/plugins/rethread/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md "$REPO/INTAKE.md")"
+  "$REPO"/plugins/rethread/skills/*/SKILL.md "$REPO"/add-ons/*/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md "$REPO/INTAKE.md")"
 if [ -z "$hits" ]; then pass "no skill or project keeps new lessons of its own"
 else fail "no skill or project keeps new lessons of its own" "$hits"; fi
 
