@@ -7,7 +7,7 @@ description: Make a video of any kind on any topic (an explainer or a tutorial, 
 
 Takes one video from an idea to a published cut. This is the method, learned by making videos and kept in the second brain, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the brain folder" below). The project a video is for supplies its audience, brand and facts. Paths below are relative to the brain folder.
 
-This is version 1.26.0.
+This is version 1.27.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `second-brain` plugin's copies: in Cowork at `/mnt/skills/plugin-files/second-brain/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/second-brain/` is the plugin's own, beside `rules/`. Every other path below is the brain folder's.
 

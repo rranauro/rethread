@@ -1,6 +1,6 @@
 {
   "name": "second-brain",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "description": "The second brain's skills, carried by every session on the account, and its house rules, which refuse what a curator may not do to the brain. The skills act only in the brain's own sessions, or where the owner names the second brain; the house rules act on Cowork's tools for the Mac, and in Claude Code only in a session the curate skill made a project's curator.",
   "author": {
     "name": "Ron Ranauro"

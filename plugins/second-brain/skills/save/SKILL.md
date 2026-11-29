@@ -9,7 +9,7 @@ How a source, a settled conclusion, a learning or a lesson gets into the second 
 
 Saving only writes a new file. It never summarizes, never edits an existing file in `raw/` or `lessons/`, and never commits.
 
-This is version 1.26.0. Asked which version of the save skill this is, answer with that and do nothing else.
+This is version 1.27.0. Asked which version of the save skill this is, answer with that and do nothing else.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `second-brain` plugin's copies: in Cowork at `/mnt/skills/plugin-files/second-brain/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/second-brain/` is the plugin's own, beside `rules/`. Every other path below is the brain folder's.
 

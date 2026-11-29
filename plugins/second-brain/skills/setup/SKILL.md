@@ -7,7 +7,7 @@ description: Set up a folder on the owner's Mac as their second brain, with only
 
 How a folder on the owner's Mac becomes their second brain, the folder the `save` skill's *Reach* finds by its `BRAIN.md`. It needs only this plugin.
 
-This is version 1.26.0.
+This is version 1.27.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `second-brain` plugin's copies: in Cowork at `/mnt/skills/plugin-files/second-brain/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `hooks/` is the plugin's own, beside `rules/`. Every other path below is the folder being set up.
 

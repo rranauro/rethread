@@ -7,7 +7,7 @@ description: Look back over what the owner's second brain holds on a topic, over
 
 How the second brain, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the brain folder" below), is looked back over: a topic across everything in it, or one project. Paths below are relative to it. `GLOSSARY.md` there says what each kind of thing is.
 
-This is version 1.26.0.
+This is version 1.27.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `second-brain` plugin's copies: in Cowork at `/mnt/skills/plugin-files/second-brain/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/second-brain/` is the plugin's own, beside `rules/`. Every other path below is the brain folder's.
 
