@@ -27,11 +27,13 @@ layout="$(python3 -I - "$REPO" "$PLUGIN" <<'PY' 2>&1
 import json, pathlib, re, subprocess, sys
 repo = pathlib.Path(sys.argv[1])
 root = repo / sys.argv[2]
-# One plugin carries the skills and these hooks (#122).
+# One plugin carries Rethread's skills and these hooks (#122); an add-on beside it
+# in the listing carries none (tests/add-ons.sh).
 m = json.loads((repo / ".claude-plugin/marketplace.json").read_text())
-assert [x["name"] for x in m["plugins"]] == ["rethread"], [x["name"] for x in m["plugins"]]
+ours = [x for x in m["plugins"] if x["name"] == "rethread"]
+assert len(ours) == 1, [x["name"] for x in m["plugins"]]
 assert sorted(d.name for d in (repo / "plugins").iterdir()) == ["rethread"], "plugins/ holds another plugin"
-assert (repo / m["plugins"][0]["source"]).resolve() == root.resolve(), f"source is {m['plugins'][0]['source']}"
+assert (repo / ours[0]["source"]).resolve() == root.resolve(), f"source is {ours[0]['source']}"
 meta = json.loads((root / ".claude-plugin/plugin.json").read_text())
 assert meta["name"] == "rethread", meta["name"]
 assert "hooks" not in meta, "plugin.json declares hooks besides hooks/hooks.json"

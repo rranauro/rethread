@@ -10,6 +10,8 @@ These are Cowork's skills, and the ones Cowork and Claude Code share. Claude Cod
 
 A skill every project uses is in the plugin: its master is `plugins/rethread/skills/<name>/`, and the plugin carries it (*The plugin* below). It is tracked, and goes to every session on the account, so it holds no private details. This is where a new general skill goes, and adding it there is all it takes: that folder is the list, so no project declares what is in it.
 
+A task skill a project may use, rather than a process every project runs, is an add-on (`GLOSSARY.md`): its master is `add-ons/<name>/skills/<skill>/`, in a plugin of its own (*Add-ons* below), and an owner installs it only if they want it. No project declares it either.
+
 Each project's declaration lists the skills it uses beyond those as `<name>: <home>` (`prompts/adding-a-project.md`, *The declaration*):
 
 - `repo`: the master is `skills/<name>/` in this folder. It is tracked, so `git log skills/<name>` is its history.
@@ -20,7 +22,7 @@ A skill has one master. Every project that uses it declares the same home, and a
 
 ## The plugin
 
-`rethread` carries rethread's general skills (`save`, `discuss`, `close`, `examine`, `make-video`, `curate` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
+`rethread` carries rethread's general skills (`save`, `discuss`, `close`, `examine`, `curate` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
 
 **Installing it, once for the account** (found 2026-11-24, #58):
 
@@ -45,7 +47,18 @@ A skill has one master. Every project that uses it declares the same home, and a
 
 **Its hooks** are the house rules, which refuse what a curator may not do to the rethread folder and say why (`plugins/rethread/hooks/README.md` says what they refuse, what they can't, and how to check them). They run in every session on the account, but act only on Cowork's tools for the Mac, and in Claude Code only in a session `curate` made a project's curator: never in the maintainer's, or in any other Code session.
 
-**Not installed, or not synced yet:** a session in the rethread folder with reach reads the master and follows it (`AGENTS.md`, *Saving*, *Discussing and closing*, *Examining* and *Making a video*).
+**Not installed, or not synced yet:** a session in the rethread folder with reach reads the master and follows it (`AGENTS.md`, *Saving*, *Discussing and closing* and *Examining*).
+
+## Add-ons
+
+An add-on is a plugin of its own at `add-ons/<name>/`, beside `rethread` in the same marketplace (decided 2026-11-29, #5). `make-video` is the first. Adding one is its folder and its line in `.claude-plugin/marketplace.json`, and nothing else: everything that acts on a plugin reads the listing (`bin/listing.py`).
+
+- **What it holds:** its `.claude-plugin/plugin.json`, named as its line in the listing is, and its skills in `skills/<skill>/`. No hooks and no copy of the rules: it borrows Rethread's, which its session has already read (in Cowork at the fixed path a project's instructions use, in Claude Code where `curate` read them), and Rethread's house rules guard the rethread folder in its sessions too. Where Rethread isn't installed, each of its skills says it needs Rethread and does nothing else.
+- **What `rethread` says of it:** nothing. Rethread's folder, its copy of the shared rules included, names no add-on, and `tests/add-ons.sh` fails a change that names one there. A shared rule that needs to say something of add-ons says it of all of them, as `GLOSSARY.md` and `README.md` *Add-ons* do.
+- **Installing it:** as `rethread` (*The plugin* above), from the same marketplace, by an owner who wants it.
+- **Its version is its own.** `bin/release` releases each listed plugin that changed since that plugin's own last release, found in its own `plugin.json`'s history, and leaves the rest as they were; a release of several is one commit naming each. An add-on's first `plugin.json` is its first release, at 1.0.0, and `bin/release --check` fails a new one at any other. `scripts/VERSION` is Rethread's alone.
+- **What ships is checked** for each listed plugin as for Rethread's (*The plugin* above, *What ships holds nothing of its developer's*), and `bin/brain skills` checks an add-on's skills against the copies installed in that add-on.
+- **Its lessons** are kept and folded as any skill's: by the skill's name, in the rethread folder's `lessons/<skill>/`, so a skill that moves into an add-on keeps its lessons.
 
 ## Changing a skill
 
@@ -77,6 +90,7 @@ A replaced skill's copy stays in the owner's account until they remove it, and a
 
 ## Decisions
 
+- **2026-11-29: `make-video` becomes an add-on, in this repository** (#5). Rethread's plugin holds its processes, and `make-video` is a task skill a project may use, so it is a plugin of its own an owner installs only if they want it, kept at `add-ons/make-video/` and listed in the same marketplace. This replaces the decision of the same day, on `rranauro/second-brain#146`, to move it to a repository of its own: one repository has one release pipeline and no window in which an install has the skill from two plugins. It borrows Rethread's rules rather than carrying a copy, which would drift whenever one plugin updates before the other, or finding Rethread's files in another program's folders. Each plugin has a version of its own, since one shared version would change the add-on's with every change to Rethread.
 - **2026-11-25: no project declares a skill the plugin carries** (#83). Each project listed four of them, so adding one that every project uses meant editing every project, which can't be done to a project a client made. The plugin's folder already says what it carries and where each is maintained. `make-video` was declared only by the project that makes videos; that project's purpose still names it.
 - **2026-11-24: one `make-video` skill, in the plugin, replaces `simplrstudio-video`** (#64). Its method was written for one project and one kind of video, and video lessons lived in three places that disagreed. One skill covers every format, since nearly every lesson holds for any of them, and says which have been made. It is a single file: no one has checked that a skill's extra files reach an iPhone session. Worth another look when a second format has been made.
 - **2026-11-24: a general skill's master is in the `rethread` plugin, and `save` is the first** (#61; `discuss` and `close` came with #62, `examine` with #65). An upload drifted, and a prompt depended on the project and on reach. #58 found that a plugin from this private repo updates itself on each merge, so the plugin's folder is the master. This takes the place of #8's rule that every tracked master is in `skills/`, which nothing uses since #64.

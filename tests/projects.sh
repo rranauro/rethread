@@ -63,7 +63,7 @@ def runs(ws):
 shared = set(runs(words(pathlib.Path(sys.argv[4]).read_text(encoding="utf-8"))))
 assert shared, "nothing to compare with"
 
-carried = skills.carried(root)
+carried = {name for name, _, _ in skills.carried(root)}  # every listed plugin's, an add-on's included (#5)
 homes = {}  # skill name -> {where it is maintained: [folders declaring it]}
 
 TEXT = ["name", "description"]

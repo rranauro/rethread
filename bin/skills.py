@@ -7,9 +7,11 @@ by default this script's), and <brain-folder> the projects that declare skills
 (by default <repo>, as in a test's throwaway brain): bin/brain skills passes the
 rethread folder that bin/brain where names (#140).
 
-The plugin carries its skills to every project, so its own folder says which they
-are: the master of each is plugins/rethread/skills/<name>/. A project declares
-the skills it uses beyond those as `<name>: <home>` (skills/README.md). A `repo`
+Each plugin the marketplace lists (bin/listing.py), Rethread's and each add-on,
+carries its skills to every project that has it, so its own folder says which
+they are: the master of each is <its folder>/skills/<name>/, such as
+plugins/rethread/skills/<name>/. A project declares the skills it uses beyond
+those as `<name>: <home>` (skills/README.md). A `repo`
 skill's master is skills/<name>/, and a `content` skill's is
 projects/<project>/content/skills/<name>/. Any other home is maintained outside
 the rethread folder, so it has no master here and is not checked.
@@ -17,7 +19,7 @@ the rethread folder, so it has no master here and is not checked.
 Installed copies are found under the desktop app's local skill cache and Claude
 Code's synced plugins, or under the colon-separated directories in
 BRAIN_SKILL_COPIES: any `skills/<name>/` folder holding a SKILL.md. Copies of a
-skill the plugin carries are only those inside an installed copy of that plugin,
+skill a plugin carries are only those inside an installed copy of that plugin,
 since another plugin may have a skill called the same. A copy inside a folder
 that the manifest.json beside it lists under `staleDirs` is skipped: Claude Code
 keeps the copy a plugin update replaced there until it cleans it up, and nothing
@@ -38,11 +40,13 @@ import sys
 # rethread's one frontmatter reader is the plugin's, which sessions run (#121).
 # Writing no bytecode leaves that folder exactly what the plugin ships.
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "plugins/rethread/scripts"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import listing  # noqa: E402
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / listing.RETHREAD_FOLDER / "scripts"))
 import frontmatter  # noqa: E402
 
 DEFAULT_COPIES = "~/Library/Application Support/Claude/local-agent-mode-sessions:~/.claude/plugins/synced"
-PLUGIN = "rethread"
 ITEM = re.compile(r"^([a-z0-9][a-z0-9-]*): (\S.*)$")
 
 
@@ -58,26 +62,32 @@ def master_dir(root, project, name, home):
     <root> is the repository and <project> the declaring project's folder."""
     if home == "repo":
         return root / "skills" / name
-    if home == "plugin":
-        return root / "plugins" / PLUGIN / "skills" / name
+    if home == "plugin":  # whichever listed plugin carries it, else where Rethread's would
+        here = [m for n, _, m in carried(root) if n == name]
+        return here[0] if here else root / listing.RETHREAD_FOLDER / "skills" / name
     if home == "content":
         return project / "content" / "skills" / name
     return None
 
 
 def carried(root):
-    """{skill name: master dir} for every skill the rethread plugin carries."""
-    return {d.name: d for d in sorted((root / "plugins" / PLUGIN / "skills").glob("*")) if d.is_dir()}
+    """[(skill name, plugin name, master dir)] for every skill a listed plugin carries."""
+    return [(d.name, plugin, d) for plugin, folder in listing.plugins(root)
+            for d in sorted((root / folder / "skills").glob("*")) if d.is_dir()]
 
 
 def masters(root, brain):
-    """{skill name: {(home, master dir)}} for every rethread-owned skill.
+    """{skill name: {(home, master dir, plugin)}} for every rethread-owned skill.
+
+    plugin names the listed plugin that carries it, and is None for any other home.
 
     <root> holds the plugin and the `repo` masters, <brain> the declaring projects.
 
     More than one master means a declaration disagrees with another, or with the
     plugin, which main reports."""
-    found = {name: {("plugin", master)} for name, master in carried(root).items()}
+    found = {}
+    for name, plugin, master in carried(root):
+        found.setdefault(name, set()).add(("plugin", master, plugin))
     for f in sorted(brain.glob("projects/*/INSTRUCTIONS.md")):
         try:
             fields, _ = frontmatter.split(f.read_text(encoding="utf-8"))
@@ -88,7 +98,7 @@ def masters(root, brain):
             parsed = parse_item(item)
             master = parsed and master_dir(root, f.parent, *parsed)
             if master:
-                found.setdefault(parsed[0], set()).add((parsed[1], master))
+                found.setdefault(parsed[0], set()).add((parsed[1], master, None))
     return found
 
 
@@ -102,11 +112,11 @@ def installed(roots):
     return {name: sorted(dirs) for name, dirs in found.items()}
 
 
-def in_plugin(copy):
-    """Whether an installed skill folder is inside an installed copy of the rethread plugin."""
+def in_plugin(copy, plugin):
+    """Whether an installed skill folder is inside an installed copy of the plugin of that name."""
     try:
         manifest = json.loads((copy.parent.parent / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        return manifest["name"] == PLUGIN
+        return manifest["name"] == plugin
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
@@ -159,10 +169,10 @@ def main(argv):
     bad = False
     for name, homes in sorted(masters(root, brain).items()):
         if len(homes) > 1:
-            print(f"TWO MASTERS    {name}  maintained at {', '.join(str(m) for _, m in sorted(homes))}")
+            print(f"TWO MASTERS    {name}  maintained at {', '.join(str(m) for _, m, _ in sorted(homes, key=str))}")
             bad = True
             continue
-        ((home, master),) = homes
+        ((home, master, plugin),) = homes
         if not (master / "SKILL.md").is_file():
             print(f"NO MASTER      {name}  {master} has no SKILL.md")
             bad = True
@@ -170,7 +180,7 @@ def main(argv):
         here = master.resolve()
         found = [c for c in copies.get(name, []) if c.resolve() != here]
         if home == "plugin":
-            found = [c for c in found if in_plugin(c)]
+            found = [c for c in found if in_plugin(c, plugin)]
         loadable = [c for c in found if not stale(c, roots)]
         skipped = len(found) - len(loadable)
         found = loadable

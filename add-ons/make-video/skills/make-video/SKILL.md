@@ -7,9 +7,13 @@ description: Make a video of any kind on any topic (an explainer or a tutorial, 
 
 Takes one video from an idea to a published cut. This is the method, learned by making videos and kept in the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below). The project a video is for supplies its audience, brand and facts. Paths below are relative to the rethread folder.
 
-This is version 1.29.0.
+This is version 1.0.0.
 
-**Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
+**Where its rules are read from.** This skill is an add-on (`GLOSSARY.md`), a plugin of its own beside Rethread: it carries no rules, and borrows Rethread's, which this session has already read. The shared rules it names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, where the project's instructions read them, and in Claude Code the `rules/` the `curate` skill read them from when it made this session a project's curator, beside the `skills/` folder that holds `curate`. The scripts and lessons it names are the rethread folder's, as for any skill, and Rethread's house rules guard the rethread folder in this session as in any other. Every other path below is the rethread folder's.
+
+## Needs Rethread
+
+This skill needs Rethread, the `rethread` plugin, installed beside it. Before anything else, check that its rules are there: in Cowork, that `/mnt/skills/plugin-files/rethread/rules/AGENTS.md` can be read; in Claude Code, that this session carries the `rethread` plugin's `curate` skill. Where they aren't, tell the owner: "Making a video needs Rethread, the plugin that keeps your second brain. Install it from the same marketplace as this one, then start a new session." Then do nothing else: read nothing, write nothing, and make no part of the video.
 
 ## Where this applies
 

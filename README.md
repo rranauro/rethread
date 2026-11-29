@@ -54,7 +54,7 @@ Distilled sources don't reach the wiki: it holds what the owner settled and, lab
 
 ## Prompts
 
-Saving, discussing, closing, examining and making a video of any kind are skills, not prompts, since a session carries a skill with no reach, in Cowork in any project or Claude Code with the owner. A Claude Code session on the Mac becomes a project's curator by the `curate` skill, which asks the owner which project and reads it in as a Cowork session in that project starts, so a conversation can move between the two apps and carry on from what the project kept. `save` turns a source (transcript, email, web page, meeting summary, dropped file), a saved conclusion or a learning into a new file in `/raw`, and a lesson into one in `/lessons`; `discuss`, `close` and `examine` are in *The Loop* above.
+Saving, discussing, closing and examining are skills, not prompts, since a session carries a skill with no reach, in Cowork in any project or Claude Code with the owner. A Claude Code session on the Mac becomes a project's curator by the `curate` skill, which asks the owner which project and reads it in as a Cowork session in that project starts, so a conversation can move between the two apps and carry on from what the project kept. `save` turns a source (transcript, email, web page, meeting summary, dropped file), a saved conclusion or a learning into a new file in `/raw`, and a lesson into one in `/lessons`; `discuss`, `close` and `examine` are in *The Loop* above.
 
 | Prompt | What it does |
 | --- | --- |
@@ -86,8 +86,14 @@ A rethread folder is one folder on the Mac named `rethread` or `rethread-<suffix
 
 A rethread folder set up already is never set up again: `setup` finds its `RETHREAD.md` or `BRAIN.md`, writes nothing, and only checks the script copy.
 
+## Add-ons
+
+An add-on (`GLOSSARY.md`) is a task skill a project may use, kept as a plugin of its own beside `rethread` and offered in the same marketplace, so you install it only if a project needs it. `rethread` holds the processes every project runs (saving, filing, closing and the rest) and names no add-on. To add one, install it at claude.ai/plugins from the marketplace `rethread` came from, beside `rethread`: an add-on needs `rethread`, and says so where `rethread` isn't installed. What doing its work teaches is kept in `/lessons` like any skill's.
+
 ## Updating
 
 There is nothing to run. The plugin updates when it syncs, a few minutes after a change is released, and a new session reads the changed rules and skills (`AGENTS.md` *Where the rules are read from*). The first script a session runs remakes the rethread folder's script copy when the plugin's is newer (`AGENTS.md` *Scripts*). Content is never part of an update, so an update leaves it alone, projects included.
+
+**The update of 2026-11-29** moved a task skill out of `rethread` into an add-on of its own (*Add-ons* above). Once `rethread` syncs, a session no longer has that skill until you install its add-on from the same marketplace. Its lessons stay where they are and apply as before.
 
 **The update of 2026-11-28** renamed Intake's folder from `projects/brain-intake` to `projects/intake`, and the plugin's Intake instructions are read only for `projects/intake`. A rethread folder that still has `projects/brain-intake` renames it by the recipe's *Renaming a project* (`prompts/adding-a-project.md`): a Code session moves the folder, after a backup, and you repoint Intake's Cowork project in the app, under **Context**, with `projects/intake` first in place of `projects/brain-intake`. Until you do, a session in Intake may find no instructions, and one that saves under Intake may start a new `projects/intake` beside the old one.
