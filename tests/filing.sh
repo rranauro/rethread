@@ -380,6 +380,26 @@ stale="$(git -C "$REPO" grep -nF 'bin/brain translate' -- . ':!tests/*.sh')"
 [ -z "$stale" ] && pass "no instruction sends the owner to bin/brain translate" \
   || fail "no instruction sends the owner to bin/brain translate" "$(cut -d: -f1,2 <<<"$stale" | xargs)"
 
+# --- the owner says yes to the change before it is written (#4) ---------------
+# Every route that files proposes first, before the lock, and writes only what the
+# owner said yes to. A no leaves the item waiting, and holds back what overlaps it.
+for w in 'proposed change' "until the owner says yes to its proposed change" 'Propose, before the lock' \
+         "translate's *Propose*" "translate's *Write*" 'held back' 'Nothing is proposed again in this session' \
+         'still saved and waiting' 'show no proposed change' "showing each one's proposed change" \
+         'start again from proposing'; do
+  says "Filing says: $w" "$section" "$w"
+done
+lacks AGENTS.md "the yes to saving is no longer the yes to filing" "The owner's yes to saving either one is their request for filing too"
+says "a ticket's record is filed only on the owner's yes to its change" \
+  "$(sed -n '/^## Tickets in other repos$/,/^## /p' "$REPO/AGENTS.md")" "its filing waits for the owner's yes to its proposed change"
+says "save files only after the yes to the proposed change" \
+  "$(cat "$REPO/plugins/second-brain/skills/save/SKILL.md")" "said yes to its proposed change"
+says "curate's session-start offer shows the proposed change" \
+  "$(cat "$REPO/plugins/second-brain/skills/curate/SKILL.md")" "proposed change"
+says "Intake's feed files only after the yes to the proposed change" "$(cat "$REPO/INTAKE.md")" "proposed change"
+says "README's filing step waits on the owner's yes" "$(cat "$REPO/README.md")" "proposed change"
+says "the maintainer files a saved item only after the yes to its change" "$kept" "proposed change"
+
 "$F" bogus >/dev/null 2>&1 && fail "an unknown command is refused" "exit 0" \
   || pass "an unknown command is refused"
 

@@ -34,10 +34,13 @@ Put everything in one numbered list, in one message, each item marked as what it
 
 - conclusion: what the owner settled, in their words, with the reason if they gave one, and the project it would be saved under.
 - learning: what a source claims that the owner took from it without settling, with whose claim it is and when it was said. Include only what they took up, not everything the source said.
+- waiting: each conclusion and learning already waiting in `raw/` to be filed (`python3 scripts/filing waiting`), saved before this conversation or earlier in it, since filing takes them too. It is already saved, so only its filing is asked.
 - lesson: what doing the work in this conversation taught about how to do it better, and the skill it improves, by its name. Word it as a method, with no client, personal or project details: where it can't be said without them, leave it out and say so. Where no skill covers that work, ask on the item which one it is for, which may be one not made yet. Show its title and body as they will be written, with no more than the owner said or agreed to: anything you would add to it is its own item, a lesson of its own, for its own yes.
 - next step: a step the owner committed to, or one they said is done or dropped, in their words, and the project it is for.
 - distilled source: each source this conversation discussed that is waiting in `raw/`, with its content (there or in what completes it), and hasn't been distilled, with the reason the owner saved it, which is what distilling cuts it down around. A source only read while examining wasn't discussed, unless the owner took it up.
 - README change: for a project this conversation examined, the change to its README, as the `examine` skill (*A project*) words it.
+
+**Show each conclusion, learning and waiting item with its proposed change** (`GLOSSARY.md` *Proposed change*): what filing it would add, rewrite or remove in the wiki and in a project's *Decisions*, with the earlier wording beside the new, worked out by translate's *Propose* (`prompts/translate.md`) for the file as it would be saved, in the order filing would take them (`AGENTS.md` *Filing*). A next-step conclusion shows only its step. Where you can't run the helpers, say the items can't be filed in this session, show no change, and keep them saved and waiting.
 
 Say whether an item is a conclusion or a learning by what the owner did, not by how strong it sounds. Something they neither settled, nor took from a source, nor were taught by the work is none of these, and is not on the list as one. Where you can't tell a conclusion from a learning, say so on that item, and go by their answer. Ask here, too, for anything the `save` skill or `prompts/distill.md` would ask them while writing, such as a source's reason or date, or whose claim a learning is. What they don't answer stays a visible gap, and a learning with no source, or a lesson with no skill, is left out; nothing else is asked after their yes.
 
@@ -47,10 +50,10 @@ End by asking once: is this right to keep, and is there anything to strike? If t
 
 ## What isn't on it
 
-- **What is already kept:** a conclusion or a learning already saved, whether filed yet or still waiting in `raw/`, a lesson already saved, and a source already distilled. A source only saved can still be listed to be distilled.
+- **What is already kept:** a conclusion or a learning already filed (one still waiting in `raw/` is listed as waiting, above), a lesson already saved, and a source already distilled. A source only saved can still be listed to be distilled.
 - **What a project's README was given as it was settled** (`AGENTS.md` says what goes there and when), such as a next step already under *Next*. Don't ask about the README line again. A conclusion whose decision is already in that README may still be listed, for the wiki alone: say that the README has it. Filing leaves that line as it is, but for a reason it lacks.
 - **What the owner turned down**, here or earlier in the conversation.
-- **What an earlier close covered.** Where this conversation was closed before, list only what came up since then. A list shown with no reach, or one the owner never answered, closed nothing, so what was on it is still to be listed, and so is anything they kept that couldn't be written or distilled.
+- **What an earlier close covered.** Where this conversation was closed before, list only what came up since then, and not a waiting item whose change the owner said no to in it: nothing is proposed again in a session. A list shown with no reach, or one the owner never answered, closed nothing, so what was on it is still to be listed, and so is anything they kept that couldn't be written or distilled.
 
 ## With no reach
 
@@ -60,11 +63,12 @@ Show the list all the same, then: "None of this is saved. It is still in this co
 
 ## The owner's answer
 
-Keep nothing without the owner's yes to the list. A yes from before they saw the list isn't one, and nor is silence or a change of subject. One yes covers everything they left on it: don't ask again item by item.
+Keep nothing without the owner's yes to the list. A yes from before they saw the list isn't one, and nor is silence or a change of subject. One yes covers everything they left on it: don't ask again item by item. One yes covers saving an item and filing its proposed change.
 
 - **Striking an item keeps the rest.** Keep every item they didn't strike, as it stands.
 - **Where they change one** (its words, its kind, its project), keep it as they changed it.
-- **A no strikes everything.** Write nothing, and don't offer again.
+- **A no to an item's change** ("keep it, but don't file it") saves it all the same: it is still saved and waiting, and filing holds back the later ones that overlap it, as `AGENTS.md` *Filing* says. Striking a waiting item is that, since it is saved already.
+- **A no strikes everything.** Write nothing, and don't offer again. What was already waiting stays waiting.
 
 ## Keeping it
 
@@ -73,7 +77,7 @@ In this order, in this session, with nothing for the owner to run. Work at the b
 1. **Distill** each source they kept, one at a time, by `prompts/distill.md`. First, so that what follows can cite the distilled source. If one can't be distilled, look where it was left, and go on with the rest. If the lock is refused, distill none of them, and go on to saving.
 2. **Save** each conclusion, learning and lesson by the `save` skill, one file each, dated the day they settled or kept it. A next step for a project other than this one (from a session with no project of its own, such as the maintainer's, every one) is saved as a conclusion with its `next_step:` line, as that skill says. Save all of them before filing any.
 3. **Write** each next step for this session's own project into its README, as `AGENTS.md` *Next steps* says.
-4. **File** what is now waiting, as `AGENTS.md` *Filing* says.
+4. **File** what is now waiting, as `AGENTS.md` *Filing* says, writing the proposed changes they said yes to. Their yes to the list is the yes it asks, so don't ask again.
 5. **Change** each README they kept a change to, in any project, as the `examine` skill (*A project*) says. After filing, which may have added a decision to it. Take the lock and the backup once for all of them. A change that rests on something that wasn't filed waits with it: say so.
 6. **Tell the owner**, item by item, what was kept and where it went. Say which couldn't be distilled, saved, filed or changed, and why, and whether it is still waiting in `raw/` or only in this conversation.
 

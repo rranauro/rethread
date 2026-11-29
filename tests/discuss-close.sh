@@ -79,6 +79,14 @@ under "$C" "a choice a project adds is enough to offer close" "When to close" "a
 under "$C" "a source only saved can still be distilled" "What isn't on it" "A source only saved can still be listed"
 under "$C" "only a source waiting in raw/ is listed to be distilled" "The list" "waiting in \`raw/\`"
 
+# --- the list shows how filing would change the wiki (#4) ---------------------------
+under "$C" "each conclusion and learning shows its proposed change" "The list" "proposed change"
+under "$C" "the list includes what is already waiting to be filed" "The list" "already waiting in \`raw/\`"
+under "$C" "one yes covers saving and filing" "The owner's answer" "One yes covers saving an item and filing its proposed change"
+under "$C" "a no to the change leaves the item saved and waiting" "The owner's answer" "still saved and waiting"
+under "$C" "filing at close asks no second yes" "Keeping it" "don't ask again"
+lacks "$C" "a waiting conclusion is no longer left off the list" "whether filed yet or still waiting in \`raw/\`"
+
 # --- one way of distilling, for close and /distill ---------------------------------
 P=prompts/distill.md
 has .claude/skills/distill/SKILL.md "/distill distills by the prompt" "$P"
