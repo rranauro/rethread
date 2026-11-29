@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Checks the plugin's release (#136): a PR leaves the plugin's version alone, and
-# bin/release, which the release workflow runs on main, sets the next minor
-# version after a change to the plugin has merged, the same in plugin.json, every
-# skill and scripts/VERSION. Run on a throwaway repository, never this one.
+# Checks the plugins' release (#136, #5): a PR leaves every plugin's version alone,
+# and bin/release, which the release workflow runs on main, sets the next minor
+# version of each plugin the marketplace lists after a change to it has merged, the
+# same in its plugin.json, its skills and, for Rethread's, scripts/VERSION, leaving
+# a plugin that didn't change as it was. Run on throwaway repositories, never this one.
 #
 #   tests/release.sh
 set -uo pipefail
@@ -156,21 +157,79 @@ else pass "a skill with no 'This is version' line fails"; fi
 g checkout -q -- "$P/skills/save/SKILL.md"
 g checkout -q main
 
-# --- the plugin's folder moved (#6): its version history follows it ----------------
-# Released under plugins/second-brain, then moved to plugins/rethread by a PR: the PR
-# leaves the version alone, and the release after it is the next minor.
-M="$T/moved"; g2() { git -C "$M" -c user.name=t -c user.email=t@t "$@"; }
-O="$M/plugins/second-brain"; mkdir -p "$O/.claude-plugin" "$O/skills/save" "$O/scripts"
-printf '{\n  "name": "second-brain",\n  "version": "2.3.0"\n}\n' > "$O/.claude-plugin/plugin.json"
-printf -- '---\nname: save\n---\n\nThis is version 2.3.0.\n' > "$O/skills/save/SKILL.md"; printf '2.3.0\n' > "$O/scripts/VERSION"
-git init -q -b main "$M" && g2 add -A && g2 commit -qm start
-g2 checkout -q -b move && g2 mv plugins/second-brain plugins/rethread && g2 commit -qm move
-if out="$(cd "$M" && "$RELEASE" --check main 2>&1)"; then pass "a PR that moves the plugin's folder leaves its version alone"
-else fail "a PR that moves the plugin's folder leaves its version alone" "$out"; fi
-g2 checkout -q main && g2 merge -q --no-ff -m "Merge move" move
-out="$(cd "$M" && "$RELEASE" 2>&1)"
-if [ "$(cd "$M" && "$RELEASE" --stamps 2>/dev/null | cut -d' ' -f1 | xargs)" = "2.4.0 2.4.0 2.4.0" ]; then pass "the move is released as the next minor"
-else fail "the move is released as the next minor" "$out"; fi
+# --- every plugin the marketplace lists, each on its own (#5) ----------------------
+# Rethread's plugin and an add-on beside it: each gets a version of its own, raised
+# only when it changed, and a release of both is one commit naming each.
+A="$T/addons"; ga() { git -C "$A" -c user.name=t -c user.email=t@t "$@"; }
+RP="$A/plugins/rethread"; AP="$A/add-ons/clip"
+mkdir -p "$RP/.claude-plugin" "$RP/skills/save" "$RP/scripts" "$AP/.claude-plugin" "$AP/skills/clip" "$A/.claude-plugin"
+printf '{\n  "plugins": [\n    {"name": "rethread", "source": "./plugins/rethread"},\n    {"name": "clip", "source": "./add-ons/clip"}\n  ]\n}\n' > "$A/.claude-plugin/marketplace.json"
+printf '{\n  "name": "rethread",\n  "version": "2.3.0"\n}\n' > "$RP/.claude-plugin/plugin.json"
+printf -- '---\nname: save\n---\n\nThis is version 2.3.0.\n' > "$RP/skills/save/SKILL.md"; printf '2.3.0\n' > "$RP/scripts/VERSION"
+git init -q -b main "$A" && ga add -A && ga commit -qm start
+# landed <name> <file> <text>: a branch off main that writes one file, merged.
+landed() { ga checkout -q -b "$1" main && mkdir -p "$(dirname "$A/$2")" && printf '%s\n' "$3" > "$A/$2" && ga add -A && ga commit -qm "$1" \
+  && ga checkout -q main && ga merge -q --no-ff -m "Merge $1" "$1"; }
+astamps() { (cd "$A" && "$RELEASE" --stamps 2>/dev/null) | grep -F "$1" | cut -d' ' -f1 | sort -u | xargs; }
+arelease() { (cd "$A" && "$RELEASE" 2>&1); }
+acheck() { (cd "$A" && "$RELEASE" --check main 2>&1); }
+
+ga checkout -q -b add-clip main
+printf '{\n  "name": "clip",\n  "version": "1.0.0"\n}\n' > "$AP/.claude-plugin/plugin.json"
+printf -- '---\nname: clip\n---\n\nThis is version 1.0.0.\n' > "$AP/skills/clip/SKILL.md"
+ga add -A && ga commit -qm add-clip
+if out="$(acheck)"; then pass "a PR that adds an add-on at 1.0.0 passes"
+else fail "a PR that adds an add-on at 1.0.0 passes" "$out"; fi
+sed -i.bak 's/1\.0\.0/1.3.0/' "$AP/.claude-plugin/plugin.json" "$AP/skills/clip/SKILL.md" && find "$AP" -name '*.bak' -delete
+if out="$(acheck)"; then fail "a PR that adds an add-on at another version fails" "passed"
+else case "$out" in *clip*1.0.0*) pass "a PR that adds an add-on at another version fails, and says it starts at 1.0.0" ;;
+  *) fail "a PR that adds an add-on at another version fails, and says it starts at 1.0.0" "$out" ;; esac; fi
+ga checkout -q -- "$AP" && ga checkout -q main && ga merge -q --no-ff -m "Merge add-clip" add-clip
+before="$(ga rev-list --count HEAD)"; out="$(arelease)"
+if [ "$(ga rev-list --count HEAD)" = "$before" ] && [ "$(astamps add-ons/clip)" = "1.0.0" ]; then
+  pass "an add-on's first manifest is its first release: merging it releases nothing"
+else fail "an add-on's first manifest is its first release: merging it releases nothing" "$out / $(astamps add-ons/clip)"; fi
+
+landed clip-one add-ons/clip/skills/clip/notes.md "one"; out="$(arelease)"
+if [ "$(astamps add-ons/clip)" = "1.1.0" ] && [ "$(astamps plugins/rethread)" = "2.3.0" ]; then
+  pass "a change to the add-on raises its version, and leaves Rethread's as it was"
+else fail "a change to the add-on raises its version, and leaves Rethread's as it was" "$out / clip $(astamps add-ons/clip), rethread $(astamps plugins/rethread)"; fi
+if [ "$(ga diff --name-only HEAD^ HEAD | sort | xargs)" = "add-ons/clip/.claude-plugin/plugin.json add-ons/clip/skills/clip/SKILL.md" ]; then
+  pass "an add-on's release changes only its stamps, and it has no scripts' stamp"
+else fail "an add-on's release changes only its stamps, and it has no scripts' stamp" "$(ga diff --name-only HEAD^ HEAD | xargs)"; fi
+
+landed save-one plugins/rethread/skills/save/notes.md "one"; out="$(arelease)"
+if [ "$(astamps plugins/rethread)" = "2.4.0" ] && [ "$(astamps add-ons/clip)" = "1.1.0" ]; then
+  pass "a change to Rethread alone raises its version, and leaves the add-on's as it was"
+else fail "a change to Rethread alone raises its version, and leaves the add-on's as it was" "$out / rethread $(astamps plugins/rethread), clip $(astamps add-ons/clip)"; fi
+
+landed both-a plugins/rethread/skills/save/notes.md "two"; landed both-b add-ons/clip/skills/clip/notes.md "two"
+before="$(ga rev-list --count HEAD)"; out="$(arelease)"
+subject="$(ga log -1 --format=%s)"
+if [ "$(ga rev-list --count HEAD)" = "$((before + 1))" ] && [ "$(astamps plugins/rethread)" = "2.5.0" ] && [ "$(astamps add-ons/clip)" = "1.2.0" ] \
+  && [[ "$subject" == *rethread*2.5.0* ]] && [[ "$subject" == *clip*1.2.0* ]]; then
+  pass "both changed: one release commit raises each, and names each plugin it released"
+else fail "both changed: one release commit raises each, and names each plugin it released" "$out / $subject"; fi
+
+landed clip-leak add-ons/clip/skills/clip/notes.md "As Examplia said."
+before="$(ga rev-list --count HEAD)"; out="$(arelease)"
+if [ "$(ga rev-list --count HEAD)" = "$before" ] && [[ "$out" == *"add-ons/clip/skills/clip/notes.md:1"* ]] && [[ "$out" != *Examplia* ]]; then
+  pass "an add-on that names the owner isn't released, nor is anything else"
+else fail "an add-on that names the owner isn't released, nor is anything else" "$out"; fi
+printf 'As the owner said.\n' > "$AP/skills/clip/notes.md"; ga commit -qam unleak
+
+ga checkout -q -b clip-bump main
+sed -i.bak 's/1\.2\.0/1.9.0/' "$AP/.claude-plugin/plugin.json" "$AP/skills/clip/SKILL.md" && find "$AP" -name '*.bak' -delete
+ga commit -qam clip-bump
+if out="$(acheck)"; then fail "a PR that changes an add-on's version fails" "passed"
+else case "$out" in *clip*1.2.0*1.9.0*) pass "a PR that changes an add-on's version fails, and says which and from what to what" ;;
+  *) fail "a PR that changes an add-on's version fails, and says which and from what to what" "$out" ;; esac; fi
+ga checkout -q main
+printf '1.0.0\n' > "$RP/scripts/VERSION"
+if out="$(cd "$A" && "$RELEASE" --stamps 2>&1)"; then fail "--stamps fails where one plugin's stamp isn't its plugin.json's" "passed: $out"
+else case "$out" in *"plugins/rethread/scripts/VERSION 1.0.0"*) pass "--stamps checks each plugin against its own plugin.json" ;;
+  *) fail "--stamps checks each plugin against its own plugin.json" "$out" ;; esac; fi
+ga checkout -q -- "$RP/scripts/VERSION"
 
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it

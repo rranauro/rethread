@@ -1,8 +1,9 @@
 name: release
 
-# Sets the rethread plugin's next version after a change to it merges (#136).
-# A PR leaves the version alone; bin/release decides from main's history whether
-# the plugin changed since its last release, and commits the release if so. That
+# Sets each plugin's next version after a change to it merges (#136, #5): Rethread's
+# and each add-on the marketplace lists. A PR leaves every version alone; bin/release
+# decides from main's history which plugins changed since their own last release,
+# and commits one release for them if any did. That
 # commit goes straight to main (CLAUDE.md names the exception), pushed as the
 # deploy key in the RELEASE_DEPLOY_KEY secret: the main ruleset refuses the
 # built-in token and lets deploy keys bypass it (#155). The secret belongs to the
@@ -36,7 +37,7 @@ jobs:
           ref: main
           ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}  # origin is then SSH, as this key
           fetch-depth: 0  # bin/release reads main's history back to the last release
-      - name: Release, if the plugin changed
+      - name: Release each plugin that changed
         env:
           HAS_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY != '' }}
           # What bin/release checks what ships for (#161). Without it, it refuses.

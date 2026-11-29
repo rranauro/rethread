@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Checks that what the rethread plugin ships holds nothing of its developer's (#161).
+"""Checks that what the plugins ship holds nothing of their developer's (#161, #5).
 
-What ships is the plugin's folder and the marketplace listing: every owner who
-installs the plugin gets them. Neither may name the owner of this rethread folder, one of
+What ships is the folder of each plugin the marketplace lists (bin/listing.py),
+Rethread's and each add-on's, and the listing itself: every owner who installs
+one gets them. Neither may name the owner of this rethread folder, one of
 its projects, or a path in a real user's home folder. Intake's folder, by the
 name the plugin's own hooks give it (hooks/brain.py), is the plugin's own;
 who made the plugin or the listing (a manifest's author and owner) is
@@ -30,8 +31,10 @@ import subprocess
 import sys
 import unicodedata
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import listing  # noqa: E402
+
 PLUGIN = "plugins/rethread"
-SHIPS = [PLUGIN, ".claude-plugin/marketplace.json"]
 SECRET = "BRAIN_NAMES"
 # A path in someone's home folder. A placeholder (<you>, $USER) doesn't start
 # with a letter or digit, and macOS's Shared folder is no one's.
@@ -198,12 +201,17 @@ def scan(top, paths, kinds, repos_ok=False):
             yield from (f"{label} {path}:{n}" for n in sorted(lines))
 
 
+def ships(top):
+    """What every owner gets: each listed plugin's folder, and the listing."""
+    return [folder for _, folder in listing.plugins(top)] + [listing.LISTING]
+
+
 def check(top):
     """Why names weren't checked, if they weren't, and what ships that is the developer's."""
     found, why = names(top)
     kinds = {"named": pattern(found)} if found else {}
     kinds["home"] = HOME
-    return why, list(scan(top, SHIPS, kinds))
+    return why, list(scan(top, ships(top), kinds))
 
 
 def refusal(top):
