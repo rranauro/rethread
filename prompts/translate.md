@@ -16,6 +16,15 @@ A run relies on nothing its caller did. It needs one file, named as above, and t
 
 If no file was named, or more than one was, stop: say so in your report and change nothing. If a write or a command is refused, stop there and report which.
 
+## Propose, then write
+
+Filing writes only a change the owner has seen and said yes to (`GLOSSARY.md` *Proposed change*). So a run does one of two things, and the session running it says which (`AGENTS.md` *Filing*).
+
+- **Propose** writes nothing, and takes no lock and no backup. Read the file, the entries it bears on and the project's *Decisions*, and work out by the rules below what a run would write. Report that as the proposed change: for each entry it would create or change, and for the project's *Decisions*, the text added, rewritten or removed. Where something already there would be rewritten or removed, give the earlier wording, word for word, beside the new. A learned claim's label changed in another entry is part of it, its earlier label beside the new. Leave out what follows from the text: the frontmatter, the index line, the *As of* line and the `## Source` line. A file this prompt would turn away is reported as turned away, with nothing to approve. Where several files wait, each is proposed in filing order, as if those before it had landed as proposed.
+- **Write** runs only after the owner's yes to that proposed change, holding the lock, after the backup. Write the proposed change, and the bookkeeping that follows from it, by the rules below, adding nothing it didn't show, then archive and check as they say. Before writing anything, check every entry, and the project's *Decisions*, that the proposed change names: that the earlier wording shown is still there word for word, and that an entry shown as new still doesn't exist. Where any isn't so, another filing got there first, and the owner never saw what writing now would do. So write nothing for this file: it stays waiting.
+
+A next-step conclusion has no proposed change: show the step itself in its place (open, done or dropped, for which project), as close's list does. *Write* files it with the rest, by the fixed rule in *Conclusions* below.
+
 ## Running it again
 
 A run may be repeated on the same file, or on one a previous run stopped partway through. Either way it must leave the wiki, the project's *Decisions* and the archive as a single complete run would. Nothing is added twice.
@@ -80,4 +89,4 @@ Say what happened and why it matters; don't pad an entry to make it look substan
 
 Before you finish, run `python3 scripts/check-wiki`: it holds every entry and the index to `WIKI.md`. Fix anything it reports in what this run wrote.
 
-Everything translate writes (`/raw`, `/wiki`, `/archive`, project `content/`) is content, which stays in the brain folder. Then report, for the one file: which it was; the entry it went into, created or merged into; for a learning, that it was filed as learned, or was already there; for a conclusion, any learning it settled; for a conclusion that is a decision, the project decision it added or merged into; where it moved in the archive, with the old and new name if it was renamed; anything left out, or any line of `OWNER.md` not followed, as *What a run needs* says; and anything you flagged as unresolved.
+Everything translate writes (`/raw`, `/wiki`, `/archive`, project `content/`) is content, which stays in the brain folder. Then report, for the one file: which it was; for a write that stopped before writing, which entry changed since it was shown; the entry it went into, created or merged into; for a learning, that it was filed as learned, or was already there; for a conclusion, any learning it settled; for a conclusion that is a decision, the project decision it added or merged into; where it moved in the archive, with the old and new name if it was renamed; anything left out, or any line of `OWNER.md` not followed, as *What a run needs* says; and anything you flagged as unresolved.

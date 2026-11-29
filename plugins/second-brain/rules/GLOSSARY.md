@@ -37,6 +37,9 @@ _Avoid_: note, entry (an entry is in `wiki/` and holds what the owner settled or
 **Filing**: Putting a conclusion or a learning where it belongs: into the entry it bears on, and, for a conclusion that is a decision, under the project README's *Decisions*.
 _Avoid_: translating (a source is distilled, a conclusion or a learning is filed)
 
+**Proposed change**: What filing would write for one conclusion or learning, shown to the owner before anything is written: for each entry, or project's *Decisions*, it would change, the text added, rewritten or removed, with the earlier wording beside the new. Its bookkeeping (frontmatter, index line, *As of* and *Source* lines) follows from it and isn't shown. Filing writes only a proposed change the owner said yes to.
+_Avoid_: preview, diff
+
 **Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position, an answer or a learning goes into the entry it bears on.
 _Avoid_: using "decision" for any conclusion
 

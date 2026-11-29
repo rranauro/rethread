@@ -92,9 +92,26 @@ if grep -qF 'archived `learning-*.md` is the same claim without its label' "$REP
   pass "an archived learning is given back as a learning"
 else fail "an archived learning is given back as a learning" "not in WIKI.md"; fi
 
+# --- the owner sees the change before it is written (#4) ------------------------
+# A run is two parts: propose writes nothing and says what filing would change;
+# write runs after the owner's yes, writes that change, and checks first that the
+# earlier wording shown is still there.
+pw="$(sed -n '/^## Propose, then write/,/^## /p' "$T")"
+for w in '**Propose** writes nothing' 'GLOSSARY.md` *Proposed change*' 'added, rewritten or removed' \
+         'earlier wording, word for word, beside the new' 'label changed in another entry' \
+         'frontmatter, the index line, the *As of* line and the `## Source` line' \
+         'with nothing to approve' 'as if those before it had landed as proposed' \
+         "**Write** runs only after the owner's yes" 'still there word for word' 'an entry shown as new' \
+         'write nothing for this file: it stays waiting' 'A next-step conclusion has no proposed change' \
+         'Before writing anything, check every entry' 'show the step itself in its place'; do
+  case "$pw" in *"$w"*) pass "translate's propose and write say: $w" ;;
+    *) fail "translate's propose and write say: $w" "not under ## Propose, then write" ;; esac
+done
+says "the report names a file left waiting because an entry changed" "changed since it was shown"
+
 # --- the terms are defined once, and used ---------------------------------------
 # GLOSSARY.md holds the definitions (#42); tests/glossary.sh checks no other file does.
-for term in "**Conclusion**:" "**Learning**:" "**Source**:" "**Filing**:"; do
+for term in "**Conclusion**:" "**Learning**:" "**Source**:" "**Filing**:" "**Proposed change**:"; do
   if grep -qF -- "$term" "$REPO/GLOSSARY.md"; then pass "GLOSSARY.md defines ${term%:}"
   else fail "GLOSSARY.md defines ${term%:}" "not in GLOSSARY.md"; fi
 done
