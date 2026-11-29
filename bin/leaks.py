@@ -34,7 +34,7 @@ import unicodedata
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import listing  # noqa: E402
 
-PLUGIN = "plugins/rethread"
+PLUGIN = listing.RETHREAD_FOLDER
 SECRET = "BRAIN_NAMES"
 # A path in someone's home folder. A placeholder (<you>, $USER) doesn't start
 # with a letter or digit, and macOS's Shared folder is no one's.

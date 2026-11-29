@@ -32,11 +32,12 @@ import re
 import subprocess
 import sys
 
+import listing  # noqa: E402  (beside this script)
+
 TOP = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(TOP / "plugins/rethread/scripts"))
+sys.path.insert(0, str(TOP / listing.RETHREAD_FOLDER / "scripts"))
 import frontmatter  # noqa: E402
 import leaks  # noqa: E402
-import listing  # noqa: E402
 
 FIRST = "1.0.0"
 STAMP_LINE = re.compile(r"This is version (\d+\.\d+\.\d+)")
@@ -175,6 +176,12 @@ def check(top, base):
     if mb.returncode != 0:
         sys.exit(f"release: no merge-base with {base}")
     mb = mb.stdout.strip()
+
+    # A skill the merge-base lacks was stamped before a release that landed
+    # since; the next release restamps it, so only a stamp line is asked of it.
+    def new_since(where):
+        return where.endswith("/SKILL.md") and git("cat-file", "-e", f"{mb}:{where}", check=False).returncode != 0
+
     bad = 0
     for p in listed(top):
         was = version_at(mb, p.meta)
@@ -189,11 +196,6 @@ def check(top, base):
                   f"alone: the release workflow sets it on main after the merge (skills/README.md, The plugin).")
             bad = 1
             continue
-
-        # A skill the merge-base lacks was stamped before a release that landed
-        # since; the next release restamps it, so only a stamp line is asked of it.
-        def new_since(where):
-            return where.endswith("/SKILL.md") and git("cat-file", "-e", f"{mb}:{where}", check=False).returncode != 0
         wrong = [(w, v) for w, v in off(stamps(p, read(top, p)), now) if v is None or not new_since(w)]
         if wrong:
             print(f"these don't state the {p.name} plugin.json's {now}: {named(wrong)}")

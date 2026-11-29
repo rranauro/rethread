@@ -40,11 +40,11 @@ import sys
 # rethread's one frontmatter reader is the plugin's, which sessions run (#121).
 # Writing no bytecode leaves that folder exactly what the plugin ships.
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "plugins/rethread/scripts"))
-import frontmatter  # noqa: E402
-
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import listing  # noqa: E402
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / listing.RETHREAD_FOLDER / "scripts"))
+import frontmatter  # noqa: E402
 
 DEFAULT_COPIES = "~/Library/Application Support/Claude/local-agent-mode-sessions:~/.claude/plugins/synced"
 ITEM = re.compile(r"^([a-z0-9][a-z0-9-]*): (\S.*)$")
@@ -64,7 +64,7 @@ def master_dir(root, project, name, home):
         return root / "skills" / name
     if home == "plugin":  # whichever listed plugin carries it, else where Rethread's would
         here = [m for n, _, m in carried(root) if n == name]
-        return here[0] if here else root / dict(listing.plugins(root)).get(listing.RETHREAD, "plugins/rethread") / "skills" / name
+        return here[0] if here else root / listing.RETHREAD_FOLDER / "skills" / name
     if home == "content":
         return project / "content" / "skills" / name
     return None
@@ -77,15 +77,17 @@ def carried(root):
 
 
 def masters(root, brain):
-    """{skill name: {(home, master dir)}} for every rethread-owned skill.
+    """{skill name: {(home, master dir, plugin)}} for every rethread-owned skill.
+
+    plugin names the listed plugin that carries it, and is None for any other home.
 
     <root> holds the plugin and the `repo` masters, <brain> the declaring projects.
 
     More than one master means a declaration disagrees with another, or with the
     plugin, which main reports."""
     found = {}
-    for name, _, master in carried(root):
-        found.setdefault(name, set()).add(("plugin", master))
+    for name, plugin, master in carried(root):
+        found.setdefault(name, set()).add(("plugin", master, plugin))
     for f in sorted(brain.glob("projects/*/INSTRUCTIONS.md")):
         try:
             fields, _ = frontmatter.split(f.read_text(encoding="utf-8"))
@@ -96,7 +98,7 @@ def masters(root, brain):
             parsed = parse_item(item)
             master = parsed and master_dir(root, f.parent, *parsed)
             if master:
-                found.setdefault(parsed[0], set()).add((parsed[1], master))
+                found.setdefault(parsed[0], set()).add((parsed[1], master, None))
     return found
 
 
@@ -164,14 +166,13 @@ def main(argv):
     spec = os.environ.get("BRAIN_SKILL_COPIES", DEFAULT_COPIES)
     roots = [r for p in spec.split(":") if p and (r := pathlib.Path(p).expanduser()).is_dir()]
     copies = installed(roots)
-    owner = {master: plugin for _, plugin, master in carried(root)}
     bad = False
     for name, homes in sorted(masters(root, brain).items()):
         if len(homes) > 1:
-            print(f"TWO MASTERS    {name}  maintained at {', '.join(str(m) for _, m in sorted(homes))}")
+            print(f"TWO MASTERS    {name}  maintained at {', '.join(str(m) for _, m, _ in sorted(homes, key=str))}")
             bad = True
             continue
-        ((home, master),) = homes
+        ((home, master, plugin),) = homes
         if not (master / "SKILL.md").is_file():
             print(f"NO MASTER      {name}  {master} has no SKILL.md")
             bad = True
@@ -179,7 +180,7 @@ def main(argv):
         here = master.resolve()
         found = [c for c in copies.get(name, []) if c.resolve() != here]
         if home == "plugin":
-            found = [c for c in found if in_plugin(c, owner.get(master, listing.RETHREAD))]
+            found = [c for c in found if in_plugin(c, plugin)]
         loadable = [c for c in found if not stale(c, roots)]
         skipped = len(found) - len(loadable)
         found = loadable

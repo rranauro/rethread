@@ -14,8 +14,9 @@ import json
 import pathlib
 
 RETHREAD = "rethread"
+RETHREAD_FOLDER = "plugins/rethread"
 LISTING = ".claude-plugin/marketplace.json"
-DEFAULT = [(RETHREAD, "plugins/rethread")]
+DEFAULT = [(RETHREAD, RETHREAD_FOLDER)]
 
 
 def plugins(top):

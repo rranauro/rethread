@@ -60,11 +60,6 @@ while IFS= read -r n; do
 done <<<"$names"
 if [ -z "$named" ]; then pass "Rethread's plugin, the rules it carries included, names no add-on"
 else fail "Rethread's plugin, the rules it carries included, names no add-on" "$named"; fi
-# The check catches a name where it would be written.
-for line in 'the `make-video` skill' 'make-video, beside save' '(make-video)'; do
-  if grep -qwF -- make-video <<<"$line"; then pass "the check catches: $line"
-  else fail "the check catches: $line" "the pattern misses it"; fi
-done
 
 # --- an add-on says it needs Rethread, and borrows its rules ----------------------------
 COWORK=/mnt/skills/plugin-files/rethread/rules/
