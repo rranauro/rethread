@@ -9,7 +9,7 @@ How a Claude Code session becomes the curator (`GLOSSARY.md`) of one of the reth
 
 The rethread folder is the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below). Paths below are relative to it.
 
-This is version 1.28.0.
+This is version 1.29.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
