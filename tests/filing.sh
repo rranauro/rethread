@@ -386,7 +386,7 @@ stale="$(git -C "$REPO" grep -nF 'bin/brain translate' -- . ':!tests/*.sh')"
 for w in "until the owner says yes to its proposed change" 'Propose, before the lock' \
          "translate's *Propose*" "translate's *Write*" 'held back' 'Nothing is proposed again in this session' \
          'still saved and waiting' 'show no proposed change' "shows each one's proposed change" 'unless close already did' \
-         'start again from proposing'; do
+         'start again from proposing' 'in another order than they were shown' 'This asks their yes again, after close too'; do
   says "Filing says: $w" "$section" "$w"
 done
 lacks AGENTS.md "the yes to saving is no longer the yes to filing" "The owner's yes to saving either one is their request for filing too"

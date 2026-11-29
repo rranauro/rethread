@@ -102,7 +102,8 @@ for w in '**Propose** writes nothing' 'GLOSSARY.md` *Proposed change*' 'added, r
          'frontmatter, the index line, the *As of* line and the `## Source` line' \
          'with nothing to approve' 'as if those before it had landed as proposed' \
          "**Write** runs only after the owner's yes" 'still there word for word' 'an entry shown as new' \
-         'write nothing for this file: it stays waiting' 'A next-step conclusion has no proposed change'; do
+         'write nothing for this file: it stays waiting' 'A next-step conclusion has no proposed change' \
+         'Before writing anything, check every entry' 'show the step itself in its place'; do
   case "$pw" in *"$w"*) pass "translate's propose and write say: $w" ;;
     *) fail "translate's propose and write say: $w" "not under ## Propose, then write" ;; esac
 done
