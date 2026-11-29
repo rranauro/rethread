@@ -18,9 +18,10 @@ has() { # has <file> <label> <fixed string>
   if grep -qF -- "$3" "$REPO/$1"; then pass "$2"; else fail "$2" "not in $1: $3"; fi
 }
 section() { # section <heading>: the skill's text under "## <heading>", or under a
-  # heading given with its own level ("### <heading>"), up to the next at that level or above
+  # heading given with its own level ("### <heading>"), up to the next ## or deeper heading at
+  # that level or above (a "# " line, as in a fenced shell example, never ends one)
   local h="$1"; case "$h" in "#"*) ;; *) h="## $h" ;; esac
-  awk -v h="$h" 'BEGIN{n=index(h," ")-1} $0==h{on=1;next} on&&match($0,/^#+ /)&&RLENGTH-1<=n{exit} on' "$REPO/$SKILL" 2>/dev/null
+  awk -v h="$h" 'BEGIN{n=index(h," ")-1} $0==h{on=1;next} on&&match($0,/^##+ /)&&RLENGTH-1<=n{exit} on' "$REPO/$SKILL" 2>/dev/null
 }
 under() { # under <label> <heading> <fixed string>: the skill says it in that section
   if grep -qF -- "$3" <<<"$(section "$2")"; then pass "$1"
@@ -111,6 +112,7 @@ under "the rethread folder's name saves as before, with Reach's request" "### Na
 under "a project's name counts only where the session already has the folder" "### Named from outside" "among the folders this session already has"
 under "a session outside reads nothing of a project but its name" "### Named from outside" "read nothing inside them"
 under "a project's name matches ignoring case and hyphens" "### Named from outside" "ignoring case and reading a hyphen as a space"
+under "a project's name matches only as whole words" "### Named from outside" "as whole words"
 under "a project's name never sends it looking for the folder" "### Named from outside" "Never look for the rethread folder, or ask for it, because a project was named"
 under "without the folder, a project's name gets no answer about it" "### Named from outside" "say nothing about the rethread folder"
 under "a project's name is confirmed once" "### Named from outside" "\"Save this to the <Project> project in your rethread folder?\""
