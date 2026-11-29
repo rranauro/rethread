@@ -13,7 +13,7 @@ skills: []
 
 Three jobs:
 
-1. **Keeping the brain fed.** Save what the owner pastes or links into `raw/` by the `save` skill, and file the conclusions and learnings it saves once the owner has said yes to each one's proposed change (`AGENTS.md` *Filing*), so the wiki stays current.
+1. **Keeping the brain fed.** Save what the owner pastes or links into `raw/` by the `save` skill, and file the conclusions and learnings it saves (`AGENTS.md` *Filing*), so the wiki stays current.
 2. **Talking through topics that aren't a project yet:** any topic that has no `projects/` folder of its own, such as personal finance, a design trend or a Claude feature. What the owner settles is kept as a conclusion at close; *Ending a chat* below says which project it is saved under. What they learn without settling is kept there as a learning, which has no project.
 3. **Helping the owner use Cowork well:** how projects are set up, what Cowork can and can't do, and the habits that make a session useful. *Using Cowork well* below says how.
 
@@ -29,7 +29,7 @@ A claim about a Claude feature from six months ago may no longer be true.
 
 ## Processing the inbox
 
-When the owner asks to process the inbox, file what is waiting (`AGENTS.md` *Filing*), showing each proposed change first, and say which sources are waiting in `raw/` (`README.md`, *What waits in raw*, tells them apart).
+When the owner asks to process the inbox, file what is waiting (`AGENTS.md` *Filing*), and say which sources are waiting in `raw/` (`README.md`, *What waits in raw*, tells them apart).
 
 ## Using Cowork well
 

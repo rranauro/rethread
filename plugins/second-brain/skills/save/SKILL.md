@@ -165,7 +165,7 @@ If the file says when it was written (a statement date, a report date), distilli
 
 ## A conclusion from the conversation
 
-Something you and the owner settle (a decision, a position, an answer to an open question) may be a conclusion. Don't stop to ask about each one as it comes up: the `close` skill gathers them into one list. Save one before that when the owner asks for it. Either way, write it only if the owner says yes, at close or by asking. Never save one silently: if every settled-sounding turn became a raw file, `raw/` would fill with noise. The one exception is a ticket the owner has just had filed in another repo: filing it at their request is their yes for the conclusion that records it (`AGENTS.md`, *Tickets in other repos*), though not for filing that conclusion, which waits for their yes to its proposed change.
+Something you and the owner settle (a decision, a position, an answer to an open question) may be a conclusion. Don't stop to ask about each one as it comes up: the `close` skill gathers them into one list. Save one before that when the owner asks for it. Either way, write it only if the owner says yes, at close or by asking. Never save one silently: if every settled-sounding turn became a raw file, `raw/` would fill with noise. The one exception is a ticket the owner has just had filed in another repo: filing it at their request is their yes to save the conclusion that records it (`AGENTS.md`, *Tickets in other repos*), not to file it: that waits for their yes to its proposed change.
 
 Write `raw/note-<slug>-<date>.md`, where the date is the day the owner settled it:
 
@@ -245,4 +245,4 @@ If that name is already taken in its folder, put `-2`, `-3` and so on **before**
 
 1. **Look at the file** where you wrote it, before you say it is saved: list it, and read it back. If it isn't there whole, it is not saved; say so, and what went wrong.
 2. **Tell the owner** the path you wrote, and for a source, whether its content was kept.
-3. **In the brain**, a conclusion or a learning is filed right after, by this session, once the owner has seen and said yes to its proposed change, as `AGENTS.md` *Filing* says: at close, their yes to the list was that yes; saved any other way, show the change now and ask. A no leaves it saved and waiting. For a lesson, tell the owner which skill it waits for. A source waits to be distilled, when the owner closes a conversation that discussed it (the `close` skill).
+3. **In the brain**, a conclusion or a learning is filed right after, by this session, as `AGENTS.md` *Filing* says, once the owner has said yes to its proposed change. For a lesson, tell the owner which skill it waits for. A source waits to be distilled, when the owner closes a conversation that discussed it (the `close` skill).

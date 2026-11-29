@@ -50,7 +50,7 @@ Then list the lessons waiting for this skill (`python3 scripts/lessons waiting c
 
 ## Reading in
 
-Then read the rest of what `AGENTS.md` *For the curator* says to read first, as a Cowork session in the project does, the instructions already read: the owner's file, `projects/<name>/content/README.md`, `wiki/INDEX.md` and what the instructions' *Reading* lists. Then run `python3 scripts/filing waiting`, tell the owner what waits, and offer to file it, showing each one's proposed change, as `AGENTS.md` *Filing* says. Picking the project is not their yes to filing.
+Then read the rest of what `AGENTS.md` *For the curator* says to read first, as a Cowork session in the project does, the instructions already read: the owner's file, `projects/<name>/content/README.md`, `wiki/INDEX.md` and what the instructions' *Reading* lists. Then run `python3 scripts/filing waiting`, tell the owner what waits, and offer to file it, as `AGENTS.md` *Filing* says. Picking the project is not their yes to filing.
 
 Start from what the project has kept, and from nothing else: no transcript of a Cowork conversation is needed, or read. Tell the owner, in a few lines, where the README says the project stands and what it says is next, and ask what they want to work on.
 
