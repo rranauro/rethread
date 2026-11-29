@@ -16,7 +16,7 @@ This is version 1.28.0.
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not.
-- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't close, and don't offer to. The owner can still have one thing saved there by naming the rethread folder (the `save` skill).
+- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't close, and don't offer to. The owner can still have one thing saved there by naming the rethread folder or one of its projects, as the `save` skill's *Named from outside* says.
 
 ## Lessons
 

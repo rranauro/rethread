@@ -1,6 +1,6 @@
 ---
 name: save
-description: Save a source, a settled conclusion, a learning or a lesson into the owner's rethread folder, their second brain, as a new file, or, if it still can't reach the rethread folder after asking for its folder where it can, say plainly that it is not saved. Use in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner pastes, links or drops something to save, asks to save a conclusion or keep a learning or a lesson, or keeps one at the close of a conversation. In any other session, save only when the owner names the rethread folder or their second brain. In any session at all, use it when the owner asks which version of the save skill this is.
+description: Save a source, a settled conclusion, a learning or a lesson into the owner's rethread folder, their second brain, as a new file, or, if it still can't reach the rethread folder after asking for its folder where it can, say plainly that it is not saved. Use in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner pastes, links or drops something to save, asks to save a conclusion or keep a learning or a lesson, or keeps one at the close of a conversation. In any other session, save only when the owner names the rethread folder ("rethread" or "second brain") or one of its projects. In any session at all, use it when the owner asks which version of the save skill this is.
 ---
 
 # Save
@@ -18,13 +18,24 @@ This is version 1.28.0. Asked which version of the save skill this is, answer wi
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not. Everything below applies.
-- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): offer nothing, and save nothing unless the owner names the rethread folder. "Save this" alone is about the work in front of you and is not them saying so. When they do name it, save what they asked for as below, its file and nothing more: beyond *Lessons* below, read no wiki, source or project of the rethread folder's, asking the owner for anything a template would take from one, and write nothing of the rethread folder's in the repository you are in. File nothing, and tell them the next session in the rethread folder will file it, that a source waits to be distilled, or that a lesson counts from now.
+- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): offer nothing, and save nothing unless the owner names the rethread folder, by its name or one of its projects', as *Named from outside* below says. "Save this" alone is about the work in front of you and is not them saying so. When they do name it, save what they asked for as below, its file and nothing more: beyond *Lessons* below and a project's name, read no wiki, source or project of the rethread folder's, asking the owner for anything a template would take from one, and write nothing of the rethread folder's in the repository you are in. File nothing, and tell them the next session in the rethread folder will file it, that a source waits to be distilled, or that a lesson counts from now.
+
+### Named from outside
+
+How the owner names the rethread folder in a session anywhere else:
+
+- **By its name:** "rethread", or the other name the description gives it. Save as below, the request for the folder under *Reach* included.
+- **By one of its projects' names,** only where *Reach* finds the rethread folder among the folders this session already has. List the names of the folders in its `projects/`, and read nothing inside them. The owner's words name a project when they match one of those names as whole words, ignoring case and reading a hyphen as a space ("the <project name> project" matches `projects/<project-name>/`). Anything else is not a project's name. Never look for the rethread folder, or ask for it, because a project was named: without it, leave a project's name alone, as any other request to save, and say nothing about the rethread folder.
+  Once a name matches, confirm once before saving: "Save this to the <Project> project in your rethread folder?" A yes saves there, with that project, though only a conclusion records it, as `project:`: a source, a learning or a lesson saves as it would otherwise, the name saying only which folder is meant. A no writes nothing, and leaves the request to the work in front of you. Where two folders this session has both hold that project, the confirmation names both and asks which, in place of *Reach*'s question. A folder without that project doesn't count.
+- **"project", "thread" or "conversation" alone** names no project, so nothing is saved: like "save this" alone, it is about the work in front of you.
+
+"Not saved" is the answer only when the rethread folder's name was said and *Reach* finds no folder.
 
 ## Reach
 
 Reach is whether this session can use the rethread folder's content on the Mac. Look before you say anything is saved or will be.
 
-**Ask first.** In a Cowork session with the tools for the Mac there but no folder holding a marker (none attached, or not the rethread folder's), ask for access to it first, before you answer the request, then look again in what the owner gives. Never give the no-reach answer before you have asked.
+**Ask first.** In a Cowork session with the tools for the Mac there but no folder holding a marker (none attached, or not the rethread folder's), ask for access to it first, before you answer the request, then look again in what the owner gives. Never give the no-reach answer before you have asked. Outside the rethread folder's sessions, a project's name never makes this request (*Named from outside*).
 
 **Which folder is the rethread folder.** The rethread folder is the one that holds `RETHREAD.md` or `BRAIN.md` at its top, its marker: setup writes `RETHREAD.md`, and a folder set up before the rename holds `BRAIN.md`. Its name, `AGENTS.md` or `raw/` don't make a folder the rethread folder: only a marker does. It may be anywhere on the Mac. A folder this session's instructions name as the rethread folder, or say how to find, counts as one it has, and is the rethread folder only if it holds a marker. Where they say how to find it and that finds none, there is no reach. Look at the top of each folder this session has:
 
@@ -174,7 +185,7 @@ Write `raw/note-<slug>-<date>.md`, where the date is the day the owner settled i
 title: "<the conclusion, in a few words>"
 date: <the day the owner settled it, YYYY-MM-DD>
 source: <cowork-conversation, or claude-code-conversation from a Code session>
-project: <the folder name under projects/ it bears on: in Cowork, this project's, unless its instructions have the owner choose another; from a Code session in the rethread folder, the one AGENTS.md gives a topic with no project, if no project fits; from outside the rethread folder, the one the owner says, so ask>
+project: <the folder name under projects/ it bears on: in Cowork, this project's, unless its instructions have the owner choose another; from a Code session in the rethread folder, the one AGENTS.md gives a topic with no project, if no project fits; from outside the rethread folder, the project the owner named (*Named from outside*), or, where they named none, the one they say, so ask>
 ---
 
 <the conclusion in the owner's words, with the reason if one was given. A few sentences, not a transcript of the chat.>
