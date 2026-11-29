@@ -49,6 +49,8 @@ under "$D" "discuss makes no offer to keep anything" "Writing nothing" "Don't of
 
 # --- close: one list, one yes ------------------------------------------------------
 C=$SKILLS/close/SKILL.md
+# Where close says how a save is made outside, it says what save does (#10).
+under "$C" "close says a save outside is named as save says" "Where this applies" "or one of its projects, as the \`save\` skill's *Named from outside* says"
 under "$C" "an unasked offer is made at most once" "When to close" "at most once in a conversation"
 under "$C" "no hook starts it" "When to close" "Nothing else starts it"
 for kind in "conclusion" "learning" "lesson" "next step" "distilled source"; do
