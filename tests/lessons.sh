@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks that a lesson counts the next time its skill runs (#63): it waits in
 # lessons/<skill>/ until it is folded into that skill, scripts/lessons lists what is
-# waiting and stamps what was folded, and every skill the brain owns reads what
+# waiting and stamps what was folded, and every skill rethread owns reads what
 # waits for it, or says it couldn't. tests/discuss-close.sh checks close's list,
 # and tests/content.sh that git never holds a lesson.
 #
@@ -10,7 +10,7 @@ set -uo pipefail
 shopt -s nullglob  # skills/ may hold no master
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN=plugins/second-brain/skills
+PLUGIN=plugins/rethread/skills
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -27,7 +27,7 @@ is() { # is <label> <expected> <actual>
 # --- scripts/lessons, in a throwaway brain's copy of the plugin's scripts --------
 B="$(mktemp -d)"
 trap 'rm -rf "$B"' EXIT
-bash "$REPO/plugins/second-brain/scripts/copy-scripts" "$B" >/dev/null
+bash "$REPO/plugins/rethread/scripts/copy-scripts" "$B" >/dev/null
 run() { out="$(python3 "$B/scripts/lessons" "$@" 2>&1)"; status=$?; }
 lesson() { # lesson <skill> <name> <date>
   mkdir -p "$B/lessons/$1"
@@ -36,7 +36,7 @@ lesson() { # lesson <skill> <name> <date>
 
 run waiting
 [ "$status" -eq 0 ] && pass "no lessons/ is not a failure" || fail "no lessons/ is not a failure" "exit $status: $out"
-case "$out" in *"isn't the brain folder"*) pass "no lessons/ is never said as none waiting" ;;
+case "$out" in *"isn't the rethread folder"*) pass "no lessons/ is never said as none waiting" ;;
   *) fail "no lessons/ is never said as none waiting" "$out" ;; esac
 under AGENTS.md "a skill with no lessons/<skill>/ has none waiting, and says nothing of it (#95)" Lessons \
   'No `lessons/<skill>/` means none waiting, as on a new brain: say nothing of it, and never report it as a failure.'
@@ -58,7 +58,7 @@ is "waiting lists one skill's" \
 lessons/video/script-first-2026-11-12.md" "$out"
 run waiting never-run
 is "a skill with none lists none" "0:" "$status:$out"
-run waiting second-brain:save
+run waiting rethread:save
 is "a skill is found by the name it runs under in a plugin" "lessons/save/ask-once-2026-11-13.md" "$out"
 for bad in "../raw" ".." "a/b" ""; do
   run waiting "$bad"
@@ -125,8 +125,8 @@ under "$S" "at close the list is where its text was seen" "$L" "the list item is
 under "$S" "a lesson says no more than the owner said or agreed to" "$L" "no more than the owner said or agreed to"
 under "$S" "an addition is offered on its own, for its own yes" "$L" "offer it separately, as a lesson of its own, for its own yes"
 
-# --- every skill the brain owns reads what waits for it, or says it couldn't ----------
-for f in "$REPO"/plugins/second-brain/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md; do
+# --- every skill rethread owns reads what waits for it, or says it couldn't ----------
+for f in "$REPO"/plugins/rethread/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md; do
   rel="${f#"$REPO"/}"; name="$(basename "$(dirname "$f")")"
   under "$rel" "$name reads the lessons waiting for it" "Lessons" "lessons/$name/"
   under "$rel" "$name: the lesson wins" "Lessons" "the lesson wins"
@@ -140,7 +140,7 @@ under "$S" "with no reach, save's settled words make room for that line" "Reach"
 # --- every role's rules, in one place --------------------------------------------------
 A=AGENTS.md
 under $A "a session follows every lesson waiting for a skill it runs" "Lessons" 'lessons/<skill>/'
-under $A "it holds for a skill the brain doesn't own" "Lessons" "any skill"
+under $A "it holds for a skill the rethread folder doesn't own" "Lessons" "any skill"
 under $A "the lesson wins" "Lessons" "the lesson wins"
 under $A "with no reach, the session says so" "Lessons" "I may be missing recent lessons for this skill."
 under $A "a lesson is never filed in the wiki or under Decisions" "Lessons" "never filed"
@@ -176,7 +176,7 @@ under skills/README.md "a skill's master carries its Lessons section" "Lessons" 
 
 # --- nothing sends a lesson anywhere else ------------------------------------------------
 hits="$(grep -nE 'Append what this video taught|is where new lessons land|write it into this project.s `content/` so the next video' \
-  "$REPO"/plugins/second-brain/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md "$REPO/INTAKE.md")"
+  "$REPO"/plugins/rethread/skills/*/SKILL.md "$REPO"/skills/*/SKILL.md "$REPO/INTAKE.md")"
 if [ -z "$hits" ]; then pass "no skill or project keeps new lessons of its own"
 else fail "no skill or project keeps new lessons of its own" "$hits"; fi
 

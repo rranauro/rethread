@@ -1,18 +1,18 @@
-"""Report whether installed copies of the brain's own skills match their masters.
+"""Report whether installed copies of the rethread folder's own skills match their masters.
 
     python3 bin/skills.py [<repo> [<brain-folder>]]
 
-<repo> holds the plugin's skills and the `repo` masters (the brain's repository,
+<repo> holds the plugin's skills and the `repo` masters (rethread's repository,
 by default this script's), and <brain-folder> the projects that declare skills
 (by default <repo>, as in a test's throwaway brain): bin/brain skills passes the
-brain folder that bin/brain where names (#140).
+rethread folder that bin/brain where names (#140).
 
 The plugin carries its skills to every project, so its own folder says which they
-are: the master of each is plugins/second-brain/skills/<name>/. A project declares
+are: the master of each is plugins/rethread/skills/<name>/. A project declares
 the skills it uses beyond those as `<name>: <home>` (skills/README.md). A `repo`
 skill's master is skills/<name>/, and a `content` skill's is
 projects/<project>/content/skills/<name>/. Any other home is maintained outside
-the brain, so it has no master here and is not checked.
+the rethread folder, so it has no master here and is not checked.
 
 Installed copies are found under the desktop app's local skill cache and Claude
 Code's synced plugins, or under the colon-separated directories in
@@ -35,14 +35,14 @@ import pathlib
 import re
 import sys
 
-# The brain's one frontmatter reader is the plugin's, which sessions run (#121).
+# rethread's one frontmatter reader is the plugin's, which sessions run (#121).
 # Writing no bytecode leaves that folder exactly what the plugin ships.
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "plugins/second-brain/scripts"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "plugins/rethread/scripts"))
 import frontmatter  # noqa: E402
 
 DEFAULT_COPIES = "~/Library/Application Support/Claude/local-agent-mode-sessions:~/.claude/plugins/synced"
-PLUGIN = "second-brain"
+PLUGIN = "rethread"
 ITEM = re.compile(r"^([a-z0-9][a-z0-9-]*): (\S.*)$")
 
 
@@ -53,7 +53,7 @@ def parse_item(item):
 
 
 def master_dir(root, project, name, home):
-    """Where a brain-owned skill's master lives, or None if the brain doesn't own it.
+    """Where a rethread-owned skill's master lives, or None if the rethread folder doesn't own it.
 
     <root> is the repository and <project> the declaring project's folder."""
     if home == "repo":
@@ -66,12 +66,12 @@ def master_dir(root, project, name, home):
 
 
 def carried(root):
-    """{skill name: master dir} for every skill the brain's plugin carries."""
+    """{skill name: master dir} for every skill the rethread plugin carries."""
     return {d.name: d for d in sorted((root / "plugins" / PLUGIN / "skills").glob("*")) if d.is_dir()}
 
 
 def masters(root, brain):
-    """{skill name: {(home, master dir)}} for every brain-owned skill.
+    """{skill name: {(home, master dir)}} for every rethread-owned skill.
 
     <root> holds the plugin and the `repo` masters, <brain> the declaring projects.
 
@@ -103,7 +103,7 @@ def installed(roots):
 
 
 def in_plugin(copy):
-    """Whether an installed skill folder is inside an installed copy of the brain's plugin."""
+    """Whether an installed skill folder is inside an installed copy of the rethread plugin."""
     try:
         manifest = json.loads((copy.parent.parent / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         return manifest["name"] == PLUGIN

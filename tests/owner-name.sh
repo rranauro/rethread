@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Checks that no tracked file names the owner (#91). Their name is in OWNER.md,
-# which is content, so it is read from the brain folder bin/brain where names
+# which is content, so it is read from the rethread folder bin/brain where names
 # (#140), the same from the main checkout and each of its worktrees.
 # A name can be an ordinary word, so it is looked for only in a linked worktree:
-# that is where the brain is developed (CLAUDE.md), and an owner who only uses it
+# that is where rethread is developed (CLAUDE.md), and an owner who only uses it
 # has none. Anywhere else the check says it was skipped, and passes.
 #
 #   tests/owner-name.sh
@@ -33,7 +33,7 @@ def skip(why):
     sys.exit()
 
 if not leaks.in_worktree(top):
-    skip("this isn't a worktree, where the brain is developed")
+    skip("this isn't a worktree, where rethread is developed")
 names, why = leaks.owner(top, leaks.brain_folder(top))
 if why:
     skip(why)
@@ -64,7 +64,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 owner_is() { sed "s|^\(- \*\*Name:\*\* \).*|\1$1|" "$REPO/templates/OWNER.md" > "$B/OWNER.md"; }
 mkdir -p "$M/bin" "$B"
 cp "$REPO/bin/brain" "$M/bin/"
-printf '# a brain\n' > "$B/BRAIN.md"
+printf '# a rethread folder\n' > "$B/BRAIN.md"
 printf '/OWNER.md\n' > "$M/.gitignore"
 printf 'The owner says so.\n' > "$M/README.md"
 git -C "$M" init -q && git -C "$M" add -A && git -C "$M" commit -qm start && git -C "$M" worktree add -q "$W" -b work
@@ -132,16 +132,16 @@ named new.md:3'
 # --- where it is skipped ---------------------------------------------------------------
 owner_is 'Examplia Ownerby'
 printf 'Examplia.\n' > "$M/README.md"; git -C "$M" commit -qam named
-NOT_WORK="skip this isn't a worktree, where the brain is developed"
-is "an install whose owner doesn't develop the brain is skipped" "$NOT_WORK" "$M"
+NOT_WORK="skip this isn't a worktree, where rethread is developed"
+is "an install whose owner doesn't develop the rethread folder is skipped" "$NOT_WORK" "$M"
 git clone -q "$M" "$TMP/clone"
 is "a fresh clone is skipped" "$NOT_WORK" "$TMP/clone"
 owner_is '_nothing yet_'
-is "an owner who gave no name is skipped" "skip the brain folder's OWNER.md gives no name"
+is "an owner who gave no name is skipped" "skip the rethread folder's OWNER.md gives no name"
 rm "$B/OWNER.md"
-is "a brain folder with no OWNER.md is skipped" "skip the brain folder has no OWNER.md"
+is "a rethread folder with no OWNER.md is skipped" "skip the rethread folder has no OWNER.md"
 git -C "$M" config --unset brain.folder
-is "a clone with no brain folder set is skipped" "skip bin/brain where names no brain folder for this clone"
+is "a clone with no rethread folder set is skipped" "skip bin/brain where names no rethread folder for this clone"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

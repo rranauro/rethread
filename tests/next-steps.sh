@@ -46,12 +46,12 @@ has templates/project-README.md "the README template has Next" "## Next"
 has templates/project-README.md "the README template has Done or dropped" "## Done or dropped"
 
 # --- examining points at it, and leaves the steps to the owner ----------------------
-examine=plugins/second-brain/skills/examine/SKILL.md
+examine=plugins/rethread/skills/examine/SKILL.md
 has $examine "examine points at it" "*$rule*"
 has $examine "a step examine suggests is the owner's to take up" "only if the owner commits to it"
 has prompts/translate.md "translate points at it" "*$rule*"
 has prompts/translate.md "translate files a next_step conclusion" "next_step:"
-has plugins/second-brain/skills/save/SKILL.md "capture documents the next_step line" "next_step:"
+has plugins/rethread/skills/save/SKILL.md "capture documents the next_step line" "next_step:"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

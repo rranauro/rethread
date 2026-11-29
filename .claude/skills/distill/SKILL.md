@@ -7,9 +7,9 @@ description: Distill one source waiting in raw/ (any kind the save skill names) 
 
 How the owner distills a source from a Claude Code session. `prompts/distill.md` is the method, and all of it.
 
-**Work in the brain folder.** Content lives only there, never in the repository, so read and write at the paths of the brain folder `bin/brain where` names, from the main checkout and a worktree alike. Where it names none, say what it says and distill nothing.
+**Work in the rethread folder.** Content lives only there, never in the repository, so read and write at the paths of the rethread folder `bin/brain where` names, from the main checkout and a worktree alike. Where it names none, say what it says and distill nothing.
 
-**Where its rules are read from.** This Claude Code skill runs only in the brain's own repository, so the shared rules it names are the repository's masters, a worktree's in a worktree (`AGENTS.md` *Where the rules are read from*). Content is the brain folder's.
+**Where its rules are read from.** This Claude Code skill runs only in rethread's own repository, so the shared rules it names are the repository's masters, a worktree's in a worktree (`AGENTS.md` *Where the rules are read from*). Content is the rethread folder's.
 
 ## The argument
 

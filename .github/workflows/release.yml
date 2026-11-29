@@ -1,6 +1,6 @@
 name: release
 
-# Sets the second-brain plugin's next version after a change to it merges (#136).
+# Sets the rethread plugin's next version after a change to it merges (#136).
 # A PR leaves the version alone; bin/release decides from main's history whether
 # the plugin changed since its last release, and commits the release if so. That
 # commit goes straight to main (CLAUDE.md names the exception), pushed as the

@@ -3,7 +3,7 @@
 # session (#6): the curator follows the recipe to create the folder, a project's
 # INSTRUCTIONS.md is content, so there is nothing to commit and a backup is the
 # undo for it (#84), a session changes one only as the owner asks (#85), and the
-# curator still can't change how the brain runs.
+# curator still can't change how rethread runs.
 #
 #   tests/curator-projects.sh
 set -uo pipefail
@@ -39,8 +39,8 @@ lacks "$recipe" "the recipe no longer says only Claude Code sets up the repo sid
   "Claude Code does this side"
 has "$recipe" "the recipe says nothing else keeps a copy" "nothing else keeps a copy of it"
 has "$skill" "the new-project skill says there is nothing to commit" "nothing to commit"
-has "$skill" "the new-project skill writes in the brain folder it finds" "at the paths of the brain folder \`bin/brain where\` names"
-has "$skill" "the new-project skill checks the declaration where it is" "checks the brain folder's projects"
+has "$skill" "the new-project skill writes in the rethread folder it finds" "at the paths of the rethread folder \`bin/brain where\` names"
+has "$skill" "the new-project skill checks the declaration where it is" "checks the rethread folder's projects"
 for f in "$recipe" "$skill"; do
   lacks "$f" "$f doesn't send a project to a pull request" "pull request"
 done
@@ -58,7 +58,7 @@ has "$recipe" "the recipe says a backup is the undo for the whole folder" "a bac
 has AGENTS.md "the hard rules count a project's instructions as content" "and every project's folder) is gitignored"
 
 # --- one Instructions line for every project (#22) -----------------------------
-line='Before anything else, read AGENTS.md in the second-brain plugin'"'"'s rules, at /mnt/skills/plugin-files/second-brain/rules/AGENTS.md, then INSTRUCTIONS.md and content/README.md in this project'"'"'s own folder (the first one in Context), and follow them. If that AGENTS.md isn'"'"'t there, say the second-brain plugin isn'"'"'t installed, and stop.'
+line='Before anything else, read AGENTS.md in the rethread plugin'"'"'s rules, at /mnt/skills/plugin-files/rethread/rules/AGENTS.md, then INSTRUCTIONS.md and content/README.md in this project'"'"'s own folder (the first one in Context), and follow them. If that AGENTS.md isn'"'"'t there, say the rethread plugin isn'"'"'t installed, and stop.'
 has "$recipe" "the recipe gives the one Instructions line every project shares" "$line"
 lacks "$recipe" "the recipe's Instructions line names no project folder" \
   "then projects/<name>/INSTRUCTIONS.md"
@@ -88,9 +88,9 @@ done
 has "$intake" "setup changes from Intake go in the recipe" \
   "Changes to how projects are set up** go in \`prompts/adding-a-project.md\`"
 
-# --- the curator still can't change how the brain runs -------------------------
-rule="$(sed -n '/^## For the curator/,/^## /p' "$REPO/AGENTS.md" | grep -F "How the brain runs isn't yours to change")"
-for path in 'the `second-brain` plugin' 'scripts' 'prompts/' 'templates/' "\`INTAKE.md\`" 'this file'; do
+# --- the curator still can't change how rethread runs -------------------------
+rule="$(sed -n '/^## For the curator/,/^## /p' "$REPO/AGENTS.md" | grep -F "How rethread runs isn't yours to change")"
+for path in 'the `rethread` plugin' 'scripts' 'prompts/' 'templates/' "\`INTAKE.md\`" 'this file'; do
   case "$rule" in
     *"$path"*) pass "the curator still can't change $path" ;;
     *) fail "the curator still can't change $path" "missing from AGENTS.md, For the curator" ;;
@@ -114,7 +114,7 @@ says "a boundary changes only on a yes to its wording" "only on their yes to tha
 says "account memory and mounts count as boundaries" "\`account_memory\` and \`mounts\`"
 says "a backup comes before each change" "before each change:** \`python3 scripts/filing backup\`"
 says "a failed backup stops the change" "If it fails, or you can't run it, write nothing"
-says "Intake's stay the maintainer's" "Intake's are how the brain runs"
+says "Intake's stay the maintainer's" "Intake's are how rethread runs"
 says "Cowork never deletes or moves one" "From Cowork, never delete or move one"
 for f in "$recipe" "$skill" CLAUDE.md; do
   has "$f" "$f changes instructions as AGENTS.md says" "*A project's instructions*"

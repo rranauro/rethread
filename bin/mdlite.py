@@ -1,6 +1,6 @@
 """Minimal Markdown -> HTML renderer. No dependencies, stdlib only.
 
-Covers exactly the subset this brain uses: ATX headings, paragraphs, fenced code,
+Covers exactly the subset this rethread folder uses: ATX headings, paragraphs, fenced code,
 blockquotes, bullet and ordered lists (one level of nesting), pipe tables with
 alignment, horizontal rules, and inline code/bold/italic/strike/links.
 

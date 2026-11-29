@@ -10,7 +10,7 @@ What waits in `raw/` is one of three kinds: a conclusion, a learning or a source
 
 A run relies on nothing its caller did. It needs one file, named as above, and to run `scripts/archive-file` and `python3 scripts/check-wiki`.
 
-**It writes as the owner wants.** Read `OWNER.md` in the brain folder first: write in its voice preference, and leave out what it says to keep out of the wiki. With no such file, or nothing filled in, file all the same. `OWNER.md` never overrides a rule (`AGENTS.md` *Hard Rules* 7). Name what you left out in your report, and any line of `OWNER.md` you didn't follow.
+**It writes as the owner wants.** Read `OWNER.md` in the rethread folder first: write in its voice preference, and leave out what it says to keep out of the wiki. With no such file, or nothing filled in, file all the same. `OWNER.md` never overrides a rule (`AGENTS.md` *Hard Rules* 7). Name what you left out in your report, and any line of `OWNER.md` you didn't follow.
 
 **A filing run writes nothing outside `/wiki`, `/archive`, `projects/<name>/content/`, and its own backup and lock** (`backups/` and `.filing.lock*`, written by `scripts/filing`). That covers this prompt and the loop around it in `AGENTS.md` *Filing*. It is a rule you follow, because little else enforces it: the house rules refuse some of what breaks it in a curator's session, in Cowork or in Claude Code, and in the maintainer's nothing does. The session that saved the file runs this, in Cowork or Claude Code (decided 2026-11-24, as distilling's limit is). So never edit a file in `raw/` (the move is `scripts/archive-file`'s), `sources/`, or anything git tracks, and leave a project's *Next* to the thread that owns it except as *Conclusions* below says.
 
@@ -61,7 +61,7 @@ A conclusion carries `source: cowork-conversation` or `source: claude-code-conve
 
 A learning carries `source: learning`. One with no `from:`, or with neither `said:` nor `captured:`, can't be labelled: turn it away, changing nothing, and report it.
 
-- **The wiki entry it bears on:** add it as a learned claim, in the form and by the rules `WIKI.md` *Learned claims* gives. Who and in what come from `from:`. Link to `cites:` where there is one, a path in the brain as a relative link; where that path doesn't exist, leave the link off and say so in your report. Keep the body's wording, on one line.
+- **The wiki entry it bears on:** add it as a learned claim, in the form and by the rules `WIKI.md` *Learned claims* gives. Who and in what come from `from:`. Link to `cites:` where there is one, a path in the rethread folder as a relative link; where that path doesn't exist, leave the link off and say so in your report. Keep the body's wording, on one line.
 - **Nothing else in the entry changes because of it** beyond its frontmatter, its index line and its `## Source` line. Don't label, soften or correct a claim that was already there.
 - **It never goes under a project's *Decisions*,** nor anywhere in a project's `content/`.
 - **It is filed not settled,** even where an earlier conclusion already speaks to it.
@@ -89,4 +89,4 @@ Say what happened and why it matters; don't pad an entry to make it look substan
 
 Before you finish, run `python3 scripts/check-wiki`: it holds every entry and the index to `WIKI.md`. Fix anything it reports in what this run wrote.
 
-Everything translate writes (`/raw`, `/wiki`, `/archive`, project `content/`) is content, which stays in the brain folder. Then report, for the one file: which it was; for a write that stopped before writing, which entry changed since it was shown; the entry it went into, created or merged into; for a learning, that it was filed as learned, or was already there; for a conclusion, any learning it settled; for a conclusion that is a decision, the project decision it added or merged into; where it moved in the archive, with the old and new name if it was renamed; anything left out, or any line of `OWNER.md` not followed, as *What a run needs* says; and anything you flagged as unresolved.
+Everything translate writes (`/raw`, `/wiki`, `/archive`, project `content/`) is content, which stays in the rethread folder. Then report, for the one file: which it was; for a write that stopped before writing, which entry changed since it was shown; the entry it went into, created or merged into; for a learning, that it was filed as learned, or was already there; for a conclusion, any learning it settled; for a conclusion that is a decision, the project decision it added or merged into; where it moved in the archive, with the old and new name if it was renamed; anything left out, or any line of `OWNER.md` not followed, as *What a run needs* says; and anything you flagged as unresolved.

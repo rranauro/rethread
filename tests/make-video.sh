@@ -11,7 +11,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-V=plugins/second-brain/skills/make-video/SKILL.md
+V=plugins/rethread/skills/make-video/SKILL.md
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -27,15 +27,15 @@ under() { # under <file> <label> <heading> <fixed string>
   else fail "$2" "not under '## $3' in $1: $4"; fi
 }
 
-# --- carried, in any of the brain's projects, and kept out of other sessions -------
+# --- carried, in any of the rethread folder's projects, and kept out of other sessions -------
 has "$V" "make-video is a skill the plugin carries" "name: make-video"
 desc="$(sed -n 's/^description: //p' "$REPO/$V" 2>/dev/null | head -1)"
-for w in "a video of any kind" "only when the owner names the second brain"; do
+for w in "a video of any kind" "only when the owner names the rethread folder"; do
   case "$desc" in *"$w"*) pass "make-video's description says: $w" ;;
     *) fail "make-video's description says: $w" "$desc" ;; esac
 done
-under "$V" "any of the brain's projects will do" "Where this applies" "Any project will do"
-under "$V" "outside the brain it acts only on the owner's word" "Where this applies" "unless the owner names the second brain"
+under "$V" "any of the rethread folder's projects will do" "Where this applies" "Any project will do"
+under "$V" "outside the rethread folder it acts only on the owner's word" "Where this applies" "unless the owner names the rethread folder"
 under "$V" "with no reach it says what it couldn't read" "Reach" "I couldn't read"
 under "$V" "with no reach it stands nothing in for the project" "Reach" "Cowork's memory"
 under AGENTS.md "AGENTS.md sends a session without make-video to its master" "Making a video" "$V"

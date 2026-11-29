@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the brain's terms are defined once, in GLOSSARY.md, that every
+# Checks that rethread's terms are defined once, in GLOSSARY.md, that every
 # role reaches it (#42), and that no instruction file names a kind of session by
 # a phrase the glossary says to avoid (#55).
 #
@@ -25,59 +25,83 @@ if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "
 # owner, can't come back into one unseen (#88).
 IFS= read -r -d '' pinned <<'TERMS' || true
 # Glossary
-The words every role uses for the brain's things. Each one means what it says here and nothing else.
-**Owner**: The one person a brain serves: whose thinking it keeps, and whose yes its rules ask for. Whoever speaks in a session of the brain is taken to be its owner.
+
+The words every role uses for the rethread folder's things. Each one means what it says here and nothing else.
+
+**Owner**: The one person a rethread folder serves: whose thinking it keeps, and whose yes its rules ask for. Whoever speaks in one of its sessions is taken to be its owner.
 _Avoid_: user (whoever is typing, in any session), client (the owner's customers), the owner's name
-**Curator**: A session working on the owner's content for one of the brain's projects, in Cowork or Claude Code.
-**Maintainer**: A session changing how the brain runs, in the brain's development repository.
+
+**Curator**: A session working on the owner's content for one of the rethread folder's projects, in Cowork or Claude Code.
+
+**Maintainer**: A session changing how rethread runs, in rethread's development repository.
 _Avoid_: "Cowork" or "Claude Code" as names for either role.
+
 **Entry**: One file in `wiki/`, covering one topic, written by filing and never by hand.
 _Avoid_: note, page, article
+
 **Raw file**: Anything dropped into `raw/`, whatever its kind: something typed, a link, a transcript. Once moved, it is an **archived raw file**. `note-` and `yt-` are filename prefixes, not kinds of thing.
 _Avoid_: note, item, capture (capture is the act, not the thing)
+
 **Conclusion**: Something the owner settled in conversation (a decision, a position, or an answer to an open question) and agreed to save as a raw file.
 _Avoid_: note, takeaway, learning (that is kept without being settled)
+
 **Learning**: Something the owner took from a source and agreed to keep, without settling what they think or will do about it. It is labelled as learned, names its source, and is dated when the source said it. A later conclusion may settle it.
 _Avoid_: takeaway, conclusion, lesson
+
 **Lesson**: Something doing the work taught about how to do it better, that the owner agreed to keep. It belongs to the skill for that work, and carries no client or project details. It is the owner's content, an overlay on the plugin's skill that keeps winning over it across plugin updates until the owner retires it.
 _Avoid_: learning (that comes from a source), conclusion
+
 **Source**: A raw file that is neither a conclusion nor a learning: material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner saved for a reason. Its claims are dated when the source said them, and they go stale.
 _Avoid_: note, raw (`raw/` is where it waits, not what it is)
+
 **Distilling**: Cutting one source down around the owner's reason for saving it, with every claim dated when the source said it, into a distilled source. The close of a conversation does it; translate never does.
 _Avoid_: translating, filing (a conclusion or a learning is filed, a source is distilled)
+
 **Distilled source**: One file in `sources/`, made by distilling one source. Someone else's claims, never part of the wiki (`SOURCES.md`).
 _Avoid_: note, entry (an entry is in `wiki/` and holds what the owner settled or learned)
+
 **Filing**: Putting a conclusion or a learning where it belongs: into the entry it bears on, and, for a conclusion that is a decision, under the project README's *Decisions*.
 _Avoid_: translating (a source is distilled, a conclusion or a learning is filed)
+
 **Proposed change**: What filing would write for one conclusion or learning, shown to the owner before anything is written: for each entry, or project's *Decisions*, it would change, the text added, rewritten or removed, with the earlier wording beside the new. Its bookkeeping (frontmatter, index line, *As of* and *Source* lines) follows from it and isn't shown. Filing writes only a proposed change the owner said yes to.
 _Avoid_: preview, diff
+
 **Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position, an answer or a learning goes into the entry it bears on.
 _Avoid_: using "decision" for any conclusion
+
 **Cowork session**: A conversation in Cowork. It runs in Anthropic's cloud, whichever client app it was opened from.
 _Avoid_: chat session, local session
+
 **Code session**: A Claude Code session, from the Code tab or the terminal. A **Mac Code session** runs on the Mac; a **cloud Code session** runs in Anthropic's cloud, which holds no content.
 _Avoid_: Cowork code session
+
 **Client app**: The app and device the owner types into. It never defines a kind of session.
 _Avoid_: client (the owner's customers), surface, platform
-**Desktop**: The Claude desktop app, as a client app, on the Mac that holds the brain.
+
+**Desktop**: The Claude desktop app, as a client app, on the Mac that holds the rethread folder.
 _Avoid_: local (a Cowork session on desktop is not local)
+
 **Host**: Where a session's hooks and its own tools run: the Mac, or Anthropic's cloud.
 _Avoid_: environment, "cloud" as the opposite of desktop
-**Reach**: Whether a session can use the brain's content on the Mac: **direct** (it runs there), **bridged** (through the open desktop app, to what the owner has allowed) or **none**.
+
+**Reach**: Whether a session can use the rethread folder's content on the Mac: **direct** (it runs there), **bridged** (through the open desktop app, to what the owner has allowed) or **none**.
 _Avoid_: access, online, connected
+
 **Carried**: Arrives with the session, reach or not, such as an account skill, a plugin, or a project's Instructions line.
-**Reached**: Read from the brain folder, so it needs reach, such as `AGENTS.md`, `prompts/`, or a project's `INSTRUCTIONS.md`.
 
-**Brain folder**: The folder on the owner's Mac that holds one brain. It is named `second-brain` or `second-brain-<suffix>` (`second-brain-studio`, say), chosen by the owner and changeable within that pattern, may be anywhere, and is known by the `BRAIN.md` that setup writes at its top, not by its name or its `AGENTS.md`.
+**Reached**: Read from the rethread folder, so it needs reach, such as `AGENTS.md`, `prompts/`, or a project's `INSTRUCTIONS.md`.
 
-**Release**: The commit on `main` that sets the `second-brain` plugin's next version after a change to the plugin has merged. Only the release workflow makes one; a PR never sets the version.
+**Rethread folder**: The folder on the owner's Mac that holds their rethread content. It is named `rethread` or `rethread-<suffix>` (`rethread-studio`, say), or, set up before the rename, `second-brain` or `second-brain-<suffix>`. The owner chooses the name, and may change it within those patterns. It may be anywhere, and it is known by the `RETHREAD.md` or `BRAIN.md` at its top, which setup writes, not by its name or its `AGENTS.md`.
+_Avoid_: the brain, brain folder, second brain (positioning only, never the folder's name)
+
+**Release**: The commit on `main` that sets the `rethread` plugin's next version after a change to the plugin has merged. Only the release workflow makes one; a PR never sets the version.
 TERMS
 drift="$(diff <(grep . <<<"$pinned") <(grep . "$G"))"
 if [ -z "$drift" ]; then pass "every glossary entry says what was settled"
 else fail "every glossary entry says what was settled" "$drift"; fi
 # The names come from the glossary itself, so a term added there is checked too.
 while IFS= read -r term; do
-  elsewhere="$(git -C "$REPO" grep -lE -- "\*\*$term(\*\*(:| —)|:\*\*)" -- . ':!GLOSSARY.md' ':!plugins/second-brain/rules' ':!tests/*.sh')"
+  elsewhere="$(git -C "$REPO" grep -lE -- "\*\*$term(\*\*(:| —)|:\*\*)" -- . ':!GLOSSARY.md' ':!plugins/rethread/rules' ':!tests/*.sh')"
   if [ -z "$elsewhere" ]; then pass "only GLOSSARY.md defines $term"
   else fail "only GLOSSARY.md defines $term" "also in: $(echo $elsewhere)"; fi
 done < <(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")
@@ -86,13 +110,13 @@ done < <(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")
 # Every Cowork project's Instructions line and CLAUDE.md both say to read
 # AGENTS.md first, so a pointer there reaches every role with no project edited.
 has AGENTS.md "AGENTS.md points at the glossary" "GLOSSARY.md"
-for f in README.md prompts/translate.md plugins/second-brain/skills/examine/SKILL.md; do
+for f in README.md prompts/translate.md plugins/rethread/skills/examine/SKILL.md; do
   has "$f" "$f points at the glossary" "GLOSSARY.md"
 done
 
 # --- the maintainer works with the user, and does what the owner asks (#88) --------
 has CLAUDE.md "a request about content is the owner's" "A request about content is **the owner's**"
-has CLAUDE.md "a request about how the brain runs is the user's" "A request about how the brain runs is **the user's**"
+has CLAUDE.md "a request about how rethread runs is the user's" "A request about how rethread runs is **the user's**"
 has CLAUDE.md "the maintainer writes tickets, PRs and commits for any install" "**Write this repo's tickets, PRs and commits for any install.**"
 has CLAUDE.md "a decision is given by its date" "a decision by its date, not by who made it"
 has CLAUDE.md "a criterion is an outcome any install must see" "an outcome any install must see"
@@ -110,12 +134,12 @@ else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi
 
 # --- no instruction file uses "note" as a term -------------------------------------
 # A wiki file is an entry and a file in raw/ is a raw file. The files that say how
-# the brain runs don't use the word at all. The note- prefix and filenames like
+# the rethread folder runs don't use the word at all. The note- prefix and filenames like
 # some-note-2026-10-08.md are names, not terms, so a "note" joined to a hyphen or
 # a letter is allowed; GLOSSARY.md names "note" only to avoid it.
 # Globs expand from the repository root, wherever the script was started.
 cd "$REPO" || exit 1
-files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md WIKI.md prompts/*.md templates/*.md plugins/second-brain/skills/*/SKILL.md)
+files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md WIKI.md prompts/*.md templates/*.md plugins/rethread/skills/*/SKILL.md)
 hits="$(perl -ne 'print "$ARGV:$.: $_" if /(?<![-\w])notes?(?![-\w])/i; close ARGV if eof' "${files[@]}")"
 if [ -z "$hits" ]; then pass "no system instruction file says \"note\""
 else fail "no system instruction file says \"note\"" "$hits"; fi
@@ -168,7 +192,7 @@ else fail "the check leaves settled names and ordinary uses alone" "$hits"; fi
 # Every tracked file but the glossary, which names them to avoid them, and the
 # tests. Not only Markdown: what a script prints is read by sessions too.
 files=()
-while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!GLOSSARY.md' ':!tests' ':!plugins/second-brain/rules')
+while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!GLOSSARY.md' ':!tests' ':!plugins/rethread/rules')
 hits="$(session_names "${files[@]}")"
 if [ -z "$hits" ]; then pass "no instruction file names a session by an avoided phrase"
 else fail "no instruction file names a session by an avoided phrase" "$hits"; fi
@@ -178,7 +202,7 @@ else fail "no instruction file names a session by an avoided phrase" "$hits"; fi
 # shared rule and no skill the plugin carries calls either one by an app's name.
 # It is a ratchet, not a parser: it catches the phrasings #169 removed and close
 # variants, so a new one is judged in review and added here. What an app itself
-# does or has (Cowork's shells, a Code session in the brain's repository) is not a
+# does or has (Cowork's shells, a Code session in rethread's repository) is not a
 # role, and stays named for the app.
 role_by_app() {
   grep -nHE -- 'For Cowork|you'"'"'re in Cowork|(background|instructions) for Cowork|(Write|written) it for Cowork|reader is Cowork|(Cowork|Claude Code)(,| with the user)? (curates|maintains|folds|repeats what it reads|takes one before)|so can Claude Code|Claude Code sessions find their role|\| (Cowork|Claude Code), (day to day|with the user) \||The Cowork thread files' "$@"
@@ -188,7 +212,7 @@ role_by_app() {
 avoided='If you'"'"'re in Cowork, you'"'"'re the curator: the section *For Cowork* below is yours.
 Claude Code sessions find their role in `CLAUDE.md`.
 | **Curator** | Cowork, day to day | capture into `raw/`
-| **Maintainer** | Claude Code, with the user | change how the brain runs
+| **Maintainer** | Claude Code, with the user | change how rethread runs
 This file holds what every agent working here shares, plus the instructions for Cowork.
 Who does what: Cowork curates content day to day, and Claude Code with the user maintains the system.
 **Wiki = background for Cowork. Every claim is dated.**
@@ -199,9 +223,9 @@ an Intake chat in Cowork can follow it to set a project up, and so can Claude Co
 No credentials in the wiki. Ever. Cowork repeats what it reads there.
 Write it for Cowork, in plain English.'
 allowed='In Cowork, take it in a call of its own.
-In Claude Code, run the plugin'"'"'s `scripts/copy-scripts` with the brain folder'"'"'s path.
+In Claude Code, run the plugin'"'"'s `scripts/copy-scripts` with the rethread folder'"'"'s path.
 A Cowork session has two shells. Nothing in Cowork'"'"'s memory.
-Filing happens in Cowork and in Claude Code. A Code session in the brain'"'"'s own repository.
+Filing happens in Cowork and in Claude Code. A Code session in the rethread folder'"'"'s own repository.
 "Cowork conversation, saved as a <project> conclusion"'
 found="$(role_by_app - <<<"$avoided" | wc -l | tr -d ' ')"
 want="$(grep -c . <<<"$avoided")"
@@ -213,7 +237,7 @@ else fail "the check leaves what an app itself does alone" "$hits"; fi
 # What the plugin carries, the shared rules and its skills; the drift check in
 # tests/plugin-rules.sh keeps the rules byte for byte their masters.
 carried=()
-while IFS= read -r f; do carried+=("$f"); done < <(git ls-files -- plugins/second-brain/rules plugins/second-brain/skills)
+while IFS= read -r f; do carried+=("$f"); done < <(git ls-files -- plugins/rethread/rules plugins/rethread/skills)
 hits="$(role_by_app "${carried[@]}")"
 if [ -z "$hits" ]; then pass "no shared rule or carried skill names a role by its app"
 else fail "no shared rule or carried skill names a role by its app" "$hits"; fi

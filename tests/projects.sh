@@ -11,7 +11,7 @@
 #
 # Only INSTRUCTIONS.md is read, never content/. Git tracks nothing under projects/
 # (#163): Intake's instructions are the shared rule INTAKE.md, checked here as
-# Intake's folder would be. An install's projects are its brain folder's, the one
+# Intake's folder would be. An install's projects are its rethread folder's, the one
 # bin/brain where names (#140), and are checked there; where it names none, that
 # check is skipped. Intake's folder there, with no INSTRUCTIONS.md, is checked
 # against the plugin's rules/INTAKE.md, as Intake's are read (AGENTS.md, For the curator).
@@ -21,7 +21,7 @@
 # skills/<name>/SKILL.md, and two projects may not give one skill two masters
 # (skills/README.md).
 #
-#   tests/projects.sh            check INTAKE.md and the brain folder's projects/
+#   tests/projects.sh            check INTAKE.md and the rethread folder's projects/
 #   tests/projects.sh <dir>      check another projects directory
 set -uo pipefail
 
@@ -30,8 +30,8 @@ PROJECTS="${1:-}"
 BRAIN_PROJECTS=""
 if [ $# -eq 0 ]; then
   if brain="$("$REPO/bin/brain" where 2>/dev/null)"; then
-    [ -d "$brain/projects" ] && BRAIN_PROJECTS="$brain/projects" || printf 'skip %s\n' "the brain folder's projects: it has no projects/ yet"
-  else printf 'skip %s\n' "the brain folder's projects: bin/brain where names no brain folder for this clone"; fi
+    [ -d "$brain/projects" ] && BRAIN_PROJECTS="$brain/projects" || printf 'skip %s\n' "the rethread folder's projects: it has no projects/ yet"
+  else printf 'skip %s\n' "the rethread folder's projects: bin/brain where names no rethread folder for this clone"; fi
 fi
 FIX="$REPO/tests/fixtures/projects"
 T="$(mktemp -d)"
@@ -51,8 +51,8 @@ import pathlib, re, sys
 d, bin_dir, root = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3])
 sys.path.insert(0, bin_dir)
 import skills, frontmatter  # skills.py puts the plugin's scripts/, where frontmatter is, on the path
-# Where a brain folder is, by the house rules' own rule and list (#93).
-sys.path.insert(0, str(pathlib.Path(bin_dir).parent / "plugins/second-brain/hooks"))
+# Where a rethread folder is, by the house rules' own rule and list (#93).
+sys.path.insert(0, str(pathlib.Path(bin_dir).parent / "plugins/rethread/hooks"))
 import brain
 
 RUN = 8  # words in a row that make a copy of a shared rule
@@ -100,7 +100,7 @@ for p in sorted(x for x in d.iterdir() if x.is_dir()):
             start = None
     mounts = fields.get("mounts")
     for m in mounts if isinstance(mounts, list) else []:
-        # The two every project has, wherever the brain folder is (#93).
+        # The two every project has, wherever the rethread folder is (#93).
         if brain.below(m.rstrip("/")) in ([], ["projects", p.name.lower()]):
             print(f"{p.name}: mounts lists {m}, which every project has; list only the folders beyond those")
     declared = fields.get("skills")
@@ -143,9 +143,9 @@ else
   rm -rf "$T/intake-only"
 fi
 if [ -n "$BRAIN_PROJECTS" ]; then
-  out="$(check_dir "$BRAIN_PROJECTS" "$REPO" "$REPO/AGENTS.md" "$REPO/plugins/second-brain/rules/INTAKE.md")"
-  if [ -z "$out" ]; then pass "every folder in the brain folder's projects/ declares its Cowork project"
-  else fail "every folder in the brain folder's projects/ declares its Cowork project" "$out"; fi
+  out="$(check_dir "$BRAIN_PROJECTS" "$REPO" "$REPO/AGENTS.md" "$REPO/plugins/rethread/rules/INTAKE.md")"
+  if [ -z "$out" ]; then pass "every folder in the rethread folder's projects/ declares its Cowork project"
+  else fail "every folder in the rethread folder's projects/ declares its Cowork project" "$out"; fi
 fi
 
 # --- what they share, stated once -------------------------------------------------
@@ -173,14 +173,14 @@ shared "a file leaves raw/ only through scripts/archive-file" "leaves \`raw/\` o
 if grep -F "never filed" <<<"$(section Lessons)" | grep -qF "\`content/\`"; then pass "a lesson goes in no project's content/"
 else fail "a lesson goes in no project's content/" "not on AGENTS.md's 'never filed' line"; fi
 folders="$(grep -A 2 -F "Every project has these two" "$REPO/prompts/adding-a-project.md")"
-for f in "1. Your \`second-brain\` folder's \`projects/<name>\`" "2. Your \`second-brain\` folder itself"; do
+for f in "1. Your rethread folder's \`projects/<name>\`" "2. Your rethread folder itself"; do
   if grep -qF -- "$f" <<<"$folders"; then pass "the recipe gives every project: $f"
   else fail "the recipe gives every project: $f" "not under 'Every project has these two'"; fi
 done
 
 # --- the template holds only what a project may say -------------------------------
 template="$REPO/templates/project-INSTRUCTIONS.md"
-got="$(python3 -I - "$template" "$REPO/plugins/second-brain/scripts" <<'PY'
+got="$(python3 -I - "$template" "$REPO/plugins/rethread/scripts" <<'PY'
 import sys
 sys.path.insert(0, sys.argv[2])
 import frontmatter

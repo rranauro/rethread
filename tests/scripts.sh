@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the scripts a curator runs against content (#121): the plugin carries
-# them in its scripts/, a session runs them from a copy in the brain folder's own
+# them in its scripts/, a session runs them from a copy in the rethread folder's own
 # scripts/, and that copy is stamped by the plugin's scripts/VERSION. A copy with
 # no stamp, or one whose stamp differs from the plugin's, is made again, byte for
 # byte, before any script runs; a copy whose stamp matches is left as it is.
@@ -9,7 +9,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN="$REPO/plugins/second-brain"
+PLUGIN="$REPO/plugins/rethread"
 SRC="$PLUGIN/scripts"
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
@@ -28,7 +28,7 @@ for s in filing archive-file lessons slugify frontmatter.py; do
   else pass "bin/ no longer holds $s"; fi
 done
 
-# The guard treats a script in a brain folder's copy as the brain's own only if
+# The guard treats a script in a rethread folder's copy as the rethread folder's own only if
 # the plugin ships it, so its list is the plugin's scripts a session runs.
 # Files only: a Python that imported frontmatter from the plugin's own folder may
 # have left __pycache__/ there, which copy-scripts never copies.
@@ -76,8 +76,8 @@ run "$B"
 if [ "$status" -eq 0 ] && same; then pass "a copy with no stamp is copied again"
 else fail "a copy with no stamp is copied again" "exit $status: $out"; fi
 
-# The copy runs from the brain folder, without an execute bit (a Cowork write
-# sets none), and takes that folder for the brain.
+# The copy runs from the rethread folder, without an execute bit (a Cowork write
+# sets none), and takes that folder for the rethread folder.
 chmod -x "$B/scripts/"*
 mkdir -p "$B/raw" "$B/archive" "$B/lessons/save"
 printf -- '---\ntitle: "x"\ndate: 2026-11-20\nsource: cowork-conversation\nproject: intake\n---\n\nbody\n' > "$B/raw/note-x-2026-11-20.md"
@@ -90,8 +90,8 @@ out="$(cd "$B" && bash scripts/archive-file raw/note-x-2026-11-20.md 2>&1)"
 if [ "$out" = "archive/note-x-2026-11-20.md" ] && [ -f "$B/archive/note-x-2026-11-20.md" ]; then pass "archive-file runs from the copy, and reaches slugify there"
 else fail "archive-file runs from the copy, and reaches slugify there" "$out"; fi
 out="$(cd "$B" && BRAIN_BACKUP_DIR="$S/backups" bash scripts/backup 2>&1)"
-if ls "$S/backups"/second-brain-*_brain.tgz >/dev/null 2>&1; then pass "backup runs from the copy, and names the brain folder"
-else fail "backup runs from the copy, and names the brain folder" "$out"; fi
+if ls "$S/backups"/second-brain-*_brain.tgz >/dev/null 2>&1; then pass "backup runs from the copy, and names the rethread folder"
+else fail "backup runs from the copy, and names the rethread folder" "$out"; fi
 if [ ! -e "$B/scripts/__pycache__" ]; then pass "running the copy leaves nothing beside it"
 else fail "running the copy leaves nothing beside it" "scripts/__pycache__ was written"; fi
 
@@ -108,8 +108,8 @@ if [ "$before" != "$after" ] && same && [ "$(files "$B/scripts")" = "$(files "$S
   pass "a recopy renames whole files into place and leaves nothing beside them"
 else fail "a recopy renames whole files into place and leaves nothing beside them" "inode $before -> $after: $(ls -A "$B/scripts" | xargs)"; fi
 out="$(cd "$B" && CDPATH="$other" BRAIN_BACKUP_DIR="$S/cdpath" bash scripts/backup 2>&1)"
-if ls "$S/cdpath"/second-brain-*_brain.tgz >/dev/null 2>&1; then pass "backup with a CDPATH naming another folder's scripts/ backs up this brain"
-else fail "backup with a CDPATH naming another folder's scripts/ backs up this brain" "$out"; fi
+if ls "$S/cdpath"/second-brain-*_brain.tgz >/dev/null 2>&1; then pass "backup with a CDPATH naming another folder's scripts/ backs up this rethread folder"
+else fail "backup with a CDPATH naming another folder's scripts/ backs up this rethread folder" "$out"; fi
 
 # A fresh brain has none of the content folders, and a backup makes them, as
 # bin/brain's did, so the archive move that follows filing's backup has one.
@@ -119,15 +119,15 @@ if [ -d "$F/raw" ] && [ -d "$F/wiki" ] && [ -d "$F/archive" ] && [ -d "$F/source
 else fail "filing's backup makes the content folders a fresh brain lacks" "$(ls "$F" | xargs)"; fi
 
 # Refused: no folder, or one that isn't there.
-if bash "$SRC/copy-scripts" >/dev/null 2>&1; then fail "copy-scripts needs a brain folder" "ran with none"
-else pass "copy-scripts needs a brain folder"; fi
+if bash "$SRC/copy-scripts" >/dev/null 2>&1; then fail "copy-scripts needs a rethread folder" "ran with none"
+else pass "copy-scripts needs a rethread folder"; fi
 if bash "$SRC/copy-scripts" "$S/nowhere" >/dev/null 2>&1; then fail "copy-scripts refuses a folder that isn't there" "it ran"
 else pass "copy-scripts refuses a folder that isn't there"; fi
 
 # --- the instructions name the copy ----------------------------------------------
 # Every file a session reads that runs a curator script names scripts/<script>,
 # never the bin/ or tests/ path it had before.
-readers="AGENTS.md README.md CLAUDE.md WIKI.md SOURCES.md GLOSSARY.md prompts plugins/second-brain/skills plugins/second-brain/hooks INTAKE.md skills/README.md templates .claude/skills"
+readers="AGENTS.md README.md CLAUDE.md WIKI.md SOURCES.md GLOSSARY.md prompts plugins/rethread/skills plugins/rethread/hooks INTAKE.md skills/README.md templates .claude/skills"
 old="$(cd "$REPO" && grep -rnE 'bin/(filing|archive-file|lessons|slugify|frontmatter\.py)|tests/(wiki|sources)\.sh' $readers 2>/dev/null |
   grep -vF 'The tests that check real content (`tests/wiki.sh`')"  # the maintainer's tests, named as such
 if [ -z "$old" ]; then pass "no instruction runs a curator script from bin/ or tests/"

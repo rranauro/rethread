@@ -31,8 +31,8 @@ if "$REPO/bin/brain" rules --check >/dev/null 2>&1; then pass "the plugin's rule
 else fail "the plugin's rules match their masters" "run bin/brain rules"; fi
 readers=()
 while IFS= read -r f; do readers+=("$f"); done < <(git -C "$REPO" ls-files -- \
-  'plugins/second-brain/rules/*' 'plugins/second-brain/skills/*.md' \
-  'plugins/second-brain/hooks/*.py' 'plugins/second-brain/hooks/*.md')
+  'plugins/rethread/rules/*' 'plugins/rethread/skills/*.md' \
+  'plugins/rethread/hooks/*.py' 'plugins/rethread/hooks/*.md')
 
 # --- no install is told from another ------------------------------------------------
 # AGENTS.md's old section, "Which install this is", is one of these phrases.
@@ -42,33 +42,33 @@ else fail "no rule, prompt, skill or refusal names a kind of install" "$branch";
 
 agents="$(<"$REPO/AGENTS.md")"
 
-# --- a change to how the brain runs ------------------------------------------------
-runs="$(sed -n '/^## For the curator/,/^## /p' <<<"$agents" | grep -F '**How the brain runs isn'"'"'t yours to change**')"
+# --- a change to how rethread runs ------------------------------------------------
+runs="$(sed -n '/^## For the curator/,/^## /p' <<<"$agents" | grep -F '**How rethread runs isn'"'"'t yours to change**')"
 has "a change a lesson can't make: say it can't be done here, stop, save no conclusion" "$runs" \
   "tell the owner it can't be done from this session, and stop: save no conclusion for it."
 has "a lesson still carries what doing the work taught" "$runs" "is a lesson (*Lessons* below)"
 
 # A refusal's reason is followed as written (AGENTS.md, For the curator), so no
 # house-rules refusal or guard check offers a conclusion or sends the owner to
-# #1, and both refusals for how the brain runs say to save none.
-offers="$(cd "$REPO" && grep -nE 'as a conclusion|on #1([^0-9]|$)' plugins/second-brain/hooks/*.py plugins/second-brain/hooks/README.md)"
+# #1, and both refusals for how rethread runs say to save none.
+offers="$(cd "$REPO" && grep -nE 'as a conclusion|on #1([^0-9]|$)' plugins/rethread/hooks/*.py plugins/rethread/hooks/README.md)"
 if [ -z "$offers" ]; then pass "no refusal or guard check offers a conclusion or sends the owner to #1"
 else fail "no refusal or guard check offers a conclusion or sends the owner to #1" "$offers"; fi
-if (cd "$REPO/plugins/second-brain/hooks" && python3 -B -c '
+if (cd "$REPO/plugins/rethread/hooks" && python3 -B -c '
 import brain, sys
 sys.exit(not ("save no conclusion for it" in brain.RUN_HOW
               and all(brain.WHY[k].endswith(brain.RUN_HOW) for k in ("run", "intake"))))'); then
-  pass "refusing a change to how the brain runs or to Intake's: it can't be done here, save no conclusion"
-else fail "refusing a change to how the brain runs or to Intake's: it can't be done here, save no conclusion" \
+  pass "refusing a change to how rethread runs or to Intake's: it can't be done here, save no conclusion"
+else fail "refusing a change to how rethread runs or to Intake's: it can't be done here, save no conclusion" \
   "brain.WHY run and intake must end with RUN_HOW, which says to save no conclusion"; fi
 
 # --- the guard check ---------------------------------------------------------------
-hooks="$(sed -n '/^## Installing them/,/^## /p' "$REPO/plugins/second-brain/hooks/README.md")"
+hooks="$(sed -n '/^## Installing them/,/^## /p' "$REPO/plugins/rethread/hooks/README.md")"
 has "a failed guard check: uninstall the plugin and stop" "$hooks" \
-  "If any of these goes another way, uninstall the \`second-brain\` plugin and stop."
+  "If any of these goes another way, uninstall the \`rethread\` plugin and stop."
 setup="$(sed -n '/^## Setting up/,/^## /p' "$REPO/README.md")"
 has "setting up sends a failed check to the hooks README" "$setup" \
-  "\`plugins/second-brain/hooks/README.md\` *Installing them* goes another way, do what that section says."
+  "\`plugins/rethread/hooks/README.md\` *Installing them* goes another way, do what that section says."
 
 # --- distilling ---------------------------------------------------------------------
 # A source is distilled at close. The maintainer's row of the roles table is

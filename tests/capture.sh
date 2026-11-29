@@ -10,10 +10,10 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FIX="$REPO/tests/fixtures/capture"
-SAVE=plugins/second-brain/skills/save/SKILL.md  # the capture rules, carried by the save skill (#61)
-# The capture rules themselves, which the second-brain plugin's house rules carry so it can
+SAVE=plugins/rethread/skills/save/SKILL.md  # the capture rules, carried by the save skill (#61)
+# The capture rules themselves, which the rethread plugin's house rules carry so it can
 # check a capture as a Cowork session saves it (#1).
-RULES="$REPO/plugins/second-brain/hooks/capture.py"
+RULES="$REPO/plugins/rethread/hooks/capture.py"
 SOURCE_KINDS="$(python3 -I "$RULES" --kinds)"
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
@@ -80,7 +80,7 @@ done
 # A file that completes an archived source is well-formed, whether the archive
 # kept its name (some older ones have no index row) or scripts/archive-file renamed it.
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/raw" "$TMP/archive"; bash "$REPO/plugins/second-brain/scripts/copy-scripts" "$TMP" >/dev/null
+mkdir -p "$TMP/raw" "$TMP/archive"; bash "$REPO/plugins/rethread/scripts/copy-scripts" "$TMP" >/dev/null
 late=link-a-paywalled-page-2026-11-26.md; first=link-a-paywalled-page-2026-11-25.md
 cp "$FIX/good/$late" "$TMP/raw/"
 cp "$FIX/good/$first" "$TMP/archive/"
@@ -136,7 +136,7 @@ if sed -n '/^### A dropped file/,/^## /p' "$REPO/$SAVE" | grep -qF '`learning-`'
 else fail "a dropped file can't take the learning- prefix" "not under ### A dropped file"; fi
 
 # --- nothing mentions raw/hold (#35) -----------------------------------------
-# raw/hold was an abandoned way to keep items out of the brain; nothing creates
+# raw/hold was an abandoned way to keep items out of the rethread folder; nothing creates
 # it, so no tracked file may send a session looking for it.
 held="$(git -C "$REPO" grep -nF 'raw/hold' -- . ':!tests/capture.sh')"
 if [ -z "$held" ]; then pass "no tracked file mentions raw/hold"

@@ -6,10 +6,11 @@ wiki
 /lessons
 # Who this install's owner is (AGENTS.md, For the curator).
 /OWNER.md
-# What marks this folder as a brain (bin/brain setup, #93): a clone or a worktree has none.
+# What marks this folder as a rethread folder (bin/brain setup, #93): a clone or a worktree has none.
 /BRAIN.md
-# The brain folder's copy of the plugin's scripts, which sessions run (#121;
-# AGENTS.md, Scripts). Its master is plugins/second-brain/scripts/.
+/RETHREAD.md
+# The rethread folder's copy of the plugin's scripts, which sessions run (#121;
+# AGENTS.md, Scripts). Its master is plugins/rethread/scripts/.
 /scripts/
 plans
 tickets

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Checks that what the second-brain plugin ships holds nothing of its developer's (#161).
+"""Checks that what the rethread plugin ships holds nothing of its developer's (#161).
 
 What ships is the plugin's folder and the marketplace listing: every owner who
-installs the plugin gets them. Neither may name the owner of this brain, one of
+installs the plugin gets them. Neither may name the owner of this rethread folder, one of
 its projects, or a path in a real user's home folder. Intake's folder, by the
 name the plugin's own hooks give it (hooks/brain.py), is the plugin's own;
 who made the plugin or the listing (a manifest's author and owner) is
@@ -11,10 +11,10 @@ line, never the name it found, so a log can't leak it.
 
     python3 bin/leaks.py          check. The names are $BRAIN_NAMES, one per line
                                   (the Actions secret), but in a worktree, where
-                                  the brain is developed, the brain folder's.
+                                  rethread is developed, the rethread folder's.
                                   With neither, it still checks home folders,
                                   says it couldn't check names, and passes
-    python3 bin/leaks.py --names  print the names the brain folder gives, one per
+    python3 bin/leaks.py --names  print the names the rethread folder gives, one per
                                   line: bin/brain names stores them as the secret
 
 bin/release refuses a release on a finding or with no names (refusal), and
@@ -30,7 +30,7 @@ import subprocess
 import sys
 import unicodedata
 
-PLUGIN = "plugins/second-brain"
+PLUGIN = "plugins/rethread"
 SHIPS = [PLUGIN, ".claude-plugin/marketplace.json"]
 SECRET = "BRAIN_NAMES"
 # A path in someone's home folder. A placeholder (<you>, $USER) doesn't start
@@ -74,7 +74,7 @@ def owner_names(owner_md, out):
     words = [w for w in in_words(value) if len(w) > 1]
     words = [w for w in words if not w.islower()] or words
     if not words:
-        return [], "the brain folder's OWNER.md gives no name"
+        return [], "the rethread folder's OWNER.md gives no name"
     names = [w for w in words if w.casefold() not in out]
     # In full it is every word, up to whatever is said about it.
     full = in_words(re.split(r"[(,;]", value)[0])
@@ -92,7 +92,7 @@ def pattern(names):
 
 
 def in_worktree(top):
-    """Whether top is a linked worktree, where the brain is developed (CLAUDE.md)."""
+    """Whether top is a linked worktree, where rethread is developed (CLAUDE.md)."""
     main = git(top, "worktree", "list", "--porcelain").partition("\n")[0].removeprefix("worktree ")
     try:
         return bool(main) and not pathlib.Path(top).samefile(main)
@@ -105,7 +105,7 @@ def brain_folder(top):
     return found.stdout.strip() if found.returncode == 0 else ""
 
 
-NO_BRAIN = "bin/brain where names no brain folder for this clone"
+NO_BRAIN = "bin/brain where names no rethread folder for this clone"
 LEFT_OUT = "git config brain.notNames leaves the owner's whole name out"
 
 
@@ -118,17 +118,17 @@ def intake(top):
 
 
 def owner(top, brain):
-    """The owner's names, from OWNER.md in the brain folder brain, and why there are none."""
+    """The owner's names, from OWNER.md in the rethread folder brain, and why there are none."""
     if not brain:
         return [], NO_BRAIN
     file = pathlib.Path(brain, "OWNER.md")
     if not file.is_file():
-        return [], "the brain folder has no OWNER.md"
+        return [], "the rethread folder has no OWNER.md"
     return owner_names(file.read_text(encoding="utf-8", errors="replace"), left_out(top))
 
 
 def brain_names(top):
-    """The names the brain folder bin/brain where names gives, and why there are none.
+    """The names the rethread folder bin/brain where names gives, and why there are none.
 
     The owner's, and each project's folder but Intake's. With no owner's name to
     learn, there are none: names without the owner's would pass a plugin that
@@ -146,17 +146,17 @@ def brain_names(top):
         name = plain(d.name)
         if d.is_dir() and not name.startswith(".") and d.name != exempt and name.casefold() not in out:
             names.append(name)
-    return (names, None) if names else (None, "the brain folder gives no names")
+    return (names, None) if names else (None, "the rethread folder gives no names")
 
 
 def names(top):
     """The names to check for, and why there are none.
 
-    In a worktree, the brain folder's, which are never staler than the secret's;
+    In a worktree, the rethread folder's, which are never staler than the secret's;
     else the secret's, as in CI.
     """
     found = brain_names(top) if in_worktree(top) else (
-        None, f"{SECRET} isn't set, and this isn't a worktree, where the brain is developed")
+        None, f"{SECRET} isn't set, and this isn't a worktree, where rethread is developed")
     if found[0]:
         return found
     given = [n.strip() for n in os.environ.get(SECRET, "").splitlines() if n.strip()]

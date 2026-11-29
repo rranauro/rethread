@@ -1,31 +1,38 @@
 #!/usr/bin/env bash
-# Scripts for this brain that the owner or a session can run. From anywhere: bin/brain <command>
-# Git (private, on GitHub) holds how the brain runs; content (raw/, wiki/,
-# archive/, sources/, lessons/, OWNER.md, BRAIN.md, projects/) is gitignored.
+# Scripts for this rethread folder that the owner or a session can run. From anywhere: bin/brain <command>
+# Git (private, on GitHub) holds how rethread runs; content (raw/, wiki/,
+# archive/, sources/, lessons/, OWNER.md, RETHREAD.md or BRAIN.md, projects/) is gitignored.
 # For content, cmd_backup is the undo.
 set -euo pipefail
 
-# The brain's real folder, so one reached by a link is packed, and named, as itself.
+# The rethread folder's real folder, so one reached by a link is packed, and named, as itself.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$ROOT"
 
 die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 info() { printf '\033[36m==>\033[0m %s\n' "$*"; }
 
-# The owner's brain folder (#140). The repository is where the brain is
-# developed and holds no content, so a session here finds the brain folder rather
-# than being one. It is set once per clone, in the clone's own git config
+# The owner's rethread folder (#140). The repository is where it is developed
+# and holds no content, so a session here finds the rethread folder rather than
+# being one. It is set once per clone, in the clone's own git config
 # (brain.folder), which every worktree of the clone shares, so each finds the
-# same folder wherever on the Mac it is. It is named only while it holds
-# BRAIN.md, the file a session takes the brain by (the save skill, Reach).
-SET_IT="run bin/brain where <folder>, with the folder that holds your brain's BRAIN.md"
+# same folder wherever on the Mac it is. It is named only while it holds a
+# marker, the file a session takes the folder by (the save skill, Reach):
+# RETHREAD.md, which setup writes, or BRAIN.md, which a folder set up before the
+# rename holds (#6).
+MARKER_FILES=(RETHREAD.md BRAIN.md)
+MARKERS="${MARKER_FILES[0]} or ${MARKER_FILES[1]}"
+SET_IT="run bin/brain where <folder>, with the folder that holds your rethread folder's $MARKERS"
+marker() {  # marker <folder>: prints the marker it holds, or fails
+  local m; for m in "${MARKER_FILES[@]}"; do [ -f "$1/$m" ] && { printf '%s\n' "$m"; return; }; done; return 1
+}
 brain_folder() {  # prints the folder, or says why there is none and fails
   local set; set="$(git -C "$ROOT" config --get brain.folder 2>/dev/null)" || true
   if [ -z "$set" ]; then
-    printf 'no brain folder is set for this clone: %s\n' "$SET_IT" >&2; return 1
+    printf 'no rethread folder is set for this clone: %s\n' "$SET_IT" >&2; return 1
   fi
-  if [ ! -f "$set/BRAIN.md" ]; then
-    printf "the brain folder set for this clone, %s, holds no BRAIN.md, so it isn't a brain: %s\n" "$set" "$SET_IT" >&2; return 1
+  if ! marker "$set" >/dev/null; then
+    printf "the rethread folder set for this clone, %s, holds no %s, so it isn't one: %s\n" "$set" "$MARKERS" "$SET_IT" >&2; return 1
   fi
   printf '%s\n' "$set"
 }
@@ -34,21 +41,21 @@ cmd_where() {
   [ $# -eq 1 ] || { brain_folder || exit 1; return; }
   local folder
   folder="$(cd "$1" 2>/dev/null && pwd -P)" || die "$1 isn't a folder on this Mac"
-  [ -f "$folder/BRAIN.md" ] || die "$folder holds no BRAIN.md, so it isn't a brain folder: $SET_IT"
+  marker "$folder" >/dev/null || die "$folder holds no $MARKERS, so it isn't a rethread folder: $SET_IT"
   local was; was="$(git -C "$ROOT" config --get brain.folder)" || true
   git -C "$ROOT" config brain.folder "$folder"
-  info "this clone's brain folder is now $folder${was:+ (it was $was)}" >&2
+  info "this clone's rethread folder is now $folder${was:+ (it was $was)}" >&2
   printf '%s\n' "$folder"
 }
 need_brain() { BRAIN="$(brain_folder)" || exit 1; }
 
-# The backup is the plugin's, which sessions run from the brain folder's copy
+# The backup is the plugin's, which sessions run from the rethread folder's copy
 # (#121): bring the copy up to date, as a session does before running a script,
 # then run it. The copy is made from the main checkout's plugin, the plugin as
 # merged, never a worktree's (AGENTS.md, Scripts), so a branch under development
-# never stamps its scripts into the owner's brain folder.
+# never stamps its scripts into the owner's rethread folder.
 copy_scripts() {  # copy_scripts <checkout> <folder>: the checkout's plugin scripts into the folder
-  bash "$1/plugins/second-brain/scripts/copy-scripts" "$2"
+  bash "$1/plugins/rethread/scripts/copy-scripts" "$2"
 }
 main_checkout() { (cd "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/.." && pwd -P); }
 cmd_backup() {
@@ -56,7 +63,7 @@ cmd_backup() {
   local main have want
   main="$(main_checkout)"
   have="$(cat "$BRAIN/scripts/VERSION" 2>/dev/null)" || true
-  want="$(cat "$main/plugins/second-brain/scripts/VERSION")"
+  want="$(cat "$main/plugins/rethread/scripts/VERSION")"
   # A copy newer than the main checkout's (made from a later plugin, before the
   # checkout was pulled) is left as it is: a backup never takes the scripts back.
   if [ -z "$have" ] || [ "$(printf '%s\n%s\n' "$have" "$want" | sort -V | tail -1)" != "$have" ]; then
@@ -65,18 +72,18 @@ cmd_backup() {
   bash "$BRAIN/scripts/backup"
 }
 
-# Marks this folder as a brain (#93): BRAIN.md at its top is what a session takes
-# the brain by (the save skill, Reach). Only in a clone, never a worktree or a
+# Marks this folder as a rethread folder (#93): RETHREAD.md at its top (or BRAIN.md, in a folder set up before #6) is what a session takes
+# the rethread folder by (the save skill, Reach). Only in a clone, never a worktree or a
 # copy, and only under a name the house rules guard
-# (a name plugins/second-brain/hooks/brain-names lists, or that name followed by
+# (a name plugins/rethread/hooks/brain-names lists, or that name followed by
 # -<suffix>, #126), since a folder named otherwise has no guard. Never in a folder
-# that already holds someone's files, and it never overwrites a BRAIN.md, so
+# that already holds someone's files, and it never writes a marker where either is, so
 # running it again is safe. Then it makes the script copy. The plugin's setup
 # skill does the same in a folder with no clone (#128).
 cmd_setup() {
   local folder="${ROOT##*/}" named outer pattern base intake
-  # One read of the hook's brain module: whether this folder's name is a brain's,
-  # the outermost folder of a brain's name above it (empty if none), the pattern,
+  # One read of the hook's brain module: whether this folder's name is a rethread folder's,
+  # the outermost folder of a rethread folder's name above it (empty if none), the pattern,
   # the first name it lists, and Intake's folder.
   { read -r named; read -r outer; read -r pattern; read -r base; read -r intake; } < <(python3 -I -B -c '
 import sys; sys.path.insert(0, sys.argv[1]); import brain
@@ -85,21 +92,22 @@ print(int(brain.named(root.rsplit("/", 1)[-1])))
 print(root.rsplit("/", len(parts))[0] if parts else "")
 print(" or ".join(f"{n} or {n}-<suffix>" for n in brain.NAMES))
 print(brain.NAMES[0])
-print(brain.INTAKE)' "$ROOT/plugins/second-brain/hooks" "$ROOT")
-  [ -n "$base" ] && [ -n "$intake" ] || die "couldn't read the brain's names from plugins/second-brain/hooks (brain.py, brain-names). Restore them from git, then run bin/brain setup again."
+print(brain.INTAKE)' "$ROOT/plugins/rethread/hooks" "$ROOT")
+  [ -n "$base" ] && [ -n "$intake" ] || die "couldn't read the rethread folder's names from plugins/rethread/hooks (brain.py, brain-names). Restore them from git, then run bin/brain setup again."
   [ "$named" = 1 ] ||
-    die "this folder is named '$folder'. A brain's folder must be named $pattern (plugins/second-brain/hooks/brain-names), or the house rules won't guard it. Rename the folder, then run bin/brain setup again."
+    die "this folder is named '$folder'. A rethread folder must be named $pattern (plugins/rethread/hooks/brain-names), or the house rules won't guard it. Rename the folder, then run bin/brain setup again."
   [ -d "$ROOT/.git" ] ||
-    die "$ROOT isn't a clone of the brain's repository (a worktree, or a copy without its .git). Run bin/brain setup in the clone that holds the brain's content."
-  # The house rules take the outermost folder of a brain's name for the root, so a
+    die "$ROOT isn't a clone of rethread's repository (a worktree, or a copy without its .git). Run bin/brain setup in the clone that holds the rethread folder's content."
+  # The house rules take the outermost folder of a rethread folder's name for the root, so a
   # brain inside another would go unguarded.
   [ -z "$outer" ] ||
-    die "$ROOT is inside $outer, a folder of a brain's name too, so the house rules would guard the outer one and not this. Move the clone out of it, then run bin/brain setup again."
-  if [ -e "$ROOT/BRAIN.md" ]; then
-    info "already set up: $ROOT/BRAIN.md is there, and was left as it is"
+    die "$ROOT is inside $outer, a folder of a rethread folder's name too, so the house rules would guard the outer one and not this. Move the clone out of it, then run bin/brain setup again."
+  local held
+  if held="$(marker "$ROOT")"; then
+    info "already set up: $ROOT/$held is there, and was left as it is"
   else
-    # Files that are neither the brain's repository nor its content, which git
-    # ignores, are someone else's: a folder of a brain's name that holds them is
+    # Files that are neither rethread's repository nor its content, which git
+    # ignores, are someone else's: a folder of a rethread folder's name that holds them is
     # a folder someone already keeps, never taken over (#126). Claude Code's own
     # local files (.claude/, CLAUDE.local.md) are the maintainer's, not notes.
     local theirs n=2
@@ -107,19 +115,19 @@ print(brain.INTAKE)' "$ROOT/plugins/second-brain/hooks" "$ROOT")
     theirs="${theirs%%$'\n'*}"
     if [ -n "$theirs" ]; then
       while [ -e "${ROOT%/*}/$base-$n" ]; do n=$((n+1)); done
-      die "$ROOT already holds files that aren't the brain's ('$theirs' among them) and no BRAIN.md, so it may be a folder someone already keeps, and setup won't take it over. Clone the brain into a folder of another name, such as ${ROOT%/*}/$base-$n, and run bin/brain setup there. While this folder keeps a brain's name, the house rules will also refuse Cowork writes in it, until it is renamed out of the pattern ($pattern)."
+      die "$ROOT already holds files that aren't the rethread folder's ('$theirs' among them) and no $MARKERS, so it may be a folder someone already keeps, and setup won't take it over. Clone rethread's repository into a folder of another name, such as ${ROOT%/*}/$base-$n, and run bin/brain setup there. While this folder keeps a rethread folder's name, the house rules will also refuse Cowork writes in it, until it is renamed out of the pattern ($pattern)."
     fi
-    (set -o noclobber; cat > "$ROOT/BRAIN.md" <<EOF
-# This folder is a second brain
+    (set -o noclobber; cat > "$ROOT/RETHREAD.md" <<EOF
+# This folder is a rethread folder
 
-Written by \`bin/brain setup\` on $(date +%Y-%m-%d). A session takes the folder that holds this file for the brain (the \`save\` skill, *Reach*), so keep it here: without it, no session will save or file in this folder. Don't copy it into another folder, which would be taken for this brain too.
+Written by \`bin/brain setup\` on $(date +%Y-%m-%d). A session takes the folder that holds this file for your rethread folder (the \`save\` skill, *Reach*), so keep it here: without it, no session will save or file in this folder. Don't copy it into another folder, which would be taken for this one too.
 EOF
     )
-    info "wrote $ROOT/BRAIN.md: sessions now take this folder for the brain"
+    info "wrote $ROOT/RETHREAD.md: sessions now take this folder for your rethread folder"
   fi
-  # This clone is the brain folder it works on (bin/brain where), unless one is
-  # already set for it. A bridge for a brain set up from a clone, which #126 and
-  # #128 own; a clone the brain is developed in sets another folder.
+  # This clone is the rethread folder it works on (bin/brain where), unless one is
+  # already set for it. A bridge for a rethread folder set up from a clone, which #126 and
+  # #128 own; a clone rethread is developed in sets another folder.
   if [ -z "$(git -C "$ROOT" config --get brain.folder)" ]; then
     git -C "$ROOT" config brain.folder "$ROOT"
     info "bin/brain where now names this folder"
@@ -128,17 +136,17 @@ EOF
   # put first in Context (README.md, Setting up).
   mkdir -p "$ROOT/projects/$intake"
   # The first script copy, as a session makes it before its first script (#121).
-  local copied; copied="$(copy_scripts "$ROOT" "$ROOT")" || die "BRAIN.md is there, but the script copy failed: run bin/brain setup again"
+  local copied; copied="$(copy_scripts "$ROOT" "$ROOT")" || die "the marker is there, but the script copy failed: run bin/brain setup again"
   info "$copied"
-  info "last, check the house rules (the second-brain plugin's hooks) guard this folder: in a new Cowork session of one of its projects, ask it to run touch -c wiki/house-rules-check.md in the second-brain folder. It should be refused, naming the second-brain plugin and its version (README.md, Setting up)."
+  info "last, check the house rules (the rethread plugin's hooks) guard this folder: in a new Cowork session of one of its projects, ask it to run touch -c wiki/house-rules-check.md in the rethread folder. It should be refused, naming the rethread plugin and its version (README.md, Setting up)."
 }
 
-# The shared rules the second-brain plugin carries (#123). Each master is the
+# The shared rules the rethread plugin carries (#123). Each master is the
 # tracked file at the repository's root; the plugin's rules/ holds a byte copy
 # at the same path, and nothing else, so every session can read the rules from
 # the plugin (AGENTS.md, Where the rules are read from). Edit the master, never
 # the copy. --check copies nothing and fails, naming each file, on drift.
-RULES_DIR=plugins/second-brain/rules
+RULES_DIR=plugins/rethread/rules
 rule_masters() {
   git -C "$ROOT" ls-files -- AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md \
     INTAKE.md 'prompts/*.md' 'templates/*'
@@ -149,7 +157,7 @@ copy_rules() {  # copy_rules <dir>: the masters, at their paths, into <dir>
   rule_masters | tr '\n' '\0' | tar --null -cf - -T - | tar -xf - -C "$1"
 }
 cmd_rules() {
-  [ -n "$(rule_masters)" ] || die "no shared rules found: run this in a checkout of the brain's repository"
+  [ -n "$(rule_masters)" ] || die "no shared rules found: run this in a checkout of rethread's repository"
   case "${1:-}" in
     "") copy_rules "$RULES_DIR"; info "copied the shared rules into $RULES_DIR" ;;
     --check)
@@ -164,8 +172,8 @@ cmd_rules() {
 }
 
 # The names what the plugin ships is checked for (#161): the owner's and each of
-# the brain's projects but Intake (bin/leaks.py). A release runs in CI, which has
-# no brain folder, so this stores them as the repository's Actions secret
+# the rethread folder's projects but Intake (bin/leaks.py). A release runs in CI, which has
+# no rethread folder, so this stores them as the repository's Actions secret
 # BRAIN_NAMES, for the tests and the release to read. Run it once, and again after
 # adding a project. It reads them from stdin, so they never reach a log or argv.
 cmd_names() {
@@ -184,18 +192,18 @@ retired() { die "$1 is retired: $2"; }
 
 usage() {
   cat <<'USAGE'
-brain — scripts for the second brain
+brain — scripts for the rethread folder
 
-  bin/brain setup            mark this folder as a brain (BRAIN.md) and copy its scripts, once, after cloning
-  bin/brain where [<folder>] name the brain folder this clone works on (with <folder>: set it first)
-  bin/brain backup           tar snapshot of the brain folder, named for it -> ~/Backups (override: BRAIN_BACKUP_DIR)
-  bin/brain publish          render a browsable HTML view of the brain folder -> its site/
-  bin/brain skills           compare installed copies of the brain's skills with their masters
-  bin/brain rules [--check]  copy the shared rules into the second-brain plugin (--check: say if they drifted)
+  bin/brain setup            mark this folder as a rethread folder (RETHREAD.md) and copy its scripts, once, after cloning
+  bin/brain where [<folder>] name the rethread folder this clone works on (with <folder>: set it first)
+  bin/brain backup           tar snapshot of the rethread folder, named for it -> ~/Backups (override: BRAIN_BACKUP_DIR)
+  bin/brain publish          render a browsable HTML view of the rethread folder -> its site/
+  bin/brain skills           compare installed copies of rethread's skills with their masters
+  bin/brain rules [--check]  copy the shared rules into the rethread plugin (--check: say if they drifted)
   bin/brain names            store the names what the plugin ships is checked for as the Actions secret BRAIN_NAMES
 
 Notes
-  - raw/, wiki/, archive/, sources/, lessons/, OWNER.md, BRAIN.md and the owner's projects are content: they live in the brain folder, never in git. backup is their undo.
+  - raw/, wiki/, archive/, sources/, lessons/, OWNER.md, RETHREAD.md or BRAIN.md and the owner's projects are content: they live in the rethread folder, never in git. backup is their undo.
   - Conclusions and learnings are filed by the session that saved them (AGENTS.md, Filing),
     with python3 scripts/filing; sources by distilling, at the close of a conversation or with /distill.
 USAGE
@@ -203,7 +211,7 @@ USAGE
 
 case "${1:-help}" in
   translate) retired "$1" "the session that saves a conclusion or a learning files it, as AGENTS.md *Filing* says (python3 scripts/filing waiting lists what is waiting)" ;;
-  synthesis|digest) retired "$1" "ask a session of the brain to examine a topic or a project, as AGENTS.md *Examining* says" ;;
+  synthesis|digest) retired "$1" "ask a session of the rethread folder to examine a topic or a project, as AGENTS.md *Examining* says" ;;
   setup)     cmd_setup ;;
   where)     shift; cmd_where "$@" ;;
   backup)    cmd_backup ;;

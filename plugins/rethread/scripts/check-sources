@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Checks that the rethread folder's distilled sources hold to SOURCES.md: each note has a
+title, a kind, a why key, the archived original, and the date the source said
+it (or its capture date, said so), on a date line that says whose claims they
+are; sources/INDEX.md lists each note once, and every index line links a note
+and ends with its date. Prints one line per problem, and exits 1 if there is any.
+A folder with nothing in it yet passes.
+
+  python3 scripts/check-sources          check the rethread folder's sources/
+  python3 scripts/check-sources <dir>    check another sources directory
+"""
+import collections
+import os
+import pathlib
+import re
+import sys
+
+sys.dont_write_bytecode = True  # a copy is compared with the plugin's byte for byte
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import frontmatter  # noqa: E402  rethread's one frontmatter reader
+
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+
+
+def problems_in(d):
+    problems = []
+    DISCLAIMER = "Someone else's claims, not the owner's."
+    iso = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+    index = d / "INDEX.md"
+    lines = []
+    if index.exists():
+        lines = index.read_text(encoding="utf-8").splitlines()
+    else:
+        problems.append("INDEX.md: missing")
+    listed = collections.Counter()
+    for l in lines:
+        for target in re.findall(r"\]\(([^)]+\.md)\)", l):
+            listed[target] += 1
+            if not (d / target).exists():
+                problems.append(f"INDEX.md: link {target} has no note")
+            if not re.search(r"· (said|captured) \d{4}-\d{2}-\d{2}$", l):
+                problems.append(f"INDEX.md: line for {target} doesn't end with its said or captured date")
+    notes = [f for f in sorted(d.glob("*.md")) if f.name != "INDEX.md"]
+    for f in notes:
+        try:
+            fm, body = frontmatter.split(f.read_text(encoding="utf-8"))
+        except frontmatter.FrontmatterError as e:
+            problems.append(f"{f.name}: {e}")
+            continue
+        if fm is None:
+            problems.append(f"{f.name}: no frontmatter block")
+            continue
+        for k in ("title", "kind"):
+            if not fm.get(k):
+                problems.append(f"{f.name}: missing {k}")
+        if "why" not in fm:
+            problems.append(f"{f.name}: missing why")
+        said, captured = fm.get("said", ""), fm.get("captured", "")
+        if not (iso.match(said) or iso.match(captured)):
+            problems.append(f"{f.name}: no said or captured date (YYYY-MM-DD)")
+        # The date line is the first paragraph under the title.
+        paras = [p for p in body.split("\n\n") if p.strip()]
+        date_line = paras[1] if len(paras) > 1 else ""
+        # It opens with the header's own date, so the two can't disagree.
+        want = f"*Said {said}" if iso.match(said) else f"*Captured {captured}"
+        if not date_line.startswith(want):
+            problems.append(f"{f.name}: date line doesn't open with {want}")
+        if DISCLAIMER not in date_line:
+            problems.append(f"{f.name}: date line doesn't say: {DISCLAIMER}")
+        if not fm.get("archived", "").startswith("archive/"):
+            problems.append(f"{f.name}: archived is not a path in archive/")
+        if not body.startswith("# "):
+            problems.append(f"{f.name}: title does not follow the frontmatter")
+        if listed[f.name] != 1:
+            problems.append(f"{f.name}: INDEX.md lists it {listed[f.name]} times")
+    return problems
+
+
+def main(argv):
+    if len(argv) > 2 or (len(argv) == 2 and argv[1].startswith("-")):
+        print(__doc__.strip(), file=sys.stderr)
+        sys.exit(2)
+    d = pathlib.Path(argv[1] if len(argv) == 2 else os.path.join(ROOT, "sources"))
+    if not d.is_dir():
+        print(f"check-sources: no such folder: {d}", file=sys.stderr)
+        sys.exit(2)
+    # Nothing distilled yet is nothing wrong.
+    found = problems_in(d) if any(d.iterdir()) else []
+    for p in found:
+        print(p)
+    sys.exit(1 if found else 0)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

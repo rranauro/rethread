@@ -1,13 +1,13 @@
 # Glossary
 
-The words every role uses for the brain's things. Each one means what it says here and nothing else.
+The words every role uses for the rethread folder's things. Each one means what it says here and nothing else.
 
-**Owner**: The one person a brain serves: whose thinking it keeps, and whose yes its rules ask for. Whoever speaks in a session of the brain is taken to be its owner.
+**Owner**: The one person a rethread folder serves: whose thinking it keeps, and whose yes its rules ask for. Whoever speaks in one of its sessions is taken to be its owner.
 _Avoid_: user (whoever is typing, in any session), client (the owner's customers), the owner's name
 
-**Curator**: A session working on the owner's content for one of the brain's projects, in Cowork or Claude Code.
+**Curator**: A session working on the owner's content for one of the rethread folder's projects, in Cowork or Claude Code.
 
-**Maintainer**: A session changing how the brain runs, in the brain's development repository.
+**Maintainer**: A session changing how rethread runs, in rethread's development repository.
 _Avoid_: "Cowork" or "Claude Code" as names for either role.
 
 **Entry**: One file in `wiki/`, covering one topic, written by filing and never by hand.
@@ -52,19 +52,20 @@ _Avoid_: Cowork code session
 **Client app**: The app and device the owner types into. It never defines a kind of session.
 _Avoid_: client (the owner's customers), surface, platform
 
-**Desktop**: The Claude desktop app, as a client app, on the Mac that holds the brain.
+**Desktop**: The Claude desktop app, as a client app, on the Mac that holds the rethread folder.
 _Avoid_: local (a Cowork session on desktop is not local)
 
 **Host**: Where a session's hooks and its own tools run: the Mac, or Anthropic's cloud.
 _Avoid_: environment, "cloud" as the opposite of desktop
 
-**Reach**: Whether a session can use the brain's content on the Mac: **direct** (it runs there), **bridged** (through the open desktop app, to what the owner has allowed) or **none**.
+**Reach**: Whether a session can use the rethread folder's content on the Mac: **direct** (it runs there), **bridged** (through the open desktop app, to what the owner has allowed) or **none**.
 _Avoid_: access, online, connected
 
 **Carried**: Arrives with the session, reach or not, such as an account skill, a plugin, or a project's Instructions line.
 
-**Reached**: Read from the brain folder, so it needs reach, such as `AGENTS.md`, `prompts/`, or a project's `INSTRUCTIONS.md`.
+**Reached**: Read from the rethread folder, so it needs reach, such as `AGENTS.md`, `prompts/`, or a project's `INSTRUCTIONS.md`.
 
-**Brain folder**: The folder on the owner's Mac that holds one brain. It is named `second-brain` or `second-brain-<suffix>` (`second-brain-studio`, say), chosen by the owner and changeable within that pattern, may be anywhere, and is known by the `BRAIN.md` that setup writes at its top, not by its name or its `AGENTS.md`.
+**Rethread folder**: The folder on the owner's Mac that holds their rethread content. It is named `rethread` or `rethread-<suffix>` (`rethread-studio`, say), or, set up before the rename, `second-brain` or `second-brain-<suffix>`. The owner chooses the name, and may change it within those patterns. It may be anywhere, and it is known by the `RETHREAD.md` or `BRAIN.md` at its top, which setup writes, not by its name or its `AGENTS.md`.
+_Avoid_: the brain, brain folder, second brain (positioning only, never the folder's name)
 
-**Release**: The commit on `main` that sets the `second-brain` plugin's next version after a change to the plugin has merged. Only the release workflow makes one; a PR never sets the version.
+**Release**: The commit on `main` that sets the `rethread` plugin's next version after a change to the plugin has merged. Only the release workflow makes one; a PR never sets the version.
