@@ -231,6 +231,40 @@ else case "$out" in *"plugins/rethread/scripts/VERSION 1.0.0"*) pass "--stamps c
   *) fail "--stamps checks each plugin against its own plugin.json" "$out" ;; esac; fi
 ga checkout -q -- "$RP/scripts/VERSION"
 
+# A new add-on ships on its merge, though its first manifest releases nothing: it
+# is checked for what ships and for its stamps as a release would be.
+arelease >/dev/null  # release what waits, so the new add-on is all that is left
+ga checkout -q -b add-reel main
+mkdir -p "$A/add-ons/reel/.claude-plugin" "$A/add-ons/reel/skills/reel"
+printf '{\n  "name": "reel",\n  "version": "1.0.0"\n}\n' > "$A/add-ons/reel/.claude-plugin/plugin.json"
+printf -- '---\nname: reel\n---\n\nThis is version 1.0.0. As Examplia said.\n' > "$A/add-ons/reel/skills/reel/SKILL.md"
+python3 -I - "$A/.claude-plugin/marketplace.json" <<'EOF'
+import json, sys
+m = json.load(open(sys.argv[1])); m["plugins"].append({"name": "reel", "source": "./add-ons/reel"})
+open(sys.argv[1], "w").write(json.dumps(m))
+EOF
+ga add -A && ga commit -qm add-reel && ga checkout -q main && ga merge -q --no-ff -m "Merge add-reel" add-reel
+out="$(arelease)"; status=$?
+if [ "$status" != 0 ] && [[ "$out" == *"add-ons/reel/skills/reel/SKILL.md:5"* ]]; then
+  pass "a new add-on that names the owner is refused on the run after its merge"
+else fail "a new add-on that names the owner is refused on the run after its merge" "$status: $out"; fi
+printf -- '---\nname: reel\n---\n\nThis is version 1.0.0.\n' > "$A/add-ons/reel/skills/reel/SKILL.md"; ga commit -qam "reel unleak"
+arelease >/dev/null
+ga checkout -q -b add-spool main
+mkdir -p "$A/add-ons/spool/.claude-plugin" "$A/add-ons/spool/skills/spool"
+printf '{\n  "name": "spool",\n  "version": "1.0.0"\n}\n' > "$A/add-ons/spool/.claude-plugin/plugin.json"
+printf -- '---\nname: spool\n---\n\nThis is version 1.2.0.\n' > "$A/add-ons/spool/skills/spool/SKILL.md"
+python3 -I - "$A/.claude-plugin/marketplace.json" <<'EOF'
+import json, sys
+m = json.load(open(sys.argv[1])); m["plugins"].append({"name": "spool", "source": "./add-ons/spool"})
+open(sys.argv[1], "w").write(json.dumps(m))
+EOF
+ga add -A && ga commit -qm add-spool && ga checkout -q main && ga merge -q --no-ff -m "Merge add-spool" add-spool
+before="$(ga rev-list --count HEAD)"; out="$(arelease)"; status=$?
+if [ "$status" != 0 ] && [ "$(ga rev-list --count HEAD)" = "$before" ] && [[ "$out" == *"add-ons/spool/skills/spool/SKILL.md 1.2.0"* ]]; then
+  pass "a new add-on whose stamps disagree is refused, and nothing is written"
+else fail "a new add-on whose stamps disagree is refused, and nothing is written" "$status: $out"; fi
+
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it
 # (#155), so the checkout carries the key and the token only reads. The key is a

@@ -45,6 +45,22 @@ PY
 if [ -z "$layout" ]; then pass "each add-on is a plugin of its own under add-ons/, with its skills, and no hooks or rules"
 else fail "each add-on is a plugin of its own under add-ons/, with its skills, and no hooks or rules" "$layout"; fi
 
+nameless="$(python3 -I - "$REPO" <<'PY' 2>&1
+import json, pathlib, sys, tempfile
+sys.path.insert(0, sys.argv[1] + "/bin")
+import listing
+with tempfile.TemporaryDirectory() as d:
+    (pathlib.Path(d) / ".claude-plugin").mkdir()
+    (pathlib.Path(d) / listing.LISTING).write_text(json.dumps({"plugins": [{"source": "./add-ons/x"}]}))
+    try:
+        listing.plugins(d)
+    except ValueError as e:
+        print("refused" if "add-ons/x" in str(e) else e)
+PY
+)"
+if [ "$nameless" = refused ]; then pass "a listed plugin with no name is an error, not a plugin with an empty one"
+else fail "a listed plugin with no name is an error, not a plugin with an empty one" "${nameless:-accepted}"; fi
+
 # --- Rethread's own plugin names no add-on ---------------------------------------------
 # By its plugin's name or a skill's, as a whole word, anywhere in Rethread's folder:
 # its skills, its hooks, and its copy of the shared rules.

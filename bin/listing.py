@@ -25,8 +25,13 @@ def plugins(top):
     if not file.is_file():
         return list(DEFAULT)
     listed = json.loads(file.read_text(encoding="utf-8")).get("plugins") or []
-    found = [(p.get("name", ""), str(pathlib.PurePosixPath(p["source"].removeprefix("./"))))
-             for p in listed if isinstance(p.get("source"), str)]
+    found = []
+    for p in listed:
+        if not isinstance(p.get("source"), str):
+            continue  # not a folder in this repository
+        if not isinstance(p.get("name"), str) or not p["name"]:
+            raise ValueError(f"{LISTING} lists {p['source']} with no name, so nothing can tell its copies apart")
+        found.append((p["name"], str(pathlib.PurePosixPath(p["source"].removeprefix("./")))))
     return sorted(found, key=lambda p: p[0] != RETHREAD)
 
 

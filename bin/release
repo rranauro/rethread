@@ -117,28 +117,41 @@ def named(wrong):
 
 
 def changed(p):
-    """Whether p changed since its last release, and that release's version."""
+    """Whether p changed since its last release, whether that release is its first
+    manifest (an add-on's, added with no earlier version), and that version."""
     last, was = last_release(p)
-    return git("diff", "--quiet", last, "HEAD", "--", p.folder, check=False).returncode != 0, was
+    first = version_at(f"{last}^", p.meta) is None
+    return git("diff", "--quiet", last, "HEAD", "--", p.folder, check=False).returncode != 0, first, was
 
 
 def release(top):
     branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     if branch != "main":
         sys.exit(f"release: only on main, and this is {branch}. A PR leaves the version alone.")
-    due = []
+    due, first = [], []
     for p in listed(top):
-        moved, was = changed(p)
+        moved, new, was = changed(p)
         if moved:
             due.append(p)
         else:
             print(f"nothing to release for {p.name}: it hasn't changed since {was}")
-    if not due:
+            if new:
+                first.append((p, was))
+    # A plugin still at its first manifest shipped on its merge with no release of
+    # its own, so each run checks it as a release would (#5), until its next one.
+    if not due and not first:
         return
     # Every owner gets what ships, so nothing of the developer's may (#161).
     refused = leaks.refusal(top)
     if refused:
         sys.exit(f"release: nothing was released, because {refused}")
+    for p, was in first:
+        wrong = off(stamps(p, read(top, p)), was)
+        if wrong:
+            sys.exit(f"release: nothing was released, because {p.name}'s first release, {was}, "
+                     f"isn't what these state: {named(wrong)}")
+    if not due:
+        return
     written, done = {}, []
     for p in due:
         files = read(top, p)
@@ -158,7 +171,8 @@ def release(top):
     for f, text in written.items():
         (top / f).write_text(text)
     git("add", "--", *written)
-    git("commit", "-q", "-m", f"Release {', and '.join(f'the {n} plugin as {new}' for n, _, new in done)}\n\n"
+    parts = [f"the {n} plugin as {new}" for n, _, new in done]
+    git("commit", "-q", "-m", f"Release {', '.join(parts[:-1]) + ', and ' if parts[1:] else ''}{parts[-1]}\n\n"
         "Set by bin/release after a change to each merged (#136, #5). "
         + " ".join(f"{n} was {old}." for n, old, _ in done) + "\n\n"
         "Affects both roles: every skill each released plugin carries states its new version.")

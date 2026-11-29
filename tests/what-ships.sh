@@ -46,7 +46,7 @@ cp "$REPO/bin/brain" "$REPO/bin/leaks.py" "$REPO/bin/listing.py" "$M/bin/"
 cp "$REPO/$P/hooks/brain.py" "$REPO/$P/hooks/brain-names" "$M/$P/hooks/"
 printf 'Intake.\n' > "$M/$P/rules/projects/intake/INSTRUCTIONS.md"
 printf '{\n  "name": "p",\n  "author": {\n    "name": "Examplia Ownerby"\n  }\n}\n' > "$M/$P/.claude-plugin/plugin.json"
-printf '{\n  "owner": {"name": "Examplia Ownerby"},\n  "plugins": [{"author": {"name": "Examplia"}, "source": "./%s"}]\n}\n' "$P" > "$M/.claude-plugin/marketplace.json"
+printf '{\n  "owner": {"name": "Examplia Ownerby"},\n  "plugins": [{"name": "rethread", "author": {"name": "Examplia"}, "source": "./%s"}]\n}\n' "$P" > "$M/.claude-plugin/marketplace.json"
 printf 'The owner says so.\n' > "$M/README.md"
 git -C "$M" init -q && git -C "$M" add -A && git -C "$M" commit -qm start && git -C "$M" worktree add -q "$W" -b work
 printf '# a rethread folder\n' > "$B/BRAIN.md"
@@ -81,7 +81,7 @@ in_file "the marketplace listing is checked, but for who made it" .claude-plugin
   '{\n  "owner": {"name": "Examplia"},\n  "description": "For Examplia."\n}\n' 'named .claude-plugin/marketplace.json:3'
 in_file "what doesn't ship isn't checked" docs/x.md 'Examplia at /Users/examplia/x.\n' ''
 # Every plugin the listing names ships, an add-on's as much as Rethread's (#5).
-printf '{\n  "plugins": [{"source": "./%s"}, {"name": "clip", "source": "./add-ons/clip"}]\n}\n' "$P" > "$W/.claude-plugin/marketplace.json"
+printf '{\n  "plugins": [{"name": "rethread", "source": "./%s"}, {"name": "clip", "source": "./add-ons/clip"}]\n}\n' "$P" > "$W/.claude-plugin/marketplace.json"
 in_file "an add-on the marketplace lists is checked too" add-ons/clip/skills/clip/SKILL.md 'For Acme Shop.\n' "named add-ons/clip/skills/clip/SKILL.md:1"
 in_file "an add-on's home folders are checked too" add-ons/clip/x.md 'cd /Users/someone/dev\n' "home add-ons/clip/x.md:1"
 git -C "$W" checkout -q -- .claude-plugin/marketplace.json

@@ -13,7 +13,7 @@ This is version 1.0.0.
 
 ## Needs Rethread
 
-This skill needs Rethread, the `rethread` plugin, installed beside it. Before anything else, check that its rules are there: in Cowork, that `/mnt/skills/plugin-files/rethread/rules/AGENTS.md` can be read; in Claude Code, that this session carries the `curate` skill. Where they aren't, tell the owner: "Making a video needs Rethread, the plugin that keeps your second brain. Install it from the same marketplace as this one, then start a new session." Then do nothing else: read nothing, write nothing, and make no part of the video.
+This skill needs Rethread, the `rethread` plugin, installed beside it. Before anything else, check that its rules are there: in Cowork, that `/mnt/skills/plugin-files/rethread/rules/AGENTS.md` can be read; in Claude Code, that this session carries the `rethread` plugin's `curate` skill. Where they aren't, tell the owner: "Making a video needs Rethread, the plugin that keeps your second brain. Install it from the same marketplace as this one, then start a new session." Then do nothing else: read nothing, write nothing, and make no part of the video.
 
 ## Where this applies
 
