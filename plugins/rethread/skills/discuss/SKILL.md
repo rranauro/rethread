@@ -7,7 +7,7 @@ description: Talk a saved source through with the owner, with what the wiki in t
 
 How a saved source is talked through, in any session of the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below). Paths below are relative to it. `GLOSSARY.md` there says what a source, a conclusion and a learning are.
 
-This is version 1.29.0.
+This is version 1.30.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
