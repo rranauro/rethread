@@ -20,10 +20,11 @@ info() { printf '\033[36m==>\033[0m %s\n' "$*"; }
 # marker, the file a session takes the folder by (the save skill, Reach):
 # RETHREAD.md, which setup writes, or BRAIN.md, which a folder set up before the
 # rename holds (#6).
-MARKERS="RETHREAD.md or BRAIN.md"
+MARKER_FILES=(RETHREAD.md BRAIN.md)
+MARKERS="${MARKER_FILES[0]} or ${MARKER_FILES[1]}"
 SET_IT="run bin/brain where <folder>, with the folder that holds your rethread folder's $MARKERS"
 marker() {  # marker <folder>: prints the marker it holds, or fails
-  local m; for m in RETHREAD.md BRAIN.md; do [ -f "$1/$m" ] && { printf '%s\n' "$m"; return; }; done; return 1
+  local m; for m in "${MARKER_FILES[@]}"; do [ -f "$1/$m" ] && { printf '%s\n' "$m"; return; }; done; return 1
 }
 brain_folder() {  # prints the folder, or says why there is none and fails
   local set; set="$(git -C "$ROOT" config --get brain.folder 2>/dev/null)" || true

@@ -31,7 +31,7 @@ if [ "$found" = "SKILL.md:4 README.md:1 README.md:2" ]; then pass "the check fin
 else fail "the check finds the old words and spares a skill's description" "found: $found"; fi
 
 P="$REPO/plugins/rethread"
-files=("$REPO/README.md" "$P/hooks/README.md")
+files=("$REPO/README.md")
 while IFS= read -r f; do files+=("$f"); done < <(find "$P/rules" "$P/skills" "$P/hooks" -type f \( -name '*.md' -o -name '*.py' \) | sort)
 [ "${#files[@]}" -gt 20 ] && pass "it reads the rules, skills, hooks and README (${#files[@]} files)" || fail "it reads the rules, skills, hooks and README" "only ${#files[@]} files"
 left="$(unsaid "${files[@]}" | sed "s#^$REPO/##")"

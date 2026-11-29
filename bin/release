@@ -31,7 +31,8 @@ PLUGIN = "plugins/rethread"
 META = f"{PLUGIN}/.claude-plugin/plugin.json"
 VERSION = f"{PLUGIN}/scripts/VERSION"
 # Where plugin.json was before the plugin's folder moved (#6), so the version
-# history before the move is still read.
+# history before the move is still read. Only last_release needs it, and only
+# until a release has set a version at META: drop it after the first one.
 METAS = (META, "plugins/second-brain/.claude-plugin/plugin.json")
 STAMP_LINE = re.compile(r"This is version (\d+\.\d+\.\d+)")
 TOP = pathlib.Path(__file__).resolve().parent.parent
