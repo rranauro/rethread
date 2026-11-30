@@ -111,8 +111,8 @@ under AGENTS.md "in Claude Code a backup stands in for the house rules" "For the
 under AGENTS.md "a session in the development repository is still the maintainer" "Two roles" "A session in rethread's development repository is the maintainer"
 
 # --- the plugin's list of skills names it ------------------------------------------
-has skills/README.md "skills/README.md lists curate" "\`examine\`, \`curate\` and \`setup\`"
-has DEVELOPING.md "DEVELOPING.md lists curate" "\`examine\`, \`curate\` and \`setup\`"
+has skills/README.md "skills/README.md lists curate" "\`examine\`, \`curate\`, \`read-first\` and \`setup\`"
+has DEVELOPING.md "DEVELOPING.md lists curate" "\`examine\`, \`curate\`, \`read-first\` and \`setup\`"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

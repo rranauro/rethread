@@ -9,7 +9,7 @@ How a folder on the owner's Mac becomes their rethread folder, the folder the `s
 
 This is version 1.34.0.
 
-**Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `hooks/` is the plugin's own, beside `rules/`. Every other path below is the folder being set up.
+**Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike (on a cloud host that is `/mnt/skills/plugin-files/rethread/rules/`). A path under `hooks/` is the plugin's own, beside `rules/`. Every other path below is the folder being set up.
 
 ## Where this applies
 

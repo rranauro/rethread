@@ -21,7 +21,7 @@ The shared rules are this file, `GLOSSARY.md`, `README.md`, `WIKI.md`, `SOURCES.
 
 There is one kind of install: an owner's rethread folder, wherever it is on the Mac. The repository is where rethread is developed and holds no content. A Claude Code session finds the rethread folder; it never is one. Where it can't find one, it tells the owner so, and reads or writes no content.
 
-- **A Cowork session** reads them from the plugin's copy, `/mnt/skills/plugin-files/rethread/rules/`, from the desktop or the phone alike.
+- **A Cowork session** reads them from the plugin's `rules/`, beside its skills, from the desktop or the phone alike, and on either host (`GLOSSARY.md` *Host*). Its project's Instructions send it to the plugin's `read-first` skill, which finds them two folders up from its own folder: on a cloud host that is `/mnt/skills/plugin-files/rethread/rules/`, and on a Mac host somewhere else, which only the skill's folder says.
 - **A Claude Code session** reads them from the plugin's `rules/`, beside its skills. In rethread's own repository it reads the repository's masters instead, since they are what it is changing.
 - **A shared rule is never missing from an install** because the rethread folder has none: read it where the bullets above say, never in the rethread folder.
 - **A path to a rule** (`prompts/translate.md`, `prompts/adding-a-project.md`) is read there. Everything else stays at the rethread folder: the owner's content (`raw/`, `wiki/`, `sources/`, `archive/`, `lessons/`, `projects/<name>/` and the rest) and the scripts. A path under `plugins/rethread/` is the plugin's own, beside `rules/`.

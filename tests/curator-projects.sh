@@ -58,8 +58,12 @@ has "$recipe" "the recipe says a backup is the undo for the whole folder" "a bac
 has AGENTS.md "the hard rules count a project's instructions as content" "and every project's folder) is gitignored"
 
 # --- one Instructions line for every project (#22) -----------------------------
-line='Before anything else, read AGENTS.md in the rethread plugin'"'"'s rules, at /mnt/skills/plugin-files/rethread/rules/AGENTS.md, then INSTRUCTIONS.md and content/README.md in this project'"'"'s own folder (the first one in Context), and follow them. If that AGENTS.md isn'"'"'t there, say the rethread plugin isn'"'"'t installed, and stop.'
+line='Before anything else, use the rethread plugin'"'"'s `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn'"'"'t installed, and stop.'
 has "$recipe" "the recipe gives the one Instructions line every project shares" "$line"
+# --- a project carrying the line that named the cloud's path is told what to paste (#27) ---
+has "$recipe" "the recipe says a project carrying the earlier line gets the new one pasted over it" \
+  "A project whose Instructions name \`/mnt/skills/plugin-files/rethread/rules/AGENTS.md\`"
+has "$recipe" "and checks it again afterwards" "then check it as step 9 says"
 lacks "$recipe" "the recipe's Instructions line names no project folder" \
   "then projects/<name>/INSTRUCTIONS.md"
 lacks "$recipe" "the recipe no longer fills a folder name into the Instructions line" \

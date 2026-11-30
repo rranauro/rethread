@@ -128,35 +128,61 @@ else fail "every rule a skill or a carried rule names is carried" "$missing"; fi
 section="$(awk '$0=="## Where the rules are read from"{on=1;next} on&&/^## /{exit} on' "$REPO/AGENTS.md")"
 if [ -n "$section" ]; then pass "AGENTS.md says where the rules are read from"
 else fail "AGENTS.md says where the rules are read from" "no ## Where the rules are read from"; fi
-for want in "$COWORK" "plugins/rethread/rules/" "repository" "rethread folder"; do
+for want in "read-first" "on either host" "plugins/rethread/rules/" "repository" "rethread folder"; do
   if grep -qF -- "$want" <<<"$section"; then pass "AGENTS.md's section names $want"
   else fail "AGENTS.md's section names $want" "not in ## Where the rules are read from"; fi
 done
-
+# A Cowork session's host may be the cloud or the Mac (#27), and only the cloud has
+# $COWORK. Every host names a skill's own folder, so a skill finds the rules two
+# folders up from it, and the cloud's path is only what that is there.
+old="in Cowork at \`$COWORK\`"
+way="two folders up from this skill's folder, in Cowork on either host and in Claude Code alike"
 while IFS= read -r f; do
-  if grep -qF -- "$COWORK" "$REPO/$f" && grep -qF "Claude Code" "$REPO/$f"; then
-    pass "$f says where the rules are read from, in Cowork and in Claude Code"
-  else fail "$f says where the rules are read from, in Cowork and in Claude Code" "no $COWORK, or no Claude Code"; fi
+  if grep -qF -- "$way" "$REPO/$f" && grep -qF -- "$COWORK" "$REPO/$f"; then
+    pass "$f finds the rules from its own folder, on either host"
+  else fail "$f finds the rules from its own folder, on either host" "no: $way, or no $COWORK as the cloud's"; fi
+done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md')
+while IFS= read -r f; do
+  if grep -qF -- "$old" "$REPO/$f"; then fail "$f no longer sends Cowork to the cloud's path alone" "it says: $old"
+  else pass "$f no longer sends Cowork to the cloud's path alone"; fi
 done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md' 'add-ons/*/skills/*/SKILL.md' \
-           INTAKE.md templates/project-INSTRUCTIONS.md)
+           AGENTS.md INTAKE.md templates/project-INSTRUCTIONS.md)
+for f in INTAKE.md templates/project-INSTRUCTIONS.md; do
+  if grep -qF "read-first" "$REPO/$f" && grep -qF "Claude Code" "$REPO/$f"; then
+    pass "$f says where the rules are read from, in Cowork on either host and in Claude Code"
+  else fail "$f says where the rules are read from, in Cowork on either host and in Claude Code" "no read-first, or no Claude Code"; fi
+done
+
+# --- the read-first skill: what a project's Instructions line sends a session to (#27) ---
+RF="$REPO/plugins/rethread/skills/read-first/SKILL.md"
+if [ -f "$RF" ]; then pass "the plugin carries the read-first skill"
+else fail "the plugin carries the read-first skill" "no $RF"; fi
+for want in "two folders up from this skill's folder" "$COWORK" "INSTRUCTIONS.md" "content/README.md" "the first one in Context" "on either host"; do
+  if grep -qF -- "$want" "$RF" 2>/dev/null; then pass "read-first says: $want"
+  else fail "read-first says: $want" "not in $RF"; fi
+done
+
 # A session of the rethread folder is one whose instructions send it to the rethread folder's AGENTS.md
 # (#167), a Cowork project's or, in Claude Code, curate's (#170): each skill says so
 # in the same words, but setup, which runs only where no rethread folder is set up yet, and
-# curate, which is what sends a Claude Code session there.
+# curate and read-first, which are what send a Claude Code session and a Cowork one there.
 inbrain="- **In the rethread folder:** a session whose instructions send it to the rethread folder's \`AGENTS.md\`, as a Cowork project's do, and as the \`curate\` skill's do in Claude Code"
 while IFS= read -r f; do
   if grep -qF -- "$inbrain" "$REPO/$f"; then pass "$f says a session of the rethread folder is one sent to its AGENTS.md"
   else fail "$f says a session of the rethread folder is one sent to its AGENTS.md" "no: $inbrain"; fi
-done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md' 'add-ons/*/skills/*/SKILL.md' | grep -vE '/(setup|curate)/')
+done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md' 'add-ons/*/skills/*/SKILL.md' | grep -vE '/(setup|curate|read-first)/')
 # A maintainer skill runs only in the repository, so it names only the masters.
 while IFS= read -r f; do
   if grep -qF "repository's masters" "$REPO/$f"; then pass "$f says it reads the repository's masters"
   else fail "$f says it reads the repository's masters" "no \"repository's masters\""; fi
 done < <(git -C "$REPO" ls-files -- '.claude/skills/*/SKILL.md')
 
-line="$(grep -F '> Before anything else' "$REPO/prompts/adding-a-project.md")"
-if grep -qF -- "${COWORK}AGENTS.md" <<<"$line"; then pass "a new project's read-first line names the plugin's AGENTS.md"
-else fail "a new project's read-first line names the plugin's AGENTS.md" "${line:-no read-first line}"; fi
+line="$(grep -F '> Before anything else' "$REPO/prompts/adding-a-project.md" | head -1)"
+if grep -qF -- "\`read-first\` skill" <<<"$line" && grep -qF "isn't installed" <<<"$line"; then
+  pass "a new project's read-first line sends it to the plugin's read-first skill"
+else fail "a new project's read-first line sends it to the plugin's read-first skill" "${line:-no read-first line}"; fi
+if grep -qF -- "/mnt/" <<<"$line"; then fail "a new project's read-first line names no path only one host has" "$line"
+else pass "a new project's read-first line names no path only one host has"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "plugin rules: every check passed"; exit 0; fi

@@ -23,7 +23,7 @@ If a conversation is really about an existing project, say so and suggest contin
 
 ## Reading
 
-The rules every project shares, `AGENTS.md` first, come with the `rethread` plugin: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, in Claude Code in the plugin's `rules/`, or the repository's own in rethread's repository. Intake's `content/` is in the rethread folder.
+The rules every project shares, `AGENTS.md` first, come with the `rethread` plugin, in its `rules/`: in Cowork, on either host, where the `read-first` skill read them, in Claude Code where the `curate` skill did, or the repository's own in rethread's repository. Intake's `content/` is in the rethread folder.
 
 A claim about a Claude feature from six months ago may no longer be true.
 

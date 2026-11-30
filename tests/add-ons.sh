@@ -84,10 +84,10 @@ while read -r name folder; do
   for f in "$REPO/$folder"/skills/*/SKILL.md; do
     rel="${f#"$REPO"/}"
     rules="$(grep -F '**Where its rules are read from.**' "$f")"
-    case "$rules" in *"$COWORK"*curate*) pass "$rel reads Rethread's rules, in Cowork and as curate did in Claude Code" ;;
-      *) fail "$rel reads Rethread's rules, in Cowork and as curate did in Claude Code" "${rules:-no **Where its rules are read from.**}" ;; esac
+    case "$rules" in *read-first*"$COWORK"*curate*) pass "$rel reads Rethread's rules where read-first did in Cowork, and as curate did in Claude Code" ;;
+      *) fail "$rel reads Rethread's rules where read-first did in Cowork, and as curate did in Claude Code" "${rules:-no **Where its rules are read from.**}" ;; esac
     needs="$(awk '$0=="## Needs Rethread"{on=1;next} on&&/^## /{exit} on' "$f")"
-    for want in "needs Rethread" "do nothing else"; do
+    for want in "needs Rethread" "do nothing else" "carries the \`rethread\` plugin's \`read-first\` skill"; do
       if grep -qF -- "$want" <<<"$needs"; then pass "$rel, where Rethread isn't there, says: $want"
       else fail "$rel, where Rethread isn't there, says: $want" "not under '## Needs Rethread'"; fi
     done
