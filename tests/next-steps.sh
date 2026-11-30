@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Checks that a next step the owner settles stays open until they close it (#34): the
 # rule is stated once in AGENTS.md, with both item formats and the marked
-# suggestion block, and each role that writes a README points at it.
+# suggestion block, and each role that writes a README points at it. And that it
+# has one definition, in GLOSSARY.md, close offers what the owner only wants to look
+# into, and scripts/next-steps lists every open step across the projects (#17).
 # Intake's closing offer is checked in tests/intake-offer.sh.
 #
 #   tests/next-steps.sh
@@ -52,6 +54,83 @@ has $examine "a step examine suggests is the owner's to take up" "only if the ow
 has prompts/translate.md "translate points at it" "*$rule*"
 has prompts/translate.md "translate files a next_step conclusion" "next_step:"
 has plugins/rethread/skills/save/SKILL.md "capture documents the next_step line" "next_step:"
+
+# --- one definition, in the glossary (#17) ----------------------------------------
+has GLOSSARY.md "the glossary defines a next step" "**Next step**: Something the owner said they want to do or look into"
+says "$section" "AGENTS.md, $rule" "the rule takes its definition from the glossary" '*Next step* (`GLOSSARY.md`)'
+case "$section" in
+  *"committed the owner to do"*) fail "the rule defines no second next step" "AGENTS.md, $rule still says: committed the owner to do" ;;
+  *) pass "the rule defines no second next step" ;;
+esac
+says "$section" "AGENTS.md, $rule" "work in another repo stays a ticket" "Work in another repo is a ticket there"
+
+# --- close offers what the owner only wants to look into (#17) ---------------------
+close=plugins/rethread/skills/close/SKILL.md
+has $close "close offers an action the owner hasn't turned down" "an action the conversation raised that the owner hasn't turned down"
+has $close "close offers one they never committed to" "never committed to"
+has $close "a summary's closing suggestion counts" "closing suggestion"
+has $close "it becomes a step only on their yes, in the project they choose" "the project they choose"
+
+# --- the listing (#17) --------------------------------------------------------------
+says "$section" "AGENTS.md, $rule" "the rule names the listing" "python3 scripts/next-steps open"
+scripts="$(sed -n '/^## Scripts/,/^## /p' <<<"$agents")"
+says "$scripts" "AGENTS.md, Scripts" "Scripts names the listing" '`next-steps`'
+
+B="$(mktemp -d)"
+trap 'rm -rf "$B"' EXIT
+bash "$REPO/plugins/rethread/scripts/copy-scripts" "$B" >/dev/null
+run() { out="$(cd "$B" && python3 scripts/next-steps "$@" 2>&1)"; status=$?; }
+is() { # is <label> <expected> <actual>
+  if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "expected:
+$2
+     got:
+$3"; fi
+}
+
+out="$(cd "$B" && python3 scripts/next-steps open 2>/dev/null)"; status=$?
+is "no projects/ is not a failure, and lists nothing" "0:" "$status:$out"
+
+readme() { # readme <project> <text of its Next section>
+  mkdir -p "$B/projects/$1/content"
+  printf '# %s\n\n## Current state\n\n- **Opened 2026-01-01** — not under Next, so not a step\n\n## Next\n\n%s\n## Done or dropped\n\n- **Opened 2026-01-02, done 2026-01-03** — a closed one\n' "$1" "$2" \
+    > "$B/projects/$1/content/README.md"
+}
+readme alpha '<!-- Next and Done or dropped: see AGENTS.md "Next steps". -->
+
+- **Opened 2026-11-10** — try the save skill
+  on a link
+- **Opened 2026-11-02** – read the pricing chapter
+Pick the first question to settle
+
+> **Suggested by translate 2026-11-20, not settled by the owner:** revisit the
+> outline once the draft is in.
+'
+readme beta '_nothing yet_
+'
+readme gamma '- **Opened 2026-11-05** - compare the two plans
+- Request the figures (no date)
+'
+mkdir -p "$B/projects/delta"   # half set up: no README yet
+# Everything is dated in the past, so anything the listing writes is newer than the mark.
+mark="$(mktemp)"
+find "$B" -exec touch -t 202001010000 {} +
+run open
+written="$(cd "$B" && find . -newer "$mark" -print)"
+rm -f "$mark"
+is "every open step from every project, with its project and opened date, oldest first" \
+"2026-11-02  alpha  read the pricing chapter
+2026-11-05  gamma  compare the two plans
+2026-11-10  alpha  try the save skill on a link
+
+Under Next but not readable as a step, so not listed:
+alpha  projects/alpha/content/README.md:14  Pick the first question to settle
+gamma  projects/gamma/content/README.md:10  - Request the figures (no date)" "$out"
+[ "$status" -eq 0 ] && pass "listing exits 0" || fail "listing exits 0" "exit $status"
+case "$out" in *"Suggested by translate"*|*"revisit the"*|*"outline once"*) fail "a translate suggestion is never listed as a step" "$out" ;;
+  *) pass "a translate suggestion is never listed as a step" ;; esac
+is "getting the list writes nothing" "" "$written"
+run nonsense
+[ "$status" -ne 0 ] && pass "an unknown command is refused" || fail "an unknown command is refused" "$out"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }
