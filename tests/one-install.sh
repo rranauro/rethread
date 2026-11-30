@@ -78,6 +78,24 @@ if [ -z "$offers" ]; then pass "nothing a session reading the shared rules reads
 else fail "nothing a session reading the shared rules reads offers /distill" "$offers"; fi
 has "close distils in every session" "$(<"$REPO/prompts/distill.md")" "the close of a conversation (the \`close\` skill)"
 
+# --- where a rule is read from (#16) --------------------------------------------------
+# A session that looked for a prompt in the rethread folder, found none, and said
+# the install lacked it, then passed that off as "can't run the helpers".
+where="$(sed -n '/^## Where the rules are read from/,/^## /p' <<<"$agents")"
+has "a shared rule is never missing because the rethread folder has none" "$where" \
+  "**A shared rule is never missing from an install.**"
+has "a shared rule is read at the plugin's copy, never looked for in the rethread folder" "$where" \
+  "never tell the owner one isn't there because the rethread folder has none: read it at the plugin's copy."
+filing="$(sed -n '/^## Filing/,/^## /p' <<<"$agents")"
+has "a skipped filing tells the owner the true reason" "$filing" \
+  "tell the owner what is waiting and why: that you can't run the scripts."
+has "a rule not found is never the reason to skip" "$filing" \
+  "a rule you didn't find is read at the plugin's copy (*Where the rules are read from*), never a reason to skip."
+# The hooks' code may name a function helper; what a session reads as a rule may not.
+helpers="$(cd "$REPO" && grep -niwE 'helpers?' $(printf '%s\n' "${readers[@]}" | grep '\.md$'))"
+if [ -z "$helpers" ]; then pass "no rule, prompt or skill says \"helpers\": they say the scripts"
+else fail "no rule, prompt or skill says \"helpers\": they say the scripts" "$helpers"; fi
+
 echo
 if [ "$fails" -eq 0 ]; then echo "all passed"; exit 0; fi
 echo "$fails failed"
