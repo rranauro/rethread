@@ -61,7 +61,7 @@ There is one kind of install: an owner's rethread folder, wherever it is on the 
 
 ## Scripts
 
-The scripts a session runs against content (`filing`, `archive-file`, `lessons`, `slugify`, `backup`, `check-wiki` and `check-sources`) ship in the `rethread` plugin's `scripts/`, and run from a copy of it, the rethread folder's own `scripts/` (decided 2026-11-27, #121). Run each from the rethread folder through its interpreter, as these instructions write it: `python3 scripts/<name>` for `filing`, `lessons`, `check-wiki` and `check-sources`, and `bash scripts/<name>` for the rest. A file a Cowork session writes has no execute bit, so a script run by its name alone may not start.
+The scripts a session runs against content (`filing`, `archive-file`, `lessons`, `slugify`, `backup`, `check-wiki`, `check-sources` and `check-captures`) ship in the `rethread` plugin's `scripts/`, and run from a copy of it, the rethread folder's own `scripts/` (decided 2026-11-27, #121). Run each from the rethread folder through its interpreter, as these instructions write it: `python3 scripts/<name>` for `filing`, `lessons`, `check-wiki`, `check-sources` and `check-captures`, and `bash scripts/<name>` for the rest. A file a Cowork session writes has no execute bit, so a script run by its name alone may not start.
 
 **Before the first script you run in a session,** curator or maintainer, check the copy is the plugin's. The plugin's folder is `/mnt/skills/plugin-files/rethread/` in Cowork, in the session's cloud workspace, and in Claude Code the folder that holds the plugin's `rules/`.
 

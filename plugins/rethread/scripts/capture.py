@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """The capture rules, as the save skill writes them: what a capture file in raw/ must hold.
 
-The plugin checks one file as a Cowork session saves it, and tests/capture.sh
-every file in a folder, so there is one copy of the rules, kept here because a
-hook can read nothing outside its plugin.
+One copy of them, in the plugin's scripts/ (#14): the house rules check one file
+with them as a session saves it, and scripts/check-captures every file in a
+folder, from the rethread folder's copy, where the house rules couldn't.
 
-  capture.py <dir>    prints one line per problem in that folder's capture files
   capture.py --kinds  prints every kind of source, as tests/capture.sh reads them
 """
 import pathlib
@@ -116,15 +115,16 @@ def was_saved(folder, name):
         r.split("\t")[-1] == name for r in rows)
 
 
+def in_folder(folder):
+    """One line per problem in the capture files directly in folder."""
+    return [f"{f.name}: {problem}" for f in sorted(folder.glob("*.md"))
+            for problem in problems(f.name, f.read_text(encoding="utf-8"), folder)]
+
+
 def main(argv):
     if argv[1:] == ["--kinds"]:
         for kind, (prefix, keys) in SOURCE_KINDS.items():
             print(f"{kind}:{prefix}:{','.join(keys)}")
-        return
-    folder = pathlib.Path(argv[1])
-    for f in sorted(folder.glob("*.md")):
-        for problem in problems(f.name, f.read_text(encoding="utf-8"), folder):
-            print(f"{f.name}: {problem}")
 
 
 if __name__ == "__main__":

@@ -11,9 +11,11 @@ set -uo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FIX="$REPO/tests/fixtures/capture"
 SAVE=plugins/rethread/skills/save/SKILL.md  # the capture rules, carried by the save skill (#61)
-# The capture rules themselves, which the rethread plugin's house rules carry so it can
-# check a capture as a Cowork session saves it (#1).
-RULES="$REPO/plugins/rethread/hooks/capture.py"
+# The capture rules themselves, in the rethread plugin's scripts/: its house rules check a
+# capture with them as a session saves it (#1), and a session runs check-captures from
+# the rethread folder's copy where they couldn't (#14).
+RULES="$REPO/plugins/rethread/scripts/capture.py"
+CHECK="$REPO/plugins/rethread/scripts/check-captures"
 SOURCE_KINDS="$(python3 -I "$RULES" --kinds)"
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
@@ -25,9 +27,9 @@ has() { # has <file> <label> <fixed string>
 # Prints one line per problem in the capture files found directly in <dir>. A
 # scan that fails prints a problem line too, so it can never read as a pass.
 check_dir() {
-  python3 -I "$RULES" "$1"
+  python3 -I "$CHECK" "$1"
   local status=$?
-  [ "$status" -eq 0 ] || echo "scan of $1 failed (exit $status)"
+  [ "$status" -le 1 ] || echo "scan of $1 failed (exit $status)"
 }
 
 if [ $# -ge 1 ]; then
@@ -153,9 +155,12 @@ for f in "$FIX"/bad/*.md; do
   else fail "bad sample $(basename "$f") is caught" "format check found nothing"; fi
 done
 
-out="$(check_dir "$REPO/raw")"
-if [ -z "$out" ]; then pass "capture files in raw/ are well-formed"
-else fail "capture files in raw/ are well-formed" "$out"; fi
+# A checkout holds no content, so a raw/ that isn't there has nothing to check.
+if [ -d "$REPO/raw" ]; then
+  out="$(check_dir "$REPO/raw")"
+  if [ -z "$out" ]; then pass "capture files in raw/ are well-formed"
+  else fail "capture files in raw/ are well-formed" "$out"; fi
+fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

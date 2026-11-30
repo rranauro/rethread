@@ -30,6 +30,7 @@ def judging():
     """The modules that judge a call, imported only once one is to be judged."""
     global brain, capture, Reading
     import brain  # noqa: E402
+    sys.path.insert(1, os.path.join(HERE, os.pardir, "scripts"))  # the capture rules are the plugin's scripts' (#14)
     import capture  # noqa: E402
     from reading import Reading  # noqa: E402
 
@@ -192,7 +193,8 @@ def after(tool, given, session, cwds):
         session.save()
     if any(text is None and path.endswith(".md") for path, text in read.creations):
         return ["The house rules (the rethread plugin) couldn't read what was just saved to raw/. Run "
-                "tests/capture.sh raw in the rethread folder, and tell the owner anything it reports about this file."]
+                "python3 scripts/check-captures raw in the rethread folder, once its scripts/ is the plugin's copy "
+                "(AGENTS.md, Scripts), and tell the owner anything it reports about this file."]
     return []
 
 
