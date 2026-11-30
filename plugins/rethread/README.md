@@ -12,7 +12,7 @@ This file is for you, the owner. Nothing else in this folder needs reading: the 
 
 ## Which version you have
 
-Ask any session "which version of the save skill do you have?". The answer is the plugin's version. A zip's name says its version too: `rethread-<version>.zip`.
+Ask any session "which version of the save skill do you have?". The answer is the plugin's version.
 
 The newest version is the one marked Latest on the Releases page of the GitHub repository the zip came from.
 
@@ -20,7 +20,7 @@ The newest version is the one marked Latest on the Releases page of the GitHub r
 
 Installed from the marketplace, it updates itself a few minutes after a new version is released, and a new session has it. There is nothing to do.
 
-Installed by upload, it never updates itself, and nothing tells it a newer version exists. Compare your version with the newest on the Releases page now and then. To update, download the newer zip and upload the newer zip the same way, Customize > Add > Upload plugin. If Claude then shows two of it, or refuses the upload, remove the installed one and upload the newer zip again. Your rethread folder is never part of an update: what you saved stays as it is.
+Installed by upload, it never updates itself, and nothing tells it a newer version exists. Compare your version with the newest on the Releases page now and then. To update, download the newer zip and upload it the same way, as in step 1. If Claude then shows two of it, or refuses the upload, remove the installed one and upload the newer zip again. Your rethread folder is never part of an update: what you saved stays as it is.
 
 ## More
 

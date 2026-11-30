@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# Checks the README at the top of the rethread plugin's folder (#25): the one an
-# owner who has nothing but the plugin's release zip opens to learn what Rethread
-# is, how to set it up and how to update it. Every zip carries it, since a zip is
-# the plugin's folder as git tracks it (bin/release --zips). It names no version,
-# so a release never rewrites it, and it adds nothing a session loads: the shared
-# rules are still read from rules/ (tests/plugin-rules.sh). tests/what-ships.sh
-# checks it names no owner, project or home folder, as it checks every file there.
+# Checks the README at the top of the rethread plugin's folder, the owner's (#25;
+# skills/README.md *The plugin*, *Its own README*). tests/what-ships.sh checks it
+# names no owner, project or home folder, as it checks every file there.
 #
 #   tests/plugin-readme.sh
 set -uo pipefail
@@ -34,7 +30,7 @@ says "to make an empty folder named rethread in Finder" 'empty folder named `ret
 says "to ask a Cowork session with access to it to set it up" "set up my rethread folder"
 says "how to tell which version is installed" "which version of the save skill"
 says "where the newest version is" "Releases page"
-says "how a newer version is installed" "upload the newer zip"
+says "how a newer version is installed" "upload it the same way"
 says "what to do if Claude then shows two, or refuses it" "remove the installed one"
 says "where the fuller instructions are" '`README.md` *Setting up*'
 
@@ -44,13 +40,13 @@ if grep -qE '\b[0-9]+\.[0-9]+\.[0-9]+\b' "$README" 2>/dev/null; then
 else pass "it names no version number, so a release leaves it alone"; fi
 
 # --- it changes nothing a session loads --------------------------------------------
-top="$(git -C "$REPO" ls-files -- "$P" | cut -d/ -f3 | LC_ALL=C sort -u | tr '\n' ' ')"
-if [ "$top" = ".claude-plugin README.md hooks rules scripts skills " ]; then
-  pass "the plugin's top holds the README beside what it held, and nothing Claude loads besides"
-else fail "the plugin's top holds the README beside what it held, and nothing Claude loads besides" "it holds: $top"; fi
-if cmp -s "$REPO/README.md" "$REPO/$P/rules/README.md" && ! cmp -s "$README" "$REPO/$P/rules/README.md"; then
-  pass "the shared rules' README is still read from rules/, apart from the owner's"
-else fail "the shared rules' README is still read from rules/, apart from the owner's" "rules/README.md isn't the master's copy, or the top README is it"; fi
+loose="$(git -C "$REPO" ls-files -- "$P" | awk -F/ 'NF==3 {print $3}')"
+if [ "$loose" = "README.md" ]; then
+  pass "the README is the one file at the plugin's top, so it changes nothing Claude loads"
+else fail "the README is the one file at the plugin's top, so it changes nothing Claude loads" "files there: $(tr '\n' ' ' <<<"$loose")"; fi
+if ! cmp -s "$README" "$REPO/$P/rules/README.md"; then
+  pass "it is apart from the shared rules' README, which sessions still read from rules/"
+else fail "it is apart from the shared rules' README, which sessions still read from rules/" "the two are the same"; fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }
