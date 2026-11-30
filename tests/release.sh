@@ -318,6 +318,9 @@ if ! inzip "$T/out/rethread-2.0.0.zip" | grep -q untracked.md; then pass "a zip 
 else fail "a zip holds only what git tracks" "$(inzip "$T/out/rethread-2.0.0.zip")"; fi
 case "$out" in *"clip 1.1.0 $released "*"clip-1.1.0.zip"*) pass "--zips says each plugin, version and release commit it wrote a zip of" ;;
   *) fail "--zips says each plugin, version and release commit it wrote a zip of" "$out" ;; esac
+if [[ "$out" == *"rethread-2.0.0.zip true"* ]] && [[ "$out" == *"clip-1.1.0.zip false"* ]]; then
+  pass "--zips says Rethread's is the Latest, and an add-on's isn't"
+else fail "--zips says Rethread's is the Latest, and an add-on's isn't" "$out"; fi
 if [ -z "$(gz status --porcelain -- . ':!plugins/rethread/skills/save/untracked.md')" ] && [ "$(gz rev-parse HEAD)" = "$(gz rev-parse main)" ]; then
   pass "--zips changes nothing in the repository"
 else fail "--zips changes nothing in the repository" "$(gz status --porcelain)"; fi

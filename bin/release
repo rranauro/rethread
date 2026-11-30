@@ -23,7 +23,8 @@ and a run with nothing to release does nothing.
                                 if one isn't that plugin's plugin.json's
     bin/release --zips <dir>    write <name>-<version>.zip in <dir> for each plugin
                                 at its last release, and print "<name> <version>
-                                <commit> <zip>" for each. The workflow's publish job
+                                <commit> <zip> <latest>" for each, latest true for
+                                Rethread's alone. The workflow's publish job
                                 attaches them to GitHub Releases (#22)
 
 A zip is the plugin's folder as git tracks it at the commit that set its version,
@@ -42,7 +43,6 @@ import pathlib
 import re
 import subprocess
 import sys
-import tempfile
 
 import listing  # noqa: E402  (beside this script)
 
@@ -234,24 +234,16 @@ def check(top, base):
 
 def zips(top, out):
     out = pathlib.Path(out).resolve()
-    at = [(p, *last_release(p)) for p in listed(top)]
-    with tempfile.TemporaryDirectory() as tree:
-        # What each zip will hold, at the paths it has in the repository, so a
-        # finding names the file as the release's would.
-        for p, commit, _ in at:
-            tar = subprocess.run(["git", "archive", "--format=tar", f"--prefix={p.folder}/", f"{commit}:{p.folder}"],
-                                 capture_output=True, check=True).stdout
-            subprocess.run(["tar", "-x", "-C", tree], input=tar, check=True)
-        git("-C", tree, "init", "-q")
-        git("-C", tree, "add", "-A", "-f")
-        refused = leaks.refusal(top, at=tree, paths=[p.folder for p, _, _ in at])
+    releases = [(p, *last_release(p)) for p in listed(top)]
+    refused = leaks.refusal(top, at={p.folder: commit for p, commit, _ in releases})
     if refused:
         sys.exit(f"release: no zip was written, because {refused}")
     out.mkdir(parents=True, exist_ok=True)
-    for p, commit, version in at:
-        zip = out / f"{p.name}-{version}.zip"
-        git("archive", "--format=zip", f"--prefix={p.name}/", "-o", str(zip), f"{commit}:{p.folder}")
-        print(f"{p.name} {version} {commit} {zip}")
+    for p, commit, version in releases:
+        file = out / f"{p.name}-{version}.zip"
+        git("archive", "--format=zip", f"--prefix={p.name}/", "-o", str(file), f"{commit}:{p.folder}")
+        # Rethread's newest is the repository's Latest; an add-on's never is.
+        print(p.name, version, commit, file, str(p.name == listing.RETHREAD).lower())
     return 0
 
 

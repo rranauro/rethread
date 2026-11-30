@@ -81,17 +81,16 @@ jobs:
           BRAIN_NAMES: ${{ secrets.BRAIN_NAMES }}
         run: |
           bin/release --zips "$RUNNER_TEMP/zips" > "$RUNNER_TEMP/zips.txt"
-          while read -r name version commit zip; do
-            tag="$name-v$version"
-            # Rethread's newest is the repository's Latest; an add-on's never is.
-            latest=false; [ "$name" = rethread ] && latest=true
-            if ! gh release view "$tag" >/dev/null 2>&1; then
+          # latest is true for Rethread's alone: an add-on's is never the repository's Latest.
+          while read -r name version commit zip latest; do
+            tag="$name-v$version" file="$(basename "$zip")"
+            if ! assets="$(gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null)"; then
               gh release create "$tag" "$zip" --target "$commit" --title "$name $version" --latest="$latest" \
-                --notes "The $name plugin at $version, to install where Claude can't reach the marketplace: download $(basename "$zip") and, in Claude, Customize > Add > Upload plugin, without unzipping it. skills/README.md, The plugin, says how to install, tell and update it."
+                --notes "The $name plugin at $version, to install where Claude can't reach the marketplace: download $file and, in Claude, Customize > Add > Upload plugin, without unzipping it. skills/README.md, The plugin, says how to install, tell and update it."
               echo "published $tag"
-            elif ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -qxF "$(basename "$zip")"; then
+            elif ! grep -qxF "$file" <<<"$assets"; then
               gh release upload "$tag" "$zip"
-              echo "attached $(basename "$zip") to $tag"
+              echo "attached $file to $tag"
             else
               echo "$tag is published"
             fi
