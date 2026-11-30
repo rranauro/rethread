@@ -43,7 +43,7 @@ WORKSPACE = "mcp__workspace__bash"
 LAPSES = 30 * 60  # as scripts/filing's own lock does
 REMOVES = {"delete", "remove", "move", "rename"}
 CHANGES = REMOVES | {"write", "edit", "commit", "create", "put", "save"}
-SHELLS = {"device_bash", "Bash"}
+SHELLS = {"device_bash", "Bash", WORKSPACE}
 # Claude Code's tools that change a file, and where each is given it.
 FILES = {"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_path", "NotebookEdit": "notebook_path"}
 # The call curate makes once a session is a project's curator (#171): a shell
@@ -216,22 +216,21 @@ def main(event, call):
     tool, given = call.get("tool_name"), call.get("tool_input")
     if not isinstance(tool, str) or not isinstance(given, dict):
         return 0
-    code = tool == "Bash" or tool in FILES
+    code = tool == "Bash" or tool in FILES  # judged as Claude Code: marked or not, where it says it runs, on its disk
     if tool.startswith(PREFIX):
         tool = tool[len(PREFIX):]
     elif (code or tool == WORKSPACE) and hosted():
-        # Judged from its first call as Cowork is, with no mark: its shell as Cowork's on the Mac, whose paths are the
-        # VM's and whose working folder, as reported, is a placeholder; its own file tools as Cowork's copy to the Mac.
-        code, tool = False, "device_bash" if tool == WORKSPACE else tool
+        code = False  # judged from its first call, with no mark, as Cowork is: its reported working folder is a placeholder
     elif not code:
         return 0
     session = Session(call.get("session_id"))
     said = None
-    if code and event == "PostToolUse" and tool == "Bash" and MARK.fullmatch(str(given.get("command") or "")):
-        session.data["curator"] = True
-        said = "" if session.save() else UNKEPT
-    elif code and not session.data.get("curator"):
-        return 0  # a Claude Code session curate didn't mark, the maintainer's included: nothing is judged
+    if code:
+        if event == "PostToolUse" and tool == "Bash" and MARK.fullmatch(str(given.get("command") or "")):
+            session.data["curator"] = True
+            said = "" if session.save() else UNKEPT
+        elif not session.data.get("curator"):
+            return 0  # a Claude Code session curate didn't mark, the maintainer's included: nothing is judged
     if said is None:
         judging()
         brain.MOUNTS = not code  # ~/mnt/<name> is a project's folder only in Cowork's shell on the Mac

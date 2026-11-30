@@ -84,6 +84,7 @@ else fail "the plugin hooks Cowork's Mac tools and Claude Code's that change fil
 # --- what it does with each call -------------------------------------------------
 cases="$(python3 -I - "$REPO" "$PLUGIN" <<'PY' 2>&1
 import contextlib, io, json, os, pathlib, re, subprocess, sys, tempfile, time
+from unittest import mock
 repo = pathlib.Path(sys.argv[1])
 hook = repo / sys.argv[2] / "hooks/house_rules.py"
 sys.path.insert(0, str(hook.parent)); sys.dont_write_bytecode = True
@@ -843,11 +844,17 @@ WS = "mcp__workspace__bash"
 HOSTED = {"CLAUDE_CODE_ENTRYPOINT": "local-agent", "CLAUDE_CODE_IS_COWORK": "1"}
 EMPTY = "/private/var/empty"  # the working folder such a call reports, which is not where its shell runs
 def wcall(event, tool, given, sid=None, env=HOSTED, cwd=EMPTY, **k):
-    return run(event, tool, given, sid=sid or new(), cwd=cwd, env=env, **k)
+    # In-process, since the hook reads the environment on each call; one case below runs it as Claude Code would.
+    with mock.patch.dict(os.environ, {"CLAUDE_CODE_ENTRYPOINT": "", "CLAUDE_CODE_IS_COWORK": "", **env}):
+        return run(event, tool, given, sid=sid or new(), cwd=cwd, **k)
 def wbash(cmd, sid=None, event="PreToolUse", **k): return wcall(event, WS, {"command": cmd}, sid, **k)
 VERSION = json.loads((hook.parent.parent / ".claude-plugin/plugin.json").read_text())["version"]
 VM = "/sessions/brave-vm/mnt/rethread"
 refused("Mac-hosted Cowork: setup's guard check", wbash("touch -c wiki/house-rules-check.md"), "the rethread plugin " + VERSION)
+refused("Mac-hosted Cowork: the guard check, as Claude Code runs the hook", run("PreToolUse", WS, {"command": "touch -c wiki/house-rules-check.md"},
+        sid=new(), cwd=EMPTY, env={**HOSTED}), "the rethread plugin " + VERSION)
+allowed("not Mac-hosted Cowork, as Claude Code runs the hook", run("PreToolUse", "Write", {"file_path": "/Users/someone/rethread/raw/x.md", "content": "x"},
+        sid=new(), env={"CLAUDE_CODE_ENTRYPOINT": "cli", "CLAUDE_CODE_IS_COWORK": ""}))
 refused("Mac-hosted Cowork: the guard check by the VM's path", wbash(f"cd {VM} && touch -c wiki/house-rules-check.md"), "filing lock")
 for cmd in each(ALWAYS) + [f"rm {B}/projects/a/INSTRUCTIONS.md", f"cd {B} && git commit -am x", f"echo x >> {B}/archive/INDEX.tsv",
                            f"rm {VM}/raw/x.md", f"cat {B}/raw/x.md", "ls", f"rm /sessions/brave-vm/mnt/app/INSTRUCTIONS.md",
@@ -855,14 +862,14 @@ for cmd in each(ALWAYS) + [f"rm {B}/projects/a/INSTRUCTIONS.md", f"cd {B} && git
     cloud, here = pre(cmd, sid=new()), wbash(cmd)
     if cloud[0] != here[0]: bad("Mac-hosted Cowork's shell, judged as Cowork's in the cloud: " + cmd.split("\n")[0], f"{here} vs {cloud}")
 # Its own file tools, with the Mac's paths, judged from the first call with no mark, as Cowork's copy to the Mac is.
-MP = "/Users/someone/rethread"
+MP = "/Users/someone/rethread"  # named rethread, as setup names a new one
 refused("Mac-hosted Cowork: Write in raw/ may overwrite", wcall("PreToolUse", "Write", {"file_path": f"{MP}/raw/note-x-2026-11-24.md", "content": "x"}), "noclobber")
 refused("Mac-hosted Cowork: Edit in wiki/ without the lock", wcall("PreToolUse", "Edit", {"file_path": f"{MP}/wiki/x.md", "old_string": "a", "new_string": "b"}), "filing lock")
 refused("Mac-hosted Cowork: MultiEdit in raw/", wcall("PreToolUse", "MultiEdit", {"file_path": f"{MP}/raw/x.md", "edits": []}), "raw/")
 refused("Mac-hosted Cowork: NotebookEdit in archive/", wcall("PreToolUse", "NotebookEdit", {"notebook_path": f"{MP}/archive/x.ipynb"}), "permanent record")
 refused("Mac-hosted Cowork: Write to how rethread runs", wcall("PreToolUse", "Write", {"file_path": f"{MP}/AGENTS.md", "content": "x"}), "how rethread runs")
 refused("Mac-hosted Cowork: Write another script into scripts/", wcall("PreToolUse", "Write", {"file_path": f"{MP}/scripts/VERSION", "content": "0\n"}), "only copy the plugin's scripts")
-allowed("Mac-hosted Cowork: Write the plugin's own script into scripts/", wcall("PreToolUse", "Write", {"file_path": f"{MP}/scripts/VERSION", "content": (hook.parent.parent / "scripts/VERSION").read_text()}))
+allowed("Mac-hosted Cowork: Write the plugin's own script into scripts/", wcall("PreToolUse", "Write", {"file_path": f"{MP}/scripts/VERSION", "content": text("VERSION")}))
 allowed("Mac-hosted Cowork: Write to a project's content", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/retirement/content/README.md", "content": "x"}))
 allowed("Mac-hosted Cowork: Write a project's instructions by name", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/retirement/INSTRUCTIONS.md", "content": "x"}))
 allowed("Mac-hosted Cowork: Edit outside the rethread folder", wcall("PreToolUse", "Edit", {"file_path": "/Users/someone/Documents/a.md"}))
@@ -884,7 +891,7 @@ for label, env in (("Cowork, no entrypoint", {"CLAUDE_CODE_IS_COWORK": "1"}),
                    ("local-agent, Cowork false", {"CLAUDE_CODE_ENTRYPOINT": "local-agent", "CLAUDE_CODE_IS_COWORK": "false"})):
     for tool, given in (("Write", {"file_path": f"{MP}/raw/x.md", "content": "x"}), ("Bash", {"command": f"rm {MP}/raw/x.md"}),
                         (WS, {"command": f"rm {VM}/raw/x.md"})):
-        allowed(f"not Mac-hosted Cowork ({label}): {tool}", wcall("PreToolUse", tool, given, env={"CLAUDE_CODE_ENTRYPOINT": "", "CLAUDE_CODE_IS_COWORK": "", **env}))
+        allowed(f"not Mac-hosted Cowork ({label}): {tool}", wcall("PreToolUse", tool, given, env=env))
 PY
 )"
 report "every call is refused or let through as the house rules say" "$cases"
