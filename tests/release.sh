@@ -334,6 +334,25 @@ if [ "$status" != 0 ] && [ ! -e "$T/nameless" ] && [[ "$out" == *BRAIN_NAMES* ]]
   pass "with no names to check for, no zip is written, and it says why"
 else fail "with no names to check for, no zip is written, and it says why" "$status: $out"; fi
 rm -f "$ZR/skills/save/untracked.md"
+# Given the tags already published with their zip, it writes every release since
+# each plugin's newest of those, so a publish that failed before a later release
+# still gets its zip, and nothing already published is written again.
+(cd "$Z" && "$RELEASE" >/dev/null 2>&1)  # clip 1.2.0, with clip-two
+gz checkout -q -b clip-three main && printf 'three\n' > "$ZC/skills/clip/three.md" && gz add -A && gz commit -qm clip-three \
+  && gz checkout -q main && gz merge -q --no-ff -m "Merge clip-three" clip-three
+(cd "$Z" && "$RELEASE" >/dev/null 2>&1)  # clip 1.3.0
+out="$(cd "$Z" && "$RELEASE" --zips "$T/gap" clip-v1.1.0 rethread-v2.0.0 2>&1)"; status=$?
+if [ "$status" = 0 ] && [ "$(cd "$T/gap" 2>/dev/null && ls | xargs)" = "clip-1.2.0.zip clip-1.3.0.zip" ] \
+  && inzip "$T/gap/clip-1.2.0.zip" | grep -qx 'version 1.2.0' && ! inzip "$T/gap/clip-1.2.0.zip" | grep -q three.md; then
+  pass "given what is published, --zips writes each release since, each at its own version, and nothing published"
+else fail "given what is published, --zips writes each release since, each at its own version, and nothing published" "$status: $out / $(ls "$T/gap" 2>&1 | xargs)"; fi
+out="$(cd "$Z" && "$RELEASE" --zips "$T/none" rethread-v2.0.0 2>&1)"
+if [ "$(cd "$T/none" 2>/dev/null && ls | xargs)" = "clip-1.3.0.zip" ]; then
+  pass "a plugin with nothing published gets its newest release alone"
+else fail "a plugin with nothing published gets its newest release alone" "$out / $(ls "$T/none" 2>&1 | xargs)"; fi
+out="$(cd "$Z" && "$RELEASE" --zips "$T/all" clip-v1.3.0 rethread-v2.0.0 2>&1)"; status=$?
+if [ "$status" = 0 ] && [ -z "$out" ] && [ -z "$(ls "$T/all" 2>/dev/null)" ]; then pass "with everything published, --zips writes nothing"
+else fail "with everything published, --zips writes nothing" "$status: $out"; fi
 
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it
@@ -350,7 +369,7 @@ if [ -f "$WF" ]; then
   pjob="$(awk '/^  publish:/{on=1} on' "$WF")"
   case "$rjob" in *"contents: write"*) fail "the release job's token can't push" "contents: write in its job in $WF" ;;
     *) pass "the release job's token can't push" ;; esac
-  for want in "needs: release" "contents: write" "ref: main" "fetch-depth: 0" "bin/release --zips" "secrets.BRAIN_NAMES" \
+  for want in "needs: release" "contents: write" "ref: main" "fetch-depth: 0" "bin/release --zips \"\$RUNNER_TEMP/zips\" \$published" "secrets.BRAIN_NAMES" \
     'gh release create "$tag" "$zip" --target "$commit"' '--latest="$latest"' 'gh release upload "$tag" "$zip"'; do
     case "$pjob" in *"$want"*) pass "the publish job has: $want" ;; *) fail "the publish job has: $want" "not in its job in $WF" ;; esac
   done

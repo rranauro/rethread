@@ -21,10 +21,13 @@ and a run with nothing to release does nothing.
                                 restamps it)
     bin/release --stamps        list every version each plugin states, and fail
                                 if one isn't that plugin's plugin.json's
-    bin/release --zips <dir>    write <name>-<version>.zip in <dir> for each plugin
-                                at its last release, and print "<name> <version>
-                                <commit> <zip> <latest>" for each, latest true for
-                                Rethread's alone. The workflow's publish job
+    bin/release --zips <dir> [<tag>...]
+                                write <name>-<version>.zip in <dir> for each release
+                                of each plugin since its newest <tag> (<name>-v<version>,
+                                a GitHub Release that has its zip), or for its last
+                                release where it has none, and print "<name>
+                                <version> <commit> <zip> <latest>" for each, latest
+                                true for Rethread's last release alone. The workflow's publish job
                                 attaches them to GitHub Releases (#22)
 
 A zip is the plugin's folder as git tracks it at the commit that set its version,
@@ -84,8 +87,9 @@ def version_at(rev, meta):
     return version_of(r.stdout) if r.returncode == 0 else None
 
 
-def last_release(p):
-    """The newest commit on main's first-parent line that set a new version of p, and that version."""
+def releases(p):
+    """Each commit on main's first-parent line that set a new version of p, newest
+    first, with that version."""
     # -G narrows to commits whose diff against their first parent touches a
     # "version" line; the comparison below drops one that didn't change it.
     log = git("log", "--first-parent", "--diff-merges=first-parent",
@@ -93,8 +97,19 @@ def last_release(p):
     for c in log:
         v = version_at(c, p.meta)
         if v != version_at(f"{c}^", p.meta):
-            return c, v
+            yield c, v
+
+
+def last_release(p):
+    """The newest commit that set a new version of p, and that version."""
+    for found in releases(p):
+        return found
     sys.exit(f"release: no commit sets a version in {p.meta}")
+
+
+def tag(name, version):
+    """A plugin's GitHub Release at one version, as the publish job names it."""
+    return f"{name}-v{version}"
 
 
 def stamps(p, files):
@@ -232,18 +247,31 @@ def check(top, base):
     return bad
 
 
-def zips(top, out):
+def unpublished(p, published):
+    """p's releases since the newest in published, newest first, or its newest
+    alone where none is: publishing starts from the version current then (#22)."""
+    since = []
+    for commit, version in releases(p):
+        if tag(p.name, version) in published:
+            return since
+        since.append((commit, version))
+    return since[:1]
+
+
+def zips(top, out, published):
     out = pathlib.Path(out).resolve()
-    releases = [(p, *last_release(p)) for p in listed(top)]
-    refused = leaks.refusal(top, at={p.folder: commit for p, commit, _ in releases})
+    due = [(p, commit, version) for p in listed(top) for commit, version in unpublished(p, set(published))]
+    refused = leaks.refusal(top, at=[(p.folder, commit) for p, commit, _ in due])
     if refused:
         sys.exit(f"release: no zip was written, because {refused}")
-    out.mkdir(parents=True, exist_ok=True)
-    for p, commit, version in releases:
+    newest = {p.name: version for p, _, version in reversed(due)}  # each plugin's first in due
+    for p, commit, version in due:
+        out.mkdir(parents=True, exist_ok=True)
         file = out / f"{p.name}-{version}.zip"
         git("archive", "--format=zip", f"--prefix={p.name}/", "-o", str(file), f"{commit}:{p.folder}")
         # Rethread's newest is the repository's Latest; an add-on's never is.
-        print(p.name, version, commit, file, str(p.name == listing.RETHREAD).lower())
+        latest = p.name == listing.RETHREAD and version == newest[p.name]
+        print(p.name, version, commit, file, str(latest).lower())
     return 0
 
 
@@ -267,8 +295,8 @@ def main(argv):
         return 0
     if argv == ["--stamps"]:
         return list_stamps(top)
-    if argv[0] == "--zips" and len(argv) == 2:
-        return zips(top, argv[1])
+    if argv[0] == "--zips" and len(argv) >= 2:
+        return zips(top, argv[1], argv[2:])
     if argv[0] == "--check" and len(argv) == 2:
         return check(top, argv[1])
     sys.exit(__doc__)

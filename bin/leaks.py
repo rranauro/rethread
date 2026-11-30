@@ -24,11 +24,13 @@ word is left out, on this machine only, with git config --add brain.notNames
 <word>: of the owner's, see tests/owner-name.sh; a project's, its whole folder name.
 """
 import importlib.util
+import io
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import tarfile
 import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -178,14 +180,17 @@ def on_disk(top, paths):
 
 
 def at_commits(top, at):
-    """(path, bytes) for each file git tracks under each folder in at, {folder: commit}, at that commit."""
-    for folder, commit in at.items():
-        tree = git(top, "ls-tree", "-r", "-z", commit, "--", folder)
-        for entry in sorted(filter(None, tree.split("\0"))):
-            meta, path = entry.split("\t", 1)
-            if meta.split()[1] == "blob":  # a symlink's blob is where it points
-                yield path, subprocess.run(["git", "-C", str(top), "cat-file", "blob", meta.split()[2]],
-                                           capture_output=True, check=True).stdout
+    """(path, bytes) for each file in each folder at its commit, at [(folder, commit)],
+    read from git archive, as bin/release --zips archives it, so the check reads what ships."""
+    for folder, commit in at:
+        tar = subprocess.run(["git", "-C", str(top), "archive", "--format=tar", commit, "--", folder],
+                             capture_output=True, check=True).stdout
+        with tarfile.open(fileobj=io.BytesIO(tar)) as members:
+            for m in sorted(members.getmembers(), key=lambda m: m.name):
+                if m.issym():  # what git keeps of one is where it points
+                    yield m.name, os.fsencode(m.linkname)
+                elif m.isfile():
+                    yield m.name, members.extractfile(m).read()
 
 
 def scan(top, paths, kinds, repos_ok=False, files=None):
@@ -223,7 +228,7 @@ def ships(top):
 def check(top, at=None):
     """Why names weren't checked, if they weren't, and what ships that is the developer's.
 
-    What ships is as it is at top, or, given at, {folder: commit}, each folder as
+    What ships is as it is at top, or, given at, [(folder, commit)], each folder as
     git tracks it at that commit, as bin/release --zips archives it.
     """
     found, why = names(top)
