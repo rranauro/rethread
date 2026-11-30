@@ -73,4 +73,7 @@ _Avoid_: the brain, brain folder, second brain (positioning only, never the fold
 
 **Release**: The commit on `main` that sets the next version of each plugin the marketplace lists that changed since its own last release, after the change merged. Only the release workflow makes one; a PR never sets a version.
 
+**Release zip**: One plugin at one version, as a zip an owner downloads from the repository's GitHub Releases page and uploads to Claude where the marketplace can't be reached. Each version has one, published after it is set and never replaced.
+_Avoid_: release (the commit that sets a version), package, bundle
+
 **Add-on**: A task skill a project may use, as a plugin of its own beside Rethread in the same marketplace, which an owner installs only if they want it. Rethread's own plugin holds its processes and names no add-on. An add-on that reads the rethread folder says it needs Rethread when Rethread isn't there.
