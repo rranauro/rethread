@@ -1,6 +1,6 @@
 """Where a path on the Mac is in the rethread folder, and what may be done there.
 
-In Cowork a hook runs in the session's cloud and can't see the Mac (#1), so this
+In a Cowork session whose host is the cloud, a hook runs there and can't see the Mac (#1), so this
 knows the rethread folder by its paths alone, in Claude Code too: a folder named as brain-names lists, or that
 name followed by -<suffix>, anywhere (#93, #126).
 """

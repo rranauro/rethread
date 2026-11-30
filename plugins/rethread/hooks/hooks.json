@@ -2,7 +2,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "mcp__remote-devices__.*",
+        "matcher": "mcp__remote-devices__.*|mcp__workspace__bash",
         "hooks": [
           {
             "type": "command",
@@ -24,7 +24,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__remote-devices__device_bash",
+        "matcher": "mcp__remote-devices__device_bash|mcp__workspace__bash",
         "hooks": [
           {
             "type": "command",
