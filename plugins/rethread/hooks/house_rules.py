@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """The house rules, the rethread plugin's hook: refuses what a curator may not do to the rethread folder.
 
-hooks.json runs it before and after each of Cowork's tools for the Mac, and
-Claude Code's Bash, Write, Edit and NotebookEdit, with the call's JSON on stdin.
-In Claude Code it judges only a session the curate skill marked as a project's
-curator (#171): every other one, the maintainer's included, is let through
-before anything is judged, and pays for no more than reading its state. Exit 2
+hooks.json runs it before and after each of Cowork's tools for the Mac, the shell
+of a Cowork session whose host is the Mac, and Claude Code's Bash, Write, Edit
+and NotebookEdit, with the call's JSON on stdin. In Claude Code it judges only a
+session the curate skill marked as a project's curator (#171), or a Cowork
+session whose host is the Mac, as Claude Code says it is (#24): every other one,
+the maintainer's included, is let through before anything is judged, and pays
+for no more than reading its state. Exit 2
 with a reason on stderr refuses a call before it runs, and tells the session
 something after it; every other outcome, a crash included, lets the call go
 ahead, so a broken guard never stops a session.
@@ -36,6 +38,8 @@ def judging():
 
 
 PREFIX = "mcp__remote-devices__"
+# The shell of a Cowork session whose host is the Mac: Claude Code on the Mac, with only its shell in a VM (#24).
+WORKSPACE = "mcp__workspace__bash"
 LAPSES = 30 * 60  # as scripts/filing's own lock does
 REMOVES = {"delete", "remove", "move", "rename"}
 CHANGES = REMOVES | {"write", "edit", "commit", "create", "put", "save"}
@@ -48,6 +52,15 @@ MARK = re.compile(r"[ \t]*:[ \t]+rethread[ \t]+curator(?:[ \t]+[^\n;&|<>`$()]*)?
 UNKEPT = ("The house rules (the rethread plugin) couldn't remember that this session is a project's "
           "curator, so they won't guard it: back up before a change they would have checked, as AGENTS.md says "
           "(For the curator).")
+
+
+def hosted():
+    """Whether this is a Cowork session whose host is the Mac, as Claude Code says in the environment its hooks inherit.
+
+    Claude Code's own test for it is this pair (#24), so every other Claude Code session is left as it was.
+    """
+    return (os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "local-agent"
+            and os.environ.get("CLAUDE_CODE_IS_COWORK", "").strip().lower() in ("1", "true", "yes", "on"))
 
 
 class Session:
@@ -204,16 +217,20 @@ def main(event, call):
     if not isinstance(tool, str) or not isinstance(given, dict):
         return 0
     code = tool == "Bash" or tool in FILES
-    if not code and not tool.startswith(PREFIX):
+    if tool.startswith(PREFIX):
+        tool = tool[len(PREFIX):]
+    elif (code or tool == WORKSPACE) and hosted():
+        # Judged from its first call as Cowork is, with no mark: its shell as Cowork's on the Mac, whose paths are the
+        # VM's and whose working folder, as reported, is a placeholder; its own file tools as Cowork's copy to the Mac.
+        code, tool = False, "device_bash" if tool == WORKSPACE else tool
+    elif not code:
         return 0
     session = Session(call.get("session_id"))
     said = None
-    if not code:
-        tool = tool[len(PREFIX):]
-    elif event == "PostToolUse" and tool == "Bash" and MARK.fullmatch(str(given.get("command") or "")):
+    if code and event == "PostToolUse" and tool == "Bash" and MARK.fullmatch(str(given.get("command") or "")):
         session.data["curator"] = True
         said = "" if session.save() else UNKEPT
-    elif not session.data.get("curator"):
+    elif code and not session.data.get("curator"):
         return 0  # a Claude Code session curate didn't mark, the maintainer's included: nothing is judged
     if said is None:
         judging()
