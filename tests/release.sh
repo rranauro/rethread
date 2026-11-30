@@ -265,6 +265,73 @@ if [ "$status" != 0 ] && [ "$(ga rev-list --count HEAD)" = "$before" ] && [[ "$o
   pass "a new add-on whose stamps disagree is refused, and nothing is written"
 else fail "a new add-on whose stamps disagree is refused, and nothing is written" "$status: $out"; fi
 
+# --- each plugin's last release, as a zip Upload plugin takes (#22) ----------------
+# bin/release --zips <dir> writes <name>-<version>.zip for each listed plugin at the
+# commit that set its version: the folder as git tracks it there, under one
+# top-level folder named for the plugin, checked for what ships first.
+Z="$T/zips"; gz() { git -C "$Z" -c user.name=t -c user.email=t@t "$@"; }
+ZR="$Z/plugins/rethread"; ZC="$Z/add-ons/clip"
+mkdir -p "$ZR/.claude-plugin" "$ZR/skills/save" "$ZR/scripts" "$ZC/.claude-plugin" "$ZC/skills/clip" "$ZC/scripts" "$Z/.claude-plugin"
+printf '{\n  "plugins": [\n    {"name": "rethread", "source": "./plugins/rethread"},\n    {"name": "clip", "source": "./add-ons/clip"}\n  ]\n}\n' > "$Z/.claude-plugin/marketplace.json"
+printf '{\n  "name": "rethread",\n  "version": "2.0.0"\n}\n' > "$ZR/.claude-plugin/plugin.json"
+printf -- '---\nname: save\n---\n\nThis is version 2.0.0.\n' > "$ZR/skills/save/SKILL.md"; printf '2.0.0\n' > "$ZR/scripts/VERSION"
+printf '{\n  "name": "clip",\n  "version": "1.0.0"\n}\n' > "$ZC/.claude-plugin/plugin.json"
+printf -- '---\nname: clip\n---\n\nThis is version 1.0.0. Zorblat made it.\n' > "$ZC/skills/clip/SKILL.md"
+printf '#!/usr/bin/env bash\necho run\n' > "$ZC/scripts/run"; chmod +x "$ZC/scripts/run"
+git init -q -b main "$Z" && gz add -A && gz commit -qm start
+gz checkout -q -b clip-one main && printf 'one\n' > "$ZC/skills/clip/notes.md" && gz add -A && gz commit -qm clip-one \
+  && gz checkout -q main && gz merge -q --no-ff -m "Merge clip-one" clip-one
+(cd "$Z" && "$RELEASE" >/dev/null 2>&1)
+released="$(gz rev-parse HEAD)"
+# A change since the release isn't in its zip, and nor is a file git doesn't track.
+gz checkout -q -b clip-two main && printf 'unreleased\n' > "$ZC/skills/clip/later.md" && gz add -A && gz commit -qm clip-two \
+  && gz checkout -q main && gz merge -q --no-ff -m "Merge clip-two" clip-two
+printf 'debris\n' > "$ZR/skills/save/untracked.md"
+# inzip <zip>: each entry, then each plugin.json's version and each executable file.
+inzip() { python3 -I - "$1" <<'EOF'
+import json, sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+for i in z.infolist():
+    print(i.filename)
+    if i.filename.endswith(".claude-plugin/plugin.json"):
+        print("version", json.loads(z.read(i))["version"])
+    if (i.external_attr >> 16) & 0o111 and not i.is_dir():
+        print("executable", i.filename)
+EOF
+}
+zips() { (cd "$Z" && "$RELEASE" --zips "$1" 2>&1); }
+out="$(zips "$T/out")"; status=$?
+if [ "$status" = 0 ] && [ "$(cd "$T/out" && ls | xargs)" = "clip-1.1.0.zip rethread-2.0.0.zip" ]; then
+  pass "--zips writes one zip per listed plugin, named with the plugin and the version it released"
+else fail "--zips writes one zip per listed plugin, named with the plugin and the version it released" "$status: $out / $(ls "$T/out" 2>&1 | xargs)"; fi
+clip="$(inzip "$T/out/clip-1.1.0.zip" 2>&1)"
+if [ "$(printf '%s\n' "$clip" | grep -v '/$' | grep -v ' ' | cut -d/ -f1 | sort -u)" = "clip" ] \
+  && printf '%s\n' "$clip" | grep -qx 'clip/.claude-plugin/plugin.json' && printf '%s\n' "$clip" | grep -qx 'version 1.1.0'; then
+  pass "a zip holds the plugin under one top-level folder named for it, with its plugin.json at that version"
+else fail "a zip holds the plugin under one top-level folder named for it, with its plugin.json at that version" "$clip"; fi
+if printf '%s\n' "$clip" | grep -qx 'clip/skills/clip/notes.md' && ! printf '%s\n' "$clip" | grep -q 'later.md'; then
+  pass "a zip is the plugin at its release, without what merged since"
+else fail "a zip is the plugin at its release, without what merged since" "$clip"; fi
+if printf '%s\n' "$clip" | grep -qx 'executable clip/scripts/run'; then pass "a zip keeps a script's executable bit"
+else fail "a zip keeps a script's executable bit" "$clip"; fi
+if ! inzip "$T/out/rethread-2.0.0.zip" | grep -q untracked.md; then pass "a zip holds only what git tracks"
+else fail "a zip holds only what git tracks" "$(inzip "$T/out/rethread-2.0.0.zip")"; fi
+case "$out" in *"clip 1.1.0 $released "*"clip-1.1.0.zip"*) pass "--zips says each plugin, version and release commit it wrote a zip of" ;;
+  *) fail "--zips says each plugin, version and release commit it wrote a zip of" "$out" ;; esac
+if [ -z "$(gz status --porcelain -- . ':!plugins/rethread/skills/save/untracked.md')" ] && [ "$(gz rev-parse HEAD)" = "$(gz rev-parse main)" ]; then
+  pass "--zips changes nothing in the repository"
+else fail "--zips changes nothing in the repository" "$(gz status --porcelain)"; fi
+# The names grow when the owner adds a project, so each zip is checked again.
+out="$(BRAIN_NAMES="$(printf 'Examplia\nZorblat')" zips "$T/leaked")"; status=$?
+if [ "$status" != 0 ] && [ ! -e "$T/leaked" ] && [[ "$out" == *"add-ons/clip/skills/clip/SKILL.md:5"* ]] && [[ "$out" != *Zorblat* ]]; then
+  pass "a release that now names the owner gets no zip, nor does any other, and the refusal says where, not what"
+else fail "a release that now names the owner gets no zip, nor does any other, and the refusal says where, not what" "$status: $out"; fi
+out="$(BRAIN_NAMES= zips "$T/nameless")"; status=$?
+if [ "$status" != 0 ] && [ ! -e "$T/nameless" ] && [[ "$out" == *BRAIN_NAMES* ]]; then
+  pass "with no names to check for, no zip is written, and it says why"
+else fail "with no names to check for, no zip is written, and it says why" "$status: $out"; fi
+rm -f "$ZR/skills/save/untracked.md"
+
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it
 # (#155), so the checkout carries the key and the token only reads. The key is a

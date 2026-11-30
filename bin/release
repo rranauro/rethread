@@ -21,6 +21,17 @@ and a run with nothing to release does nothing.
                                 restamps it)
     bin/release --stamps        list every version each plugin states, and fail
                                 if one isn't that plugin's plugin.json's
+    bin/release --zips <dir>    write <name>-<version>.zip in <dir> for each plugin
+                                at its last release, and print "<name> <version>
+                                <commit> <zip>" for each. The workflow's publish job
+                                attaches them to GitHub Releases (#22)
+
+A zip is the plugin's folder as git tracks it at the commit that set its version,
+under one top-level folder named for the plugin, which is what Claude's Upload
+plugin takes. What it holds is checked for the developer's names first, as a
+release is, since the names grow when the owner adds a project: on a finding, or
+with no names, no zip is written. It touches no network and changes nothing in the
+repository.
 
 A skill's stamp is its "This is version X.Y.Z" line, which a release rewrites;
 any other version it cites is prose. An add-on's first manifest is its first
@@ -31,6 +42,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 import listing  # noqa: E402  (beside this script)
 
@@ -220,6 +232,29 @@ def check(top, base):
     return bad
 
 
+def zips(top, out):
+    out = pathlib.Path(out).resolve()
+    at = [(p, *last_release(p)) for p in listed(top)]
+    with tempfile.TemporaryDirectory() as tree:
+        # What each zip will hold, at the paths it has in the repository, so a
+        # finding names the file as the release's would.
+        for p, commit, _ in at:
+            tar = subprocess.run(["git", "archive", "--format=tar", f"--prefix={p.folder}/", f"{commit}:{p.folder}"],
+                                 capture_output=True, check=True).stdout
+            subprocess.run(["tar", "-x", "-C", tree], input=tar, check=True)
+        git("-C", tree, "init", "-q")
+        git("-C", tree, "add", "-A", "-f")
+        refused = leaks.refusal(top, at=tree, paths=[p.folder for p, _, _ in at])
+    if refused:
+        sys.exit(f"release: no zip was written, because {refused}")
+    out.mkdir(parents=True, exist_ok=True)
+    for p, commit, version in at:
+        zip = out / f"{p.name}-{version}.zip"
+        git("archive", "--format=zip", f"--prefix={p.name}/", "-o", str(zip), f"{commit}:{p.folder}")
+        print(f"{p.name} {version} {commit} {zip}")
+    return 0
+
+
 def list_stamps(top):
     bad = 0
     for p in listed(top):
@@ -240,6 +275,8 @@ def main(argv):
         return 0
     if argv == ["--stamps"]:
         return list_stamps(top)
+    if argv[0] == "--zips" and len(argv) == 2:
+        return zips(top, argv[1])
     if argv[0] == "--check" and len(argv) == 2:
         return check(top, argv[1])
     sys.exit(__doc__)

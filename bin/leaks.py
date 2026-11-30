@@ -206,17 +206,21 @@ def ships(top):
     return [folder for _, folder in listing.plugins(top)] + [listing.LISTING]
 
 
-def check(top):
-    """Why names weren't checked, if they weren't, and what ships that is the developer's."""
+def check(top, at=None, paths=None):
+    """Why names weren't checked, if they weren't, and what ships that is the developer's.
+
+    The names are top's. What is scanned is what ships at top, or paths at at, a
+    tree bin/release --zips extracted from a release commit.
+    """
     found, why = names(top)
     kinds = {"named": pattern(found)} if found else {}
     kinds["home"] = HOME
-    return why, list(scan(top, ships(top), kinds))
+    return why, list(scan(at or top, paths or ships(top), kinds))
 
 
-def refusal(top):
-    """Why a release of what ships at top must not be made, or None."""
-    why, bad = check(top)
+def refusal(top, at=None, paths=None):
+    """Why a release of what ships at top (or of paths at at) must not be made, or None."""
+    why, bad = check(top, at, paths)
     if why:
         return (f"it can't learn the developer's names to check what ships for ({why}). "
                 f"Run bin/brain names, which stores them as the Actions secret {SECRET}")
