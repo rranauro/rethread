@@ -24,11 +24,13 @@ word is left out, on this machine only, with git config --add brain.notNames
 <word>: of the owner's, see tests/owner-name.sh; a project's, its whole folder name.
 """
 import importlib.util
+import io
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import tarfile
 import unicodedata
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -166,26 +168,43 @@ def names(top):
     return (given, None) if given else found
 
 
-def scan(top, paths, kinds, repos_ok=False):
+def on_disk(top, paths):
+    """(path, bytes) for each file at one of paths (tracked, or new and would be; all, with none)."""
+    files = git(top, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *paths)
+    for path in sorted(filter(None, files.split("\0"))):
+        file = pathlib.Path(top, path)
+        if file.is_symlink():  # what git keeps of one is where it points
+            yield path, os.fsencode(os.readlink(file))
+        elif file.is_file():
+            yield path, file.read_bytes()
+
+
+def at_commits(top, at):
+    """(path, bytes) for each file in each folder at its commit, at [(folder, commit)],
+    read from git archive, as bin/release --zips archives it, so the check reads what ships."""
+    for folder, commit in at:
+        tar = subprocess.run(["git", "-C", str(top), "archive", "--format=tar", commit, "--", folder],
+                             capture_output=True, check=True).stdout
+        with tarfile.open(fileobj=io.BytesIO(tar)) as members:
+            for m in sorted(members.getmembers(), key=lambda m: m.name):
+                if m.issym():  # what git keeps of one is where it points
+                    yield m.name, os.fsencode(m.linkname)
+                elif m.isfile():
+                    yield m.name, members.extractfile(m).read()
+
+
+def scan(top, paths, kinds, repos_ok=False, files=None):
     """Each place a file at one of paths (tracked, or new and would be; all, with
-    none) matches one of kinds, which maps a label to its pattern: "<label> <where>".
-    A file's name is checked for kinds' "named" too, and given with what it
-    matched as "…", so the finding never repeats it.
+    none), or each of files, (path, bytes), matches one of kinds, which maps a label
+    to its pattern: "<label> <where>". A file's name is checked for kinds' "named"
+    too, and given with what it matched as "…", so the finding never repeats it.
 
     Who made a plugin or the marketplace is authorship. With repos_ok, a
     repository given to gh is not a person.
     """
-    files = git(top, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *paths)
-    for path in sorted(filter(None, files.split("\0"))):
+    for path, data in on_disk(top, paths) if files is None else files:
         if "named" in kinds and kinds["named"].search(plain(path)):
             yield f"named {kinds['named'].sub('…', plain(path))} (the file's name)"
-        file = pathlib.Path(top, path)
-        if file.is_symlink():  # what git keeps of one is where it points
-            data = os.fsencode(os.readlink(file))
-        elif file.is_file():
-            data = file.read_bytes()
-        else:
-            continue
         if b"\0" in data:
             continue
         text = plain(data.decode("utf-8", errors="replace"))
@@ -206,17 +225,21 @@ def ships(top):
     return [folder for _, folder in listing.plugins(top)] + [listing.LISTING]
 
 
-def check(top):
-    """Why names weren't checked, if they weren't, and what ships that is the developer's."""
+def check(top, at=None):
+    """Why names weren't checked, if they weren't, and what ships that is the developer's.
+
+    What ships is as it is at top, or, given at, [(folder, commit)], each folder as
+    git tracks it at that commit, as bin/release --zips archives it.
+    """
     found, why = names(top)
     kinds = {"named": pattern(found)} if found else {}
     kinds["home"] = HOME
-    return why, list(scan(top, ships(top), kinds))
+    return why, list(scan(top, ships(top), kinds, files=at_commits(top, at) if at else None))
 
 
-def refusal(top):
-    """Why a release of what ships at top must not be made, or None."""
-    why, bad = check(top)
+def refusal(top, at=None):
+    """Why a release of what ships at top (or at, as check takes it) must not be made, or None."""
+    why, bad = check(top, at)
     if why:
         return (f"it can't learn the developer's names to check what ships for ({why}). "
                 f"Run bin/brain names, which stores them as the Actions secret {SECRET}")
