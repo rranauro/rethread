@@ -32,7 +32,7 @@ done
 # the plugin ships it, so its list is the plugin's scripts a session runs.
 # Files only: a Python that imported frontmatter from the plugin's own folder may
 # have left __pycache__/ there, which copy-scripts never copies.
-shipped="$(cd "$SRC" && for f in *; do [ -f "$f" ] && echo "$f"; done | grep -vx -e VERSION -e frontmatter.py -e capture.py | LC_ALL=C sort | xargs)"
+shipped="$(cd "$SRC" && for f in *; do [ -f "$f" ] && echo "$f"; done | grep -vx -e VERSION -e '.*\.py' | LC_ALL=C sort | xargs)"
 guarded="$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import brain; print(*sorted(brain.SCRIPTS))' "$PLUGIN/hooks" | tr ' ' '\n' | LC_ALL=C sort | xargs)"
 if [ "$shipped" = "$guarded" ]; then pass "the guard names the scripts the plugin ships, and no others"
 else fail "the guard names the scripts the plugin ships, and no others" "plugin: $shipped / hooks/brain.py: $guarded"; fi

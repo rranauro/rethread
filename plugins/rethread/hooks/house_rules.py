@@ -30,7 +30,7 @@ def judging():
     """The modules that judge a call, imported only once one is to be judged."""
     global brain, capture, Reading
     import brain  # noqa: E402
-    sys.path.insert(1, os.path.join(HERE, os.pardir, "scripts"))  # the capture rules are the plugin's scripts' (#14)
+    sys.path.insert(1, str(brain.SHIPPED))  # the capture rules are the plugin's scripts' (#14)
     import capture  # noqa: E402
     from reading import Reading  # noqa: E402
 

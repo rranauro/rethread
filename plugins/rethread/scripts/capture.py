@@ -1,18 +1,13 @@
-#!/usr/bin/env python3
 """The capture rules, as the save skill writes them: what a capture file in raw/ must hold.
 
 One copy of them, in the plugin's scripts/ (#14): the house rules check one file
 with them as a session saves it, and scripts/check-captures every file in a
 folder, from the rethread folder's copy, where the house rules couldn't.
-
-  capture.py --kinds  prints every kind of source, as tests/capture.sh reads them
 """
 import pathlib
 import re
-import sys
 
-# The plugin's scripts/slugify is the naming rule (#121); tests/house-rules.sh
-# keeps this copy the same.
+# The plugin's scripts/slugify, beside this file, is the naming rule (#121).
 SLUGIFY = pathlib.Path(__file__).resolve().parent / "slugify"
 # Every kind of source the save skill has a template for, by its source: key,
 # with the name prefix it writes and the keys it requires beyond title,
@@ -120,12 +115,3 @@ def in_folder(folder):
     return [f"{f.name}: {problem}" for f in sorted(folder.glob("*.md"))
             for problem in problems(f.name, f.read_text(encoding="utf-8"), folder)]
 
-
-def main(argv):
-    if argv[1:] == ["--kinds"]:
-        for kind, (prefix, keys) in SOURCE_KINDS.items():
-            print(f"{kind}:{prefix}:{','.join(keys)}")
-
-
-if __name__ == "__main__":
-    main(sys.argv)

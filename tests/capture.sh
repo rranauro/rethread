@@ -5,7 +5,8 @@
 # carry the header the skill asks for.
 #
 #   tests/capture.sh            check the repo and the real raw/
-#   tests/capture.sh <dir>      check the capture files in another directory
+#
+# A folder's capture files are checked by the plugin's scripts/check-captures <dir>.
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,9 +15,11 @@ SAVE=plugins/rethread/skills/save/SKILL.md  # the capture rules, carried by the 
 # The capture rules themselves, in the rethread plugin's scripts/: its house rules check a
 # capture with them as a session saves it (#1), and a session runs check-captures from
 # the rethread folder's copy where they couldn't (#14).
-RULES="$REPO/plugins/rethread/scripts/capture.py"
-CHECK="$REPO/plugins/rethread/scripts/check-captures"
-SOURCE_KINDS="$(python3 -I "$RULES" --kinds)"
+SCRIPTS="$REPO/plugins/rethread/scripts"
+CHECK="$SCRIPTS/check-captures"
+# Every kind of source, as kind:prefix:keys.
+SOURCE_KINDS="$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import capture
+for kind, (prefix, keys) in capture.SOURCE_KINDS.items(): print("%s:%s:%s" % (kind, prefix, ",".join(keys)))' "$SCRIPTS")"
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -31,12 +34,6 @@ check_dir() {
   local status=$?
   [ "$status" -le 1 ] || echo "scan of $1 failed (exit $status)"
 }
-
-if [ $# -ge 1 ]; then
-  out="$(check_dir "$1")"
-  [ -z "$out" ] && { echo "all passed"; exit 0; }
-  printf '%s\n' "$out"; exit 1
-fi
 
 # --- the rule is stated, in the settled words ----------------------------------
 agents="$(<"$REPO/AGENTS.md")"

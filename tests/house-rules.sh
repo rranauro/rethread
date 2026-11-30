@@ -58,8 +58,9 @@ for event, groups in hooks.items():
     for g in groups:
         for h in g["hooks"]:
             assert "${CLAUDE_PLUGIN_ROOT}/hooks/house_rules.py" in h["command"], h["command"]
-assert not (root / "hooks/slugify").exists() and not (root / "hooks/capture.py").exists(), \
-    "the capture rules and slugify are the plugin's scripts/, one copy each (#14)"
+# One copy of each: a file in hooks/ named as one in scripts/ would be a second (#14).
+twins = {f.name for f in (root / "hooks").iterdir()} & {f.name for f in (root / "scripts").iterdir()}
+assert not twins, f"hooks/ has a copy of the plugin's scripts/{sorted(twins)}"
 sys.path.insert(0, str(root / "hooks")); sys.dont_write_bytecode = True
 import brain, house_rules
 # The names a rethread folder may have are one list (#93), and the hook reads it.
