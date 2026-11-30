@@ -7,7 +7,7 @@ description: Close a conversation by gathering what it hasn't kept yet (conclusi
 
 How what came of a conversation gets kept in the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below): one list, one yes. Paths below are relative to it. `GLOSSARY.md` there says what each kind of thing is.
 
-This is version 1.31.0.
+This is version 1.32.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
@@ -40,7 +40,7 @@ Put everything in one numbered list, in one message, each item marked as what it
 - distilled source: each source this conversation discussed that is waiting in `raw/`, with its content (there or in what completes it), and hasn't been distilled, with the reason the owner saved it, which is what distilling cuts it down around. A source only read while examining wasn't discussed, unless the owner took it up.
 - README change: for a project this conversation examined, the change to its README, as the `examine` skill (*A project*) words it.
 
-**Show each conclusion, learning and waiting item with its proposed change** (`GLOSSARY.md` *Proposed change*), worked out by translate's *Propose* (`prompts/translate.md`) for the file as it would be saved, in filing order (`AGENTS.md` *Filing*). Where you can't run the helpers, say the items can't be filed in this session: they are saved and wait.
+**Show each conclusion, learning and waiting item with its proposed change** (`GLOSSARY.md` *Proposed change*), worked out by translate's *Propose* (`prompts/translate.md`) for the file as it would be saved, in filing order (`AGENTS.md` *Filing*). Where you can't run the scripts (`AGENTS.md` *Scripts*), say the items can't be filed in this session: they are saved and wait.
 
 Say whether an item is a conclusion or a learning by what the owner did, not by how strong it sounds. Something they neither settled, nor took from a source, nor were taught by the work is none of these, and is not on the list as one. Where you can't tell a conclusion from a learning, say so on that item, and go by their answer. Ask here, too, for anything the `save` skill or `prompts/distill.md` would ask them while writing, such as a source's reason or date, or whose claim a learning is. What they don't answer stays a visible gap, and a learning with no source, or a lesson with no skill, is left out; nothing else is asked after their yes, but a changed item's proposed change (*The owner's answer*).
 

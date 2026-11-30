@@ -168,8 +168,12 @@ case "$scripts_section" in *"If you can't read the plugin's stamp there"*"or can
   pass "a session that can't read the plugin's stamp runs no script, and says why" ;;
   *) fail "a session that can't read the plugin's stamp runs no script, and says why" "not under '## Scripts' in AGENTS.md" ;; esac
 case "$(section AGENTS.md Filing)" in *"or one that *Scripts* says runs none"*)
-  pass "Filing's no-helpers path covers a session Scripts says runs none" ;;
-  *) fail "Filing's no-helpers path covers a session Scripts says runs none" "not under '## Filing' in AGENTS.md" ;; esac
+  pass "Filing's no-scripts path covers a session Scripts says runs none" ;;
+  *) fail "Filing's no-scripts path covers a session Scripts says runs none" "not under '## Filing' in AGENTS.md" ;; esac
+# A session that skips filing says why, and only that it can't run the scripts (#16).
+case "$(section AGENTS.md Filing)" in *"tell the owner what is waiting, and that you can't run the scripts."*)
+  pass "a skipped filing tells the owner it can't run the scripts" ;;
+  *) fail "a skipped filing tells the owner it can't run the scripts" "not under '## Filing' in AGENTS.md" ;; esac
 case "$(section AGENTS.md 'For the curator')" in *'an exit status of 0, or output that says so'*'whose result you didn'"'"'t see, is unknown'*'never report it as passed'*)
   pass "a check is passed only by its result, and one unrun or unseen is never reported as passed" ;;
   *) fail "a check is passed only by its result, and one unrun or unseen is never reported as passed" "not under '## For the curator' in AGENTS.md" ;; esac
