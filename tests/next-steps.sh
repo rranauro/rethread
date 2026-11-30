@@ -108,8 +108,14 @@ Pick the first question to settle
 readme beta '_nothing yet_
 '
 readme gamma '- **Opened 2026-11-05** - compare the two plans
+  <!-- - **Opened 2026-10-01** — an old step, commented out -->
+  > **Suggested by translate 2026-11-21, not settled by the owner:** a suggestion
+  > indented under a step
 - Request the figures (no date)
+  for the second year
 '
+mkdir -p "$B/projects/epsilon/content"
+printf '## Next\n\n- **Opened 2026-11-06** \xe2\x80\x94 caf\xe9\n' > "$B/projects/epsilon/content/README.md"  # not UTF-8
 mkdir -p "$B/projects/delta"   # half set up: no README yet
 # Everything is dated in the past, so anything the listing writes is newer than the mark.
 mark="$(mktemp)"
@@ -124,9 +130,10 @@ is "every open step from every project, with its project and opened date, oldest
 
 Under Next but not readable as a step, so not listed:
 alpha  projects/alpha/content/README.md:14  Pick the first question to settle
-gamma  projects/gamma/content/README.md:10  - Request the figures (no date)" "$out"
+epsilon  projects/epsilon/content/README.md  could not be read (UnicodeDecodeError), so its steps aren't listed
+gamma  projects/gamma/content/README.md:13  - Request the figures (no date) for the second year" "$out"
 [ "$status" -eq 0 ] && pass "listing exits 0" || fail "listing exits 0" "exit $status"
-case "$out" in *"Suggested by translate"*|*"revisit the"*|*"outline once"*) fail "a translate suggestion is never listed as a step" "$out" ;;
+case "$out" in *"Suggested by translate"*|*"revisit the"*|*"outline once"*|*"indented under"*|*"commented out"*) fail "a translate suggestion is never listed as a step" "$out" ;;
   *) pass "a translate suggestion is never listed as a step" ;; esac
 is "getting the list writes nothing" "" "$written"
 run nonsense
