@@ -137,6 +137,29 @@ F="$S/fresh"; mkdir -p "$F"; bash "$SRC/copy-scripts" "$F" >/dev/null
 if [ -d "$F/raw" ] && [ -d "$F/wiki" ] && [ -d "$F/archive" ] && [ -d "$F/sources" ]; then pass "filing's backup makes the content folders a fresh brain lacks"
 else fail "filing's backup makes the content folders a fresh brain lacks" "$(ls "$F" | xargs)"; fi
 
+# A mount that won't keep a file's owner or permissions (#26): every tool that
+# sets them fails there, and the copy still leaves the plugin's bytes, VERSION
+# included, and nothing beside them.
+stubs="$S/stubs"; mkdir -p "$stubs"
+stub() { printf '#!/bin/sh\necho "%s: Operation not permitted" >&2\nexit 1\n' "$1" > "$stubs/$1"; chmod +x "$stubs/$1"; }
+for t in cp chmod chown touch; do stub "$t"; done
+M="$S/mounted"; mkdir -p "$M"
+out="$(PATH="$stubs:$PATH" bash "$SRC/copy-scripts" "$M" 2>&1)"; status=$?
+if [ "$status" -eq 0 ] && diff -r -x __pycache__ "$SRC" "$M/scripts" >/dev/null 2>&1; then
+  pass "a mount that won't keep owner or permissions gets the copy, byte for byte, and nothing beside it"
+else fail "a mount that won't keep owner or permissions gets the copy, byte for byte, and nothing beside it" "exit $status: $out: $(ls -A "$M/scripts" 2>/dev/null | xargs)"; fi
+case "$out" in *"copied"*"$version"*) pass "it says it copied there, and which version" ;;
+  *) fail "it says it copied there, and which version" "$out" ;; esac
+
+# A copy that fails partway fails, and leaves no temporary file behind.
+stub mv
+P="$S/partway"; mkdir -p "$P"
+out="$(PATH="$stubs:$PATH" bash "$SRC/copy-scripts" "$P" 2>&1)"; status=$?
+left="$(ls -A "$P/scripts" 2>/dev/null | xargs)"
+if [ "$status" -ne 0 ] && [ -z "$left" ]; then pass "a copy that fails partway fails, and leaves no temporary file"
+else fail "a copy that fails partway fails, and leaves no temporary file" "exit $status: left [$left]: $out"; fi
+rm -f "$stubs/mv"
+
 # Refused: no folder, or one that isn't there.
 if bash "$SRC/copy-scripts" >/dev/null 2>&1; then fail "copy-scripts needs a rethread folder" "ran with none"
 else pass "copy-scripts needs a rethread folder"; fi
