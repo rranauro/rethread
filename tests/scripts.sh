@@ -16,7 +16,7 @@ pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
 # --- the plugin carries every script a curator runs, and what they import -------
-for s in filing archive-file lessons slugify backup check-wiki check-sources frontmatter.py copy-scripts VERSION; do
+for s in filing archive-file lessons slugify backup check-wiki check-sources check-captures frontmatter.py capture.py copy-scripts VERSION; do
   if [ -f "$SRC/$s" ]; then pass "the plugin carries scripts/$s"
   else fail "the plugin carries scripts/$s" "missing"; fi
 done
@@ -31,8 +31,9 @@ done
 # The guard treats a script in a rethread folder's copy as the rethread folder's own only if
 # the plugin ships it, so its list is the plugin's scripts a session runs.
 # Files only: a Python that imported frontmatter from the plugin's own folder may
-# have left __pycache__/ there, which copy-scripts never copies.
-shipped="$(cd "$SRC" && for f in *; do [ -f "$f" ] && echo "$f"; done | grep -vx -e VERSION -e frontmatter.py | LC_ALL=C sort | xargs)"
+# have left __pycache__/ there, which copy-scripts never copies. A script a session
+# runs has no extension, and a .py file is a module the scripts import, never run.
+shipped="$(cd "$SRC" && for f in *; do [ -f "$f" ] && echo "$f"; done | grep -vx -e VERSION -e '.*\.py' | LC_ALL=C sort | xargs)"
 guarded="$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import brain; print(*sorted(brain.SCRIPTS))' "$PLUGIN/hooks" | tr ' ' '\n' | LC_ALL=C sort | xargs)"
 if [ "$shipped" = "$guarded" ]; then pass "the guard names the scripts the plugin ships, and no others"
 else fail "the guard names the scripts the plugin ships, and no others" "plugin: $shipped / hooks/brain.py: $guarded"; fi
@@ -92,6 +93,24 @@ else fail "archive-file runs from the copy, and reaches slugify there" "$out"; f
 out="$(cd "$B" && BRAIN_BACKUP_DIR="$S/backups" bash scripts/backup 2>&1)"
 if ls "$S/backups"/second-brain-*_brain.tgz >/dev/null 2>&1; then pass "backup runs from the copy, and names the rethread folder"
 else fail "backup runs from the copy, and names the rethread folder" "$out"; fi
+# The capture check a session is sent to after a save the house rules couldn't read (#14).
+FIX="$REPO/tests/fixtures/capture"
+mkdir -p "$S/captures"; cp "$FIX/good/"* "$S/captures/"
+out="$(cd "$B" && python3 scripts/check-captures "$S/captures" 2>&1)"; status=$?
+if [ "$status" -eq 0 ] && [ -z "$out" ]; then pass "check-captures runs from the copy, and passes good captures"
+else fail "check-captures runs from the copy, and passes good captures" "exit $status: $out"; fi
+cp "$FIX/bad/email-missing-why-2026-11-02.md" "$B/raw/"
+out="$(cd "$B" && python3 scripts/check-captures raw 2>&1)"; status=$?
+if [ "$status" -eq 1 ] && grep -qF "email-missing-why-2026-11-02.md: missing why" <<<"$out"; then pass "check-captures raw names a bad capture, and fails"
+else fail "check-captures raw names a bad capture, and fails" "exit $status: $out"; fi
+# A file it can't read is said, and the rest are still checked.
+printf '\377\376 not text\n' > "$B/raw/file-latin-2026-11-03.md"
+out="$(cd "$B" && python3 scripts/check-captures raw 2>&1)"; status=$?
+if [ "$status" -eq 1 ] && grep -qF "file-latin-2026-11-03.md: can't be read as UTF-8 text" <<<"$out" &&
+   grep -qF "email-missing-why-2026-11-02.md: missing why" <<<"$out" && ! grep -q Traceback <<<"$out"; then
+  pass "check-captures says which file it can't read, and checks the rest"
+else fail "check-captures says which file it can't read, and checks the rest" "exit $status: $out"; fi
+rm "$B/raw/file-latin-2026-11-03.md"
 if [ ! -e "$B/scripts/__pycache__" ]; then pass "running the copy leaves nothing beside it"
 else fail "running the copy leaves nothing beside it" "scripts/__pycache__ was written"; fi
 

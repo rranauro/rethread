@@ -42,7 +42,7 @@ INTAKE = "intake"
 
 # What the plugin ships in scripts/, and so what a session may run from the copy
 # as the rethread folder's own (AGENTS.md, Scripts; tests/scripts.sh keeps this list the plugin's).
-SCRIPTS = ("filing", "archive-file", "lessons", "slugify", "backup", "check-wiki", "check-sources", "copy-scripts")
+SCRIPTS = ("filing", "archive-file", "lessons", "slugify", "backup", "check-wiki", "check-sources", "check-captures", "copy-scripts")
 # What the copy is made from: this plugin's own scripts/, readable where the hook runs (#112, #122).
 SHIPPED = pathlib.Path(__file__).resolve().parent.parent / "scripts"
 

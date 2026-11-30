@@ -1,19 +1,13 @@
-#!/usr/bin/env python3
 """The capture rules, as the save skill writes them: what a capture file in raw/ must hold.
 
-The plugin checks one file as a Cowork session saves it, and tests/capture.sh
-every file in a folder, so there is one copy of the rules, kept here because a
-hook can read nothing outside its plugin.
-
-  capture.py <dir>    prints one line per problem in that folder's capture files
-  capture.py --kinds  prints every kind of source, as tests/capture.sh reads them
+One copy of them, in the plugin's scripts/ (#14): the house rules check one file
+with them as a session saves it, and scripts/check-captures every file in a
+folder, from the rethread folder's copy, where the house rules couldn't.
 """
 import pathlib
 import re
-import sys
 
-# The plugin's scripts/slugify is the naming rule (#121); tests/house-rules.sh
-# keeps this copy the same.
+# The plugin's scripts/slugify, beside this file, is the naming rule (#121).
 SLUGIFY = pathlib.Path(__file__).resolve().parent / "slugify"
 # Every kind of source the save skill has a template for, by its source: key,
 # with the name prefix it writes and the keys it requires beyond title,
@@ -116,16 +110,15 @@ def was_saved(folder, name):
         r.split("\t")[-1] == name for r in rows)
 
 
-def main(argv):
-    if argv[1:] == ["--kinds"]:
-        for kind, (prefix, keys) in SOURCE_KINDS.items():
-            print(f"{kind}:{prefix}:{','.join(keys)}")
-        return
-    folder = pathlib.Path(argv[1])
+def in_folder(folder):
+    """One line per problem in the capture files directly in folder, one it can't read included."""
+    out = []
     for f in sorted(folder.glob("*.md")):
-        for problem in problems(f.name, f.read_text(encoding="utf-8"), folder):
-            print(f"{f.name}: {problem}")
+        try:
+            text = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            out.append(f"{f.name}: can't be read as UTF-8 text")
+            continue
+        out += [f"{f.name}: {problem}" for problem in problems(f.name, text, folder)]
+    return out
 
-
-if __name__ == "__main__":
-    main(sys.argv)

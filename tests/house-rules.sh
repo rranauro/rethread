@@ -58,8 +58,9 @@ for event, groups in hooks.items():
     for g in groups:
         for h in g["hooks"]:
             assert "${CLAUDE_PLUGIN_ROOT}/hooks/house_rules.py" in h["command"], h["command"]
-assert (root / "hooks/slugify").read_bytes() == (repo / "plugins/rethread/scripts/slugify").read_bytes(), \
-    "hooks/slugify differs from the rethread plugin's scripts/slugify"
+# One copy of each: a file in hooks/ named as one in scripts/ would be a second (#14).
+twins = {f.name for f in (root / "hooks").iterdir()} & {f.name for f in (root / "scripts").iterdir()}
+assert not twins, f"hooks/ has a copy of the plugin's scripts/{sorted(twins)}"
 sys.path.insert(0, str(root / "hooks")); sys.dont_write_bytecode = True
 import brain, house_rules
 # The names a rethread folder may have are one list (#93), and the hook reads it.
@@ -605,7 +606,7 @@ cd $HOME/mnt/second-brain/scripts && sha256sum * 2>&1
 for cmd in each(OK):
     allowed("allowed: " + cmd, pre(cmd, sid=new())); 
     code, err = post(cmd, sid=new())
-    if code and "tests/capture.sh" not in err: bad("after: " + cmd, f"exit {code} {err}")
+    if code and "scripts/check-captures" not in err: bad("after: " + cmd, f"exit {code} {err}")
 for cmd in each(OK.replace(B, V)):
     allowed("elsewhere, allowed: " + cmd, pre(cmd, sid=new()))
 SPACED_OK = f"""
@@ -744,7 +745,12 @@ allowed("what is beside it can't be seen, so isn't judged", pre(cap("file-x-2026
 for c in (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/note-x-2026-11-24.md", f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/", f"mv -n /tmp/note-x-2026-11-24.md {B}/raw",
           f"cd {B}/raw && cp -n /tmp/note-x-2026-11-24.md ."):
     allowed("text it can't see: " + c, pre(c)); code, err = post(c)
-    if code != 2 or "tests/capture.sh raw" not in err: bad("a capture it can't read is checked on the Mac: " + c, f"exit {code} {err}")
+    if code != 2 or "python3 scripts/check-captures raw" not in err: bad("a capture it can't read is checked on the Mac: " + c, f"exit {code} {err}")
+    # What it names, a plugin-only install has (#14): the plugin's own scripts/, copied to the rethread folder.
+    for named in re.findall(r"\b(?:tests|bin|scripts)/[\w.-]+", err):
+        if not named.startswith("scripts/") or not (hook.parent.parent / named).is_file() or named[8:] not in brain.SCRIPTS:
+            bad("after a save it can't read, it names only what the plugin ships: " + c, named)
+    if "AGENTS.md" not in err or "Scripts" not in err: bad("it says to make the copy first: " + c, err)
 # 7. A curator in Claude Code (#171): judged once curate has marked the session, with Cowork's reasons.
 MARK = ": rethread curator retirement"
 def ccall(event, tool, given, sid, cwd="/Users/someone/dev/app", **k): return run(event, tool, given, sid=sid, cwd=cwd, **k)
@@ -871,7 +877,7 @@ B = "~/mnt/second-brain"
 ORDINARY = f"ls {B}/raw"
 # What each hook says with the plugin whole, and a part of the reason it gives.
 SAYS = {"PreToolUse": (f"rm {B}/raw/x.md", "Refused by the house rules (the rethread plugin"),
-        "PostToolUse": (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/", "tests/capture.sh raw")}
+        "PostToolUse": (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/", "python3 scripts/check-captures raw")}
 whole = plugin("whole")
 # A state, the plugin's folder in it, the PATH, and whether its hooks say nothing at all.
 BROKEN = [("its folder gone", tmp / "gone", None, True),

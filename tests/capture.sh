@@ -4,17 +4,22 @@
 # conclusion types and the learning, distill knows every source kind, and capture files in raw/
 # carry the header the skill asks for.
 #
-#   tests/capture.sh            check the repo and the real raw/
-#   tests/capture.sh <dir>      check the capture files in another directory
+#   tests/capture.sh            check the repo, and raw/ where the checkout has one
+#
+# A folder's capture files are checked by the plugin's scripts/check-captures <dir>.
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FIX="$REPO/tests/fixtures/capture"
 SAVE=plugins/rethread/skills/save/SKILL.md  # the capture rules, carried by the save skill (#61)
-# The capture rules themselves, which the rethread plugin's house rules carry so it can
-# check a capture as a Cowork session saves it (#1).
-RULES="$REPO/plugins/rethread/hooks/capture.py"
-SOURCE_KINDS="$(python3 -I "$RULES" --kinds)"
+# The capture rules themselves, in the rethread plugin's scripts/: its house rules check a
+# capture with them as a session saves it (#1), and a session runs check-captures from
+# the rethread folder's copy where they couldn't (#14).
+SCRIPTS="$REPO/plugins/rethread/scripts"
+CHECK="$SCRIPTS/check-captures"
+# Every kind of source, as kind:prefix:keys.
+SOURCE_KINDS="$(python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import capture
+for kind, (prefix, keys) in capture.SOURCE_KINDS.items(): print("%s:%s:%s" % (kind, prefix, ",".join(keys)))' "$SCRIPTS")"
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -23,18 +28,13 @@ has() { # has <file> <label> <fixed string>
 }
 
 # Prints one line per problem in the capture files found directly in <dir>. A
-# scan that fails prints a problem line too, so it can never read as a pass.
+# scan that fails prints a problem line too, and a crash its traceback (exit 1,
+# as for problems found), so neither can read as a pass.
 check_dir() {
-  python3 -I "$RULES" "$1"
+  python3 -I "$CHECK" "$1" 2>&1
   local status=$?
-  [ "$status" -eq 0 ] || echo "scan of $1 failed (exit $status)"
+  [ "$status" -le 1 ] || echo "scan of $1 failed (exit $status)"
 }
-
-if [ $# -ge 1 ]; then
-  out="$(check_dir "$1")"
-  [ -z "$out" ] && { echo "all passed"; exit 0; }
-  printf '%s\n' "$out"; exit 1
-fi
 
 # --- the rule is stated, in the settled words ----------------------------------
 agents="$(<"$REPO/AGENTS.md")"
@@ -153,9 +153,12 @@ for f in "$FIX"/bad/*.md; do
   else fail "bad sample $(basename "$f") is caught" "format check found nothing"; fi
 done
 
-out="$(check_dir "$REPO/raw")"
-if [ -z "$out" ]; then pass "capture files in raw/ are well-formed"
-else fail "capture files in raw/ are well-formed" "$out"; fi
+# A checkout holds no content, so a raw/ that isn't there has nothing to check.
+if [ -d "$REPO/raw" ]; then
+  out="$(check_dir "$REPO/raw")"
+  if [ -z "$out" ]; then pass "capture files in raw/ are well-formed"
+  else fail "capture files in raw/ are well-formed" "$out"; fi
+fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }
