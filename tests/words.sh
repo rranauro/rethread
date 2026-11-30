@@ -54,8 +54,8 @@ else fail "what an owner reads says the rethread folder, never the brain, brain 
 # function helper, so only what is read as prose is checked.
 md=(); for f in "${files[@]}"; do [[ $f == *.md ]] && md+=("$f"); done
 left="$(grep -n -i -w -E 'helpers?' "${md[@]}" | sed "s#^$REPO/##")"
-if [ -z "$left" ]; then pass "what an owner reads says the scripts, never \"helpers\""
-else fail "what an owner reads says the scripts, never \"helpers\"" "$left"; fi
+if [ -z "$left" ]; then pass "what an owner reads says the scripts, never \"helper\" or \"helpers\""
+else fail "what an owner reads says the scripts, never \"helper\" or \"helpers\"" "$left"; fi
 
 # Each skill still answers to "second brain" (#6), so an owner who says it gets the same skill.
 for s in "$P"/skills/*/SKILL.md; do

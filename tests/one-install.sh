@@ -83,7 +83,7 @@ has "close distils in every session" "$(<"$REPO/prompts/distill.md")" "the close
 # owner the install lacked it.
 has "a shared rule is never missing because the rethread folder has none" \
   "$(sed -n '/^## Where the rules are read from/,/^## /p' <<<"$agents")" \
-  "**A shared rule is never missing from an install** because the rethread folder has none: read it at the plugin's copy"
+  "**A shared rule is never missing from an install** because the rethread folder has none: read it where the bullets above say, never in the rethread folder."
 
 echo
 if [ "$fails" -eq 0 ]; then echo "all passed"; exit 0; fi
