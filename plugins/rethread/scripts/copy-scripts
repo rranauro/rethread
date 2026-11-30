@@ -31,11 +31,20 @@ fi
 # Each file is written beside its place and renamed into it, so a script another
 # session is running is never seen half written, and two sessions copying at once
 # leave whole files either way: both write the same bytes, and VERSION is last.
+# The bytes are what is copied: a mount may refuse a file's owner or permissions
+# (#26), and the rules run each script through its interpreter, so none needs
+# them. An execute bit is kept where the folder takes one, as a copy made on the
+# Mac always had. A run that stops partway removes the temporary file it was
+# writing.
+tmp=
+trap '[ -z "$tmp" ] || rm -f "$tmp"' EXIT
 copy() {
-  local tmp="$COPY/.$1.$$"
-  cp -p "$HERE/$1" "$tmp"
-  cmp -s "$HERE/$1" "$tmp" || { rm -f "$tmp"; die "scripts/$1 does not match the plugin's; left unstamped"; }
+  tmp="$COPY/.$1.$$"
+  cat "$HERE/$1" > "$tmp"
+  [ ! -x "$HERE/$1" ] || chmod +x "$tmp" 2>/dev/null || true
+  cmp -s "$HERE/$1" "$tmp" || die "scripts/$1 does not match the plugin's; left unstamped"
   mv -f "$tmp" "$COPY/$1"
+  tmp=
 }
 mkdir -p "$COPY"
 rm -f "$COPY/VERSION"  # until the copy is whole, it is stale
