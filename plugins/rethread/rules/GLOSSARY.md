@@ -46,7 +46,7 @@ _Avoid_: using "decision" for any conclusion
 **Next step**: Something the owner said they want to do or look into inside the rethread folder, with no date to do it by. It stays open, under *Next* in the README of the project it's for, until they say it is done or dropped.
 _Avoid_: to-do, action item, task, commitment
 
-**Cowork session**: A conversation in Cowork. It runs in Anthropic's cloud, whichever client app it was opened from.
+**Cowork session**: A conversation in Cowork. Its host is Anthropic's cloud, or, in some desktop apps, the Mac; the client app it was opened from doesn't say which.
 _Avoid_: chat session, local session
 
 **Code session**: A Claude Code session, from the Code tab or the terminal. A **Mac Code session** runs on the Mac; a **cloud Code session** runs in Anthropic's cloud, which holds no content.
@@ -56,7 +56,7 @@ _Avoid_: Cowork code session
 _Avoid_: client (the owner's customers), surface, platform
 
 **Desktop**: The Claude desktop app, as a client app, on the Mac that holds the rethread folder.
-_Avoid_: local (a Cowork session on desktop is not local)
+_Avoid_: local (say which host instead)
 
 **Host**: Where a session's hooks and its own tools run: the Mac, or Anthropic's cloud.
 _Avoid_: environment, "cloud" as the opposite of desktop
