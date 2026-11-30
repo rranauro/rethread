@@ -86,7 +86,7 @@ Then what it shows, as *What comes back* above says: what went quiet in it, and 
 
 **Its README.** Where it no longer says what you found, show what it would say, section by section, and leave the file alone. It is one item for `close`, and it changes only if the owner keeps it. Word it, and at close write it, so:
 
-- **Writing it, at close:** take the filing lock, back up and release the lock as `prompts/distill.md` step 3 says. Where that has you stop, or you can't run the helpers, change nothing and say so.
+- **Writing it, at close:** take the filing lock, back up and release the lock as `prompts/distill.md` step 3 says. Where that has you stop, or you can't run the scripts (`AGENTS.md` *Scripts*), change nothing and say so.
 - Read the README first and merge. Never replace it whole, and change only what the owner was shown. Where the part a change was shown against has since changed, other than by a decision just filed, leave that part and say so. Nothing else in the project changes.
 - *Next* and *Done or dropped* aren't part of it, and neither is a suggestion block at the end of *Next*: they are the owner's (`AGENTS.md` *Next steps*).
 - Link to entries rather than repeating them. A learned claim is repeated only as `WIKI.md` *Learned claims* says, and never as a decision.

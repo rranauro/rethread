@@ -17,7 +17,7 @@ has() {
   else fail "$2" "not found in $1: $3"; fi
 }
 
-# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169) and 2026-11-29 (#5)
+# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5) and 2026-11-30 (#16)
 G="$REPO/GLOSSARY.md"
 if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "missing"; G=/dev/null; fi
 # The wording was settled, so every entry is checked as written: changing or adding
@@ -87,9 +87,9 @@ _Avoid_: environment, "cloud" as the opposite of desktop
 **Reach**: Whether a session can use the rethread folder's content on the Mac: **direct** (it runs there), **bridged** (through the open desktop app, to what the owner has allowed) or **none**.
 _Avoid_: access, online, connected
 
-**Carried**: Arrives with the session, reach or not, such as an account skill, a plugin, or a project's Instructions line.
+**Carried**: Arrives with the session, reach or not, such as an account skill, a plugin with the shared rules in its `rules/` (`AGENTS.md` *Where the rules are read from*), or a project's Instructions line.
 
-**Reached**: Read from the rethread folder, so it needs reach, such as `AGENTS.md`, `prompts/`, or a project's `INSTRUCTIONS.md`.
+**Reached**: Read from the rethread folder, so it needs reach, such as the owner's content, the rethread folder's `scripts/`, or a project's `INSTRUCTIONS.md`.
 
 **Rethread folder**: The folder on the owner's Mac that holds their rethread content. It is named `rethread` or `rethread-<suffix>` (`rethread-studio`, say), or, set up before the rename, `second-brain` or `second-brain-<suffix>`. The owner chooses the name, and may change it within those patterns. It may be anywhere, and it is known by the `RETHREAD.md` or `BRAIN.md` at its top, which setup writes, not by its name or its `AGENTS.md`.
 _Avoid_: the brain, brain folder, second brain (positioning only, never the folder's name)

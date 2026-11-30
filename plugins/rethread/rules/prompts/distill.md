@@ -6,7 +6,7 @@ Their yes to a distilled source at the close of a conversation (the `close` skil
 
 **A run writes exactly three things:** one distilled source in `sources/`, its line in `sources/INDEX.md`, and the original's move into `archive/`; besides those, only its own backup and lock (`scripts/filing`). Never write `wiki/` or any project's `content/`, and never edit a file in `raw/` or `archive/`. It is a rule you follow: the house rules refuse some of what breaks it in a curator's session, in Cowork or in Claude Code, and in the maintainer's nothing does.
 
-**Work in the rethread folder.** Content lives only there, so read and write at its paths. Every path below is relative to it. If you can't run the helpers there, distill nothing and say so: the source stays waiting.
+**Work in the rethread folder.** Content lives only there, so read and write at its paths. Every path below is relative to it. If you can't run the scripts there (`AGENTS.md` *Scripts*), distill nothing and say so: the source stays waiting.
 
 **Follow the lessons waiting for `distill`**, as `AGENTS.md` *Lessons* says, before you start.
 
