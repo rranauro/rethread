@@ -22,7 +22,7 @@ A skill has one master. Every project that uses it declares the same home, and a
 
 ## The plugin
 
-`rethread` carries rethread's general skills (`save`, `discuss`, `close`, `examine`, `curate` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
+`rethread` carries rethread's general skills (`save`, `discuss`, `close`, `examine`, `curate`, `read-first` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
 
 **Installing it, once for the account** (found 2026-11-24, #58):
 
@@ -66,7 +66,7 @@ The release workflow publishes the zips, in its `publish` job, after its `releas
 
 An add-on is a plugin of its own at `add-ons/<name>/`, beside `rethread` in the same marketplace (decided 2026-11-29, #5). `make-video` is the first. Adding one is its folder and its line in `.claude-plugin/marketplace.json`, and nothing else: everything that acts on a plugin reads the listing (`bin/listing.py`).
 
-- **What it holds:** its `.claude-plugin/plugin.json`, named as its line in the listing is, and its skills in `skills/<skill>/`. No hooks and no copy of the rules: it borrows Rethread's, which its session has already read (in Cowork at the fixed path a project's instructions use, in Claude Code where `curate` read them), and Rethread's house rules guard the rethread folder in its sessions too. Where Rethread isn't installed, each of its skills says it needs Rethread and does nothing else.
+- **What it holds:** its `.claude-plugin/plugin.json`, named as its line in the listing is, and its skills in `skills/<skill>/`. No hooks and no copy of the rules: it borrows Rethread's, which its session has already read (in Cowork where the `read-first` skill read them, in Claude Code where `curate` did), and Rethread's house rules guard the rethread folder in its sessions too. Where Rethread isn't installed, each of its skills says it needs Rethread and does nothing else.
 - **What `rethread` says of it:** nothing. Rethread's folder, its copy of the shared rules included, names no add-on, and `tests/add-ons.sh` fails a change that names one there. A shared rule that needs to say something of add-ons says it of all of them, as `GLOSSARY.md` and `README.md` *Add-ons* do.
 - **Installing it:** as `rethread` (*The plugin* above), from the same marketplace, by an owner who wants it.
 - **Its version is its own.** `bin/release` releases each listed plugin that changed since that plugin's own last release, found in its own `plugin.json`'s history, and leaves the rest as they were; a release of several is one commit naming each. An add-on's first `plugin.json` is its first release, at 1.0.0, and `bin/release --check` fails a new one at any other. `scripts/VERSION` is Rethread's alone.

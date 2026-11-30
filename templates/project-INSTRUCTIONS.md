@@ -20,4 +20,4 @@ _nothing yet_
 
 ## Where the rules are
 
-The rules every project shares, `AGENTS.md` first, come with the `rethread` plugin: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, in Claude Code in the plugin's `rules/`, or the repository's own in rethread's repository. This project's own files are in the rethread folder.
+The rules every project shares, `AGENTS.md` first, come with the `rethread` plugin, in its `rules/`: in Cowork, on either host, where the `read-first` skill read them, in Claude Code where the `curate` skill did, or the repository's own in rethread's repository. This project's own files are in the rethread folder.
