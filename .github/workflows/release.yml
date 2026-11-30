@@ -54,3 +54,45 @@ jobs:
             exit 1
           fi
           git push origin HEAD:main
+
+  # Each plugin's last release as a zip on a GitHub Release, for an owner whose
+  # Claude can't reach the marketplace and installs by Upload plugin (#22;
+  # skills/README.md, The plugin). It runs after the release job, checking main out
+  # afresh so it sees a release pushed seconds earlier, and decides from main's
+  # history too: whatever has no Release, or a Release without its zip, gets it, so
+  # a publish that failed is caught by the next run. A zip once published is never
+  # replaced. Its own job, outside the versioning environment: it needs no deploy
+  # key, and the job holding that key keeps a token that only reads.
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write  # tags and GitHub Releases: no ruleset covers tags
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0  # bin/release --zips reads each plugin's last release
+      - name: Publish each plugin's last release as a zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The zips are checked for what ships again (#161): the names grow.
+          BRAIN_NAMES: ${{ secrets.BRAIN_NAMES }}
+        run: |
+          bin/release --zips "$RUNNER_TEMP/zips" > "$RUNNER_TEMP/zips.txt"
+          while read -r name version commit zip; do
+            tag="$name-v$version"
+            # Rethread's newest is the repository's Latest; an add-on's never is.
+            latest=false; [ "$name" = rethread ] && latest=true
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" "$zip" --target "$commit" --title "$name $version" --latest="$latest" \
+                --notes "The $name plugin at $version, to install where Claude can't reach the marketplace: download $(basename "$zip") and, in Claude, Customize > Add > Upload plugin, without unzipping it. skills/README.md, The plugin, says how to install, tell and update it."
+              echo "published $tag"
+            elif ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -qxF "$(basename "$zip")"; then
+              gh release upload "$tag" "$zip"
+              echo "attached $(basename "$zip") to $tag"
+            else
+              echo "$tag is published"
+            fi
+          done < "$RUNNER_TEMP/zips.txt"

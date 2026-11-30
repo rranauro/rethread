@@ -342,8 +342,17 @@ if [ -f "$WF" ]; then
   for want in "branches: [main]" "contents: read" "ssh-key: \${{ secrets.RELEASE_DEPLOY_KEY }}" "cancel-in-progress: false" "fetch-depth: 0" "bin/release" "git push origin HEAD:main" "No RELEASE_DEPLOY_KEY secret" "environment: versioning"; do
     case "$wf" in *"$want"*) pass "the release workflow has: $want" ;; *) fail "the release workflow has: $want" "not in $WF" ;; esac
   done
-  case "$wf" in *"contents: write"*) fail "the release workflow's token can't push" "contents: write in $WF" ;;
-    *) pass "the release workflow's token can't push" ;; esac
+  # The release job holds the deploy key; only the publish job's token may write (#22).
+  rjob="$(awk '/^  release:/{on=1} /^  publish:/{on=0} on' "$WF")"
+  pjob="$(awk '/^  publish:/{on=1} on' "$WF")"
+  case "$rjob" in *"contents: write"*) fail "the release job's token can't push" "contents: write in its job in $WF" ;;
+    *) pass "the release job's token can't push" ;; esac
+  for want in "needs: release" "contents: write" "ref: main" "fetch-depth: 0" "bin/release --zips" "secrets.BRAIN_NAMES" \
+    'gh release create "$tag" "$zip" --target "$commit"' '--latest="$latest"' 'gh release upload "$tag" "$zip"'; do
+    case "$pjob" in *"$want"*) pass "the publish job has: $want" ;; *) fail "the publish job has: $want" "not in its job in $WF" ;; esac
+  done
+  case "$pjob" in *environment:*|*RELEASE_DEPLOY_KEY*|*--clobber*) fail "the publish job has no deploy key, and never replaces a zip" "in $WF" ;;
+    *) pass "the publish job has no deploy key, and never replaces a zip" ;; esac
 else fail "a release workflow exists" "missing $WF"; fi
 # ...and skills/README.md tells another install to keep the key there too.
 if grep -qF 'deployment branches are `main` only' "$REPO/skills/README.md"; then
