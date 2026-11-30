@@ -7,7 +7,7 @@ description: Close a conversation by gathering what it hasn't kept yet (conclusi
 
 How what came of a conversation gets kept in the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below): one list, one yes. Paths below are relative to it. `GLOSSARY.md` there says what each kind of thing is.
 
-This is version 1.32.0.
+This is version 1.33.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies: in Cowork at `/mnt/skills/plugin-files/rethread/rules/`, and in Claude Code in the plugin's `rules/`, two folders up from this skill's. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
