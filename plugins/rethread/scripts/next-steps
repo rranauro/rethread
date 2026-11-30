@@ -18,7 +18,7 @@ PROJECTS = os.path.join(ROOT, "projects")
 
 STEP = re.compile(r"- \*\*Opened (\d{4}-\d{2}-\d{2})\*\* [—–-] (.+)")
 SUGGESTION = "> **Suggested by translate "
-NOTHING = {"_nothing yet_"}
+NOTHING = "_nothing yet_"
 
 
 def die(msg, code=1):
@@ -27,7 +27,8 @@ def die(msg, code=1):
 
 
 def under_next(path):
-    """(line number, line) for each line of the README's ## Next section."""
+    """(line number, line) for each line of the README's ## Next section; none where
+    there is no README, as in a project half set up."""
     try:
         with open(path, encoding="utf-8") as f:
             lines = f.read().splitlines()
@@ -42,36 +43,31 @@ def under_next(path):
     return found
 
 
-def read(project, rel, lines):
-    """The steps under one project's Next, and the lines that aren't one."""
+def read(project):
+    """The steps under one project's Next, as [day, project, step], and where each
+    line that isn't one is, as (project, file:line, text)."""
+    rel = f"projects/{project}/content/README.md"
     steps, unread = [], []
     step, in_comment, in_suggestion = None, False, False
-    for n, line in lines:
+    for n, line in under_next(os.path.join(ROOT, rel)):
         text = line.strip()
-        if in_comment:
+        if step and text and line[:1] in " \t":
+            step[2] += " " + text  # the step goes on, indented
+            continue
+        step = None
+        if in_comment or text.startswith("<!--"):
             in_comment = "-->" not in text
-            continue
-        if text.startswith("<!--"):
-            in_comment = "-->" not in text
-            step = None
-            continue
-        if not text:
-            step, in_suggestion = None, False
-            continue
-        if text.startswith(SUGGESTION):
-            step, in_suggestion = None, True
             continue
         if in_suggestion and text.startswith(">"):
             continue
-        in_suggestion = False
+        in_suggestion = text.startswith(SUGGESTION)
+        if not text or in_suggestion or text == NOTHING:
+            continue
         m = STEP.fullmatch(text)
         if m:
-            step = [m.group(1), project, len(steps), m.group(2).strip()]
+            step = [m.group(1), project, m.group(2).strip()]
             steps.append(step)
-        elif step is not None and line[:1] in (" ", "\t"):
-            step[3] += " " + text  # the step goes on, indented
-        elif text not in NOTHING:
-            step = None
+        else:
             unread.append((project, f"{rel}:{n}", text))
     return steps, unread
 
@@ -83,14 +79,11 @@ def open_steps():
         return
     steps, unread = [], []
     for name in sorted(os.listdir(PROJECTS)):
-        rel = f"projects/{name}/content/README.md"
-        path = os.path.join(ROOT, rel)
-        if not os.path.isfile(path):
-            continue  # a project half set up has no README yet, so no steps
-        s, u = read(name, rel, under_next(path))
+        s, u = read(name)
         steps += s
         unread += u
-    for day, project, _, text in sorted(steps):
+    # The sort is stable, so one day's steps in one project keep their order in its README.
+    for day, project, text in sorted(steps, key=lambda s: s[:2]):
         print(f"{day}  {project}  {text}")
     if unread:
         if steps:

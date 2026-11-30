@@ -161,7 +161,7 @@ Ideas worked out here become tickets in other repos. The rethread folder is wher
 
 ## Next steps
 
-A next step is what *Next step* (`GLOSSARY.md`) says, such as reading this, trying that skill or revisiting a decision, whether the owner committed to it or only wants to look into it. Work in another repo is a ticket there instead (*Tickets in other repos* above). A next step stays open until the owner says it is done or dropped, so every thread and every filing keeps it as they left it.
+A next step is what *Next step* (`GLOSSARY.md`) says, such as reading this, trying that skill or revisiting a decision. Work in another repo is a ticket there instead (*Tickets in other repos* above). A next step stays open until the owner says it is done or dropped, so every thread and every filing keeps it as they left it.
 
 They live in the project's `content/README.md`, in two sections:
 

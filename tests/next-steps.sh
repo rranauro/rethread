@@ -79,7 +79,7 @@ says "$scripts" "AGENTS.md, Scripts" "Scripts names the listing" '`next-steps`'
 B="$(mktemp -d)"
 trap 'rm -rf "$B"' EXIT
 bash "$REPO/plugins/rethread/scripts/copy-scripts" "$B" >/dev/null
-run() { out="$(cd "$B" && python3 scripts/next-steps "$@" 2>&1)"; status=$?; }
+run() { out="$(cd "$B" && python3 scripts/next-steps "$@" 2>/dev/null)"; status=$?; }  # what it lists, not its notices
 is() { # is <label> <expected> <actual>
   if [ "$2" = "$3" ]; then pass "$1"; else fail "$1" "expected:
 $2
@@ -87,7 +87,7 @@ $2
 $3"; fi
 }
 
-out="$(cd "$B" && python3 scripts/next-steps open 2>/dev/null)"; status=$?
+run open
 is "no projects/ is not a failure, and lists nothing" "0:" "$status:$out"
 
 readme() { # readme <project> <text of its Next section>
