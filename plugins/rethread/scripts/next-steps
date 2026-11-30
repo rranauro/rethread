@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""The owner's open next steps, across every project (AGENTS.md, Next steps). A step
+is one item under ## Next in projects/<name>/content/README.md, in the shape
+`- **Opened YYYY-MM-DD** — <the step>`. It writes nothing.
+
+  python3 scripts/next-steps open   every open step: its opened date, its project and
+                                    the step, oldest first. Then each line under Next
+                                    that can't be read as a step, with its project and
+                                    where it is, so none is left out unseen. A suggestion
+                                    translate left is neither: it is not a step.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+PROJECTS = os.path.join(ROOT, "projects")
+
+STEP = re.compile(r"- \*\*Opened (\d{4}-\d{2}-\d{2})\*\* [—–-] (.+)")
+SUGGESTION = "> **Suggested by translate "
+NOTHING = "_nothing yet_"
+
+
+def die(msg, code=1):
+    print(f"next-steps: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def under_next(path):
+    """(line number, line) for each line of the README's ## Next section; none where
+    there is no README, as in a project half set up. A README that is there but
+    can't be read raises, so it is reported rather than left out."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except FileNotFoundError:
+        return []
+    found, on = [], False
+    for n, line in enumerate(lines, 1):
+        if line.startswith("## "):
+            on = line.rstrip() == "## Next"
+        elif on:
+            found.append((n, line))
+    return found
+
+
+def read(project):
+    """The steps under one project's Next, as [day, project, step], and where each
+    item that isn't one is, as [project, file:line, text]."""
+    rel = f"projects/{project}/content/README.md"
+    try:
+        lines = under_next(os.path.join(ROOT, rel))
+    except (OSError, UnicodeDecodeError) as e:
+        return [], [[project, rel, f"could not be read ({e.__class__.__name__}), so its steps aren't listed"]]
+    steps, unread = [], []
+    item, in_comment, in_suggestion = None, False, False
+    for n, line in lines:
+        text = line.strip()
+        # A comment or a suggestion is excluded first, so it never joins the item above it.
+        if in_comment or text.startswith("<!--"):
+            in_comment = "-->" not in text
+            item = None
+            continue
+        if in_suggestion and text.startswith(">"):
+            continue
+        in_suggestion = text.startswith(SUGGESTION)
+        if in_suggestion:
+            item = None
+            continue
+        if item and text and line[:1] in " \t":
+            item[2] += " " + text  # the item goes on, indented
+            continue
+        item = None
+        if not text or text == NOTHING:
+            continue
+        m = STEP.fullmatch(text)
+        if m:
+            item = [m.group(1), project, m.group(2).strip()]
+            steps.append(item)
+        else:
+            item = [project, f"{rel}:{n}", text]
+            unread.append(item)
+    return steps, unread
+
+
+def open_steps():
+    if not os.path.isdir(PROJECTS):
+        print("next-steps: no projects/ here. No project has been set up yet, or this isn't the "
+              "rethread folder.", file=sys.stderr)
+        return
+    steps, unread = [], []
+    for name in sorted(os.listdir(PROJECTS)):
+        s, u = read(name)
+        steps += s
+        unread += u
+    # The sort is stable, so one day's steps in one project keep their order in its README.
+    for day, project, text in sorted(steps, key=lambda s: s[:2]):
+        print(f"{day}  {project}  {text}")
+    if unread:
+        if steps:
+            print()
+        print("Under Next but not readable as a step, so not listed:")
+        for project, where, text in unread:
+            print(f"{project}  {where}  {text}")
+
+
+def main(argv):
+    cmd, args = (argv[1] if len(argv) > 1 else "help"), argv[2:]
+    if cmd == "open" and not args:
+        open_steps()
+    elif cmd in ("help", "-h", "--help"):
+        print(__doc__.strip())
+    else:
+        die(f"unknown command: {' '.join(argv[1:])}\n\n{__doc__.strip()}", 2)
+
+
+if __name__ == "__main__":
+    main(sys.argv)

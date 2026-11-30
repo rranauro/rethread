@@ -16,7 +16,7 @@ pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
 # --- the plugin carries every script a curator runs, and what they import -------
-for s in filing archive-file lessons slugify backup check-wiki check-sources check-captures frontmatter.py capture.py copy-scripts VERSION; do
+for s in filing archive-file lessons next-steps slugify backup check-wiki check-sources check-captures frontmatter.py capture.py copy-scripts VERSION; do
   if [ -f "$SRC/$s" ]; then pass "the plugin carries scripts/$s"
   else fail "the plugin carries scripts/$s" "missing"; fi
 done

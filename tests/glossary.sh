@@ -17,7 +17,7 @@ has() {
   else fail "$2" "not found in $1: $3"; fi
 }
 
-# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5) and 2026-11-30 (#16)
+# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5) and 2026-11-30 (#16, #17)
 G="$REPO/GLOSSARY.md"
 if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "missing"; G=/dev/null; fi
 # The wording was settled, so every entry is checked as written: changing or adding
@@ -68,6 +68,9 @@ _Avoid_: preview, diff
 
 **Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position, an answer or a learning goes into the entry it bears on.
 _Avoid_: using "decision" for any conclusion
+
+**Next step**: Something the owner said they want to do or look into inside the rethread folder, with no date to do it by. It stays open, under *Next* in the README of the project it's for, until they say it is done or dropped.
+_Avoid_: to-do, action item, task, commitment
 
 **Cowork session**: A conversation in Cowork. It runs in Anthropic's cloud, whichever client app it was opened from.
 _Avoid_: chat session, local session
