@@ -134,30 +134,24 @@ for want in "read-first" "on either host" "plugins/rethread/rules/" "repository"
 done
 # A Cowork session's host may be the cloud or the Mac (#27), and only the cloud has
 # $COWORK. Every host names a skill's own folder, so a skill finds the rules two
-# folders up from it, and the cloud's path is only what that is there.
-old="in Cowork at \`$COWORK\`"
+# folders up from it, and only AGENTS.md says what that is on a cloud host.
 way="two folders up from this skill's folder, in Cowork on either host and in Claude Code alike"
 while IFS= read -r f; do
-  if grep -qF -- "$way" "$REPO/$f" && grep -qF -- "$COWORK" "$REPO/$f"; then
-    pass "$f finds the rules from its own folder, on either host"
-  else fail "$f finds the rules from its own folder, on either host" "no: $way, or no $COWORK as the cloud's"; fi
-done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md')
-while IFS= read -r f; do
-  if grep -qF -- "$old" "$REPO/$f"; then fail "$f no longer sends Cowork to the cloud's path alone" "it says: $old"
-  else pass "$f no longer sends Cowork to the cloud's path alone"; fi
+  case "$f" in plugins/rethread/skills/*)
+    if grep -qF -- "$way" "$REPO/$f"; then pass "$f finds the rules from its own folder, on either host"
+    else fail "$f finds the rules from its own folder, on either host" "no: $way"; fi ;;
+  *)
+    if grep -qF "read-first" "$REPO/$f"; then pass "$f finds Rethread's rules by its read-first skill, on either host"
+    else fail "$f finds Rethread's rules by its read-first skill, on either host" "no read-first"; fi ;;
+  esac
+  if hits="$(grep -nF -- "/mnt/skills/" "$REPO/$f")"; then fail "$f names no path only one host has" "$hits"
+  else pass "$f names no path only one host has"; fi
 done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md' 'add-ons/*/skills/*/SKILL.md' \
-           AGENTS.md INTAKE.md templates/project-INSTRUCTIONS.md)
-for f in INTAKE.md templates/project-INSTRUCTIONS.md; do
-  if grep -qF "read-first" "$REPO/$f" && grep -qF "Claude Code" "$REPO/$f"; then
-    pass "$f says where the rules are read from, in Cowork on either host and in Claude Code"
-  else fail "$f says where the rules are read from, in Cowork on either host and in Claude Code" "no read-first, or no Claude Code"; fi
-done
+           INTAKE.md templates/project-INSTRUCTIONS.md)
 
 # --- the read-first skill: what a project's Instructions line sends a session to (#27) ---
 RF="$REPO/plugins/rethread/skills/read-first/SKILL.md"
-if [ -f "$RF" ]; then pass "the plugin carries the read-first skill"
-else fail "the plugin carries the read-first skill" "no $RF"; fi
-for want in "two folders up from this skill's folder" "$COWORK" "INSTRUCTIONS.md" "content/README.md" "the first one in Context" "on either host"; do
+for want in "INSTRUCTIONS.md" "content/README.md" "the first one in Context"; do
   if grep -qF -- "$want" "$RF" 2>/dev/null; then pass "read-first says: $want"
   else fail "read-first says: $want" "not in $RF"; fi
 done
@@ -177,10 +171,8 @@ while IFS= read -r f; do
   else fail "$f says it reads the repository's masters" "no \"repository's masters\""; fi
 done < <(git -C "$REPO" ls-files -- '.claude/skills/*/SKILL.md')
 
-line="$(grep -F '> Before anything else' "$REPO/prompts/adding-a-project.md" | head -1)"
-if grep -qF -- "\`read-first\` skill" <<<"$line" && grep -qF "isn't installed" <<<"$line"; then
-  pass "a new project's read-first line sends it to the plugin's read-first skill"
-else fail "a new project's read-first line sends it to the plugin's read-first skill" "${line:-no read-first line}"; fi
+# tests/curator-projects.sh checks the line word for word; this, that it names no host's path.
+line="$(grep -F '> Before anything else' "$REPO/prompts/adding-a-project.md")"
 if grep -qF -- "/mnt/" <<<"$line"; then fail "a new project's read-first line names no path only one host has" "$line"
 else pass "a new project's read-first line names no path only one host has"; fi
 

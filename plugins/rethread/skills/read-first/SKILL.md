@@ -5,11 +5,11 @@ description: Start a session of a Cowork project in the owner's rethread folder,
 
 # Read first
 
-How a session of a Cowork project starts, on either host. A project's Instructions line sends the session here before anything else (`prompts/adding-a-project.md`), because the rules every project shares are in the `rethread` plugin, and only a skill of the plugin can say where the plugin is on every host.
+How a session of a Cowork project starts, on either host. A project's Instructions line sends the session here before anything else (`prompts/adding-a-project.md`), because the rules every project shares are in the `rethread` plugin, which is somewhere else on each host (`GLOSSARY.md` *Host*), and the folder a skill was loaded from is the one place every host names.
 
 This is version 1.34.0.
 
-**Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike (on a cloud host that is `/mnt/skills/plugin-files/rethread/rules/`). A Cowork session's host is the cloud or the Mac (`GLOSSARY.md` *Host*), and the plugin's folder is somewhere else on each: the folder this skill was loaded from is the one place every host names. Every other path below is the project's own folder's, or the rethread folder's.
+**Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. Every other path below is the project's own folder's, or the rethread folder's.
 
 ## Where this applies
 
@@ -22,9 +22,9 @@ This is version 1.34.0.
 
 In this order, before anything else in the session:
 
-1. **The shared rules.** Read `AGENTS.md` in the plugin's `rules/`, two folders up from this skill's folder. If it isn't there, tell the owner the `rethread` plugin's rules couldn't be read from where this skill was loaded, say which folder you looked in, and stop: guess at no rule, and don't look for another copy, which may not be the plugin's.
+1. **The shared rules.** Read `AGENTS.md` in the plugin's `rules/`. If it isn't there, tell the owner the `rethread` plugin's rules couldn't be read from where this skill was loaded, say which folder you looked in, and stop: guess at no rule, and don't look for another copy, which may not be the plugin's.
 2. **The project's own.** Then `INSTRUCTIONS.md` and `content/README.md` in this project's own folder (the first one in Context). Where its folder holds no `INSTRUCTIONS.md`, `AGENTS.md` *For the curator* says what stands in for them.
-3. **Follow them.** `AGENTS.md` says what else to read first, every session, and what the session may do. From here on, read every shared rule a rule or a skill names in the plugin's `rules/` too, never in the rethread folder.
+3. **Follow them.** `AGENTS.md` says what else to read first, every session, beyond the two files just read, and what the session may do.
 
 ## Lessons
 

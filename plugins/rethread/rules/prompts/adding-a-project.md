@@ -53,7 +53,7 @@ These steps follow the app's screens as of 2026-11-01, which differ from Cowork'
 
    > Before anything else, use the rethread plugin's `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn't installed, and stop.
 
-   The skill reads the shared rules from the `rethread` plugin, which every session carries (`AGENTS.md`, *Where the rules are read from*), so the rethread folder needn't hold them, then `INSTRUCTIONS.md` and `content/README.md` in this project's own folder, the first one in Context. The line names no path: a Cowork session's host is the cloud or the Mac (`GLOSSARY.md` *Host*), the plugin is in a different place on each, and only a skill of the plugin knows where (#27).
+   The skill reads the shared rules from the `rethread` plugin, which every session carries, on either host (`AGENTS.md`, *Where the rules are read from*, #27), so the rethread folder needn't hold them, then this project's own files.
 
    **A project whose Instructions name `/mnt/skills/plugin-files/rethread/rules/AGENTS.md`** carries the earlier line, which reads the rules only where the host is the cloud. On a Mac host its sessions say the plugin isn't installed. For each such project, open it in the app, select all of its **Instructions** and paste the line above in their place, then check it as step 9 says, in a new session.
 
