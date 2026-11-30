@@ -49,6 +49,14 @@ left="$(unsaid "${files[@]}" | sed "s#^$REPO/##")"
 if [ -z "$left" ]; then pass "what an owner reads says the rethread folder, never the brain, brain folder or second brain"
 else fail "what an owner reads says the rethread folder, never the brain, brain folder or second brain" "$(printf '%s\n' "$left" | cut -c1-160 | head -20)"; fi
 
+# "Helpers" is said of nothing (#16): a session stretched it from the scripts to a
+# rule it couldn't find. The scripts are "the scripts". The hooks' code may name a
+# function helper, so only what is read as prose is checked.
+md=(); for f in "${files[@]}"; do [[ $f == *.md ]] && md+=("$f"); done
+left="$(grep -n -i -w -E 'helpers?' "${md[@]}" | sed "s#^$REPO/##")"
+if [ -z "$left" ]; then pass "what an owner reads says the scripts, never \"helpers\""
+else fail "what an owner reads says the scripts, never \"helpers\"" "$left"; fi
+
 # Each skill still answers to "second brain" (#6), so an owner who says it gets the same skill.
 for s in "$P"/skills/*/SKILL.md; do
   d="$(grep -m1 '^description: ' "$s")"

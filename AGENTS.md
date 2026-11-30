@@ -23,7 +23,7 @@ There is one kind of install: an owner's rethread folder, wherever it is on the 
 
 - **A Cowork session** reads them from the plugin's copy, `/mnt/skills/plugin-files/rethread/rules/`, from the desktop or the phone alike.
 - **A Claude Code session** reads them from the plugin's `rules/`, beside its skills. In rethread's own repository it reads the repository's masters instead, since they are what it is changing.
-- **A shared rule is never missing from an install.** The rethread folder holds none of them, so never look for one there, and never tell the owner one isn't there because the rethread folder has none: read it at the plugin's copy.
+- **A shared rule is never missing from an install** because the rethread folder has none: read it at the plugin's copy, and never look for it there.
 - **A path to a rule** (`prompts/translate.md`, `prompts/adding-a-project.md`) is read there. Everything else stays at the rethread folder: the owner's content (`raw/`, `wiki/`, `sources/`, `archive/`, `lessons/`, `projects/<name>/` and the rest) and the scripts. A path under `plugins/rethread/` is the plugin's own, beside `rules/`.
 - **A rule changed in the repository** reaches every install when the plugin syncs, a few minutes after the merge (#112): nothing is copied into the rethread folder. A session reads the rules when it starts, so a new session has the change.
 
@@ -113,7 +113,7 @@ Filing (`GLOSSARY.md`) is done by the session that saved the conclusion or the l
 5. **Release the lock:** `python3 scripts/filing unlock "<who you are>"`, the same name you took it with, whether every filing succeeded or you stopped.
 6. **Tell the owner** what was filed and where each went, as translate reports it, and which stayed waiting and why: said no to, held back behind which one, or changed since it was shown. If you stopped, say which one failed and why: it and every one after it are still waiting.
 
-**If you can't run the scripts** (a Cowork session that can't run shell commands in the rethread folder: not yet confirmed either way, 2026-11-24; or one that *Scripts* says runs none), show no proposed change and file nothing, and tell the owner what is waiting and why: that you can't run the scripts. Give that reason only when it is true: a rule you didn't find is read at the plugin's copy (*Where the rules are read from*), never a reason to skip. The next session that can will file them.
+**If you can't run the scripts** (a Cowork session that can't run shell commands in the rethread folder: not yet confirmed either way, 2026-11-24; or one that *Scripts* says runs none), show no proposed change and file nothing, and tell the owner what is waiting, and that you can't run the scripts. The next session that can will file them.
 
 ---
 
