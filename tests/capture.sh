@@ -4,7 +4,7 @@
 # conclusion types and the learning, distill knows every source kind, and capture files in raw/
 # carry the header the skill asks for.
 #
-#   tests/capture.sh            check the repo and the real raw/
+#   tests/capture.sh            check the repo, and raw/ where the checkout has one
 #
 # A folder's capture files are checked by the plugin's scripts/check-captures <dir>.
 set -uo pipefail
@@ -28,9 +28,10 @@ has() { # has <file> <label> <fixed string>
 }
 
 # Prints one line per problem in the capture files found directly in <dir>. A
-# scan that fails prints a problem line too, so it can never read as a pass.
+# scan that fails prints a problem line too, and a crash its traceback (exit 1,
+# as for problems found), so neither can read as a pass.
 check_dir() {
-  python3 -I "$CHECK" "$1"
+  python3 -I "$CHECK" "$1" 2>&1
   local status=$?
   [ "$status" -le 1 ] || echo "scan of $1 failed (exit $status)"
 }

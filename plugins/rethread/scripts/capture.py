@@ -111,7 +111,14 @@ def was_saved(folder, name):
 
 
 def in_folder(folder):
-    """One line per problem in the capture files directly in folder."""
-    return [f"{f.name}: {problem}" for f in sorted(folder.glob("*.md"))
-            for problem in problems(f.name, f.read_text(encoding="utf-8"), folder)]
+    """One line per problem in the capture files directly in folder, one it can't read included."""
+    out = []
+    for f in sorted(folder.glob("*.md")):
+        try:
+            text = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            out.append(f"{f.name}: can't be read as UTF-8 text")
+            continue
+        out += [f"{f.name}: {problem}" for problem in problems(f.name, text, folder)]
+    return out
 
