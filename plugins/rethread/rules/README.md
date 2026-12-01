@@ -86,6 +86,13 @@ A rethread folder is one folder on the Mac named `rethread` or `rethread-<suffix
 
 A rethread folder set up already is never set up again: `setup` finds its `RETHREAD.md` or `BRAIN.md`, writes nothing, and only checks the script copy.
 
+## Choosing a model
+
+rethread uses whichever model you pick when you start a conversation; it can't switch for you.
+
+- **A quick, clear question:** "is this email worth saving, save this link, what have I kept on this?" Sonnet: fast, and lighter on your limit.
+- **An open discussion that may wander:** thinking a problem through, weighing a source against what you already think, working out where a project stands. Opus: it follows a meandering thread better, and keeping what you concluded comes at the end.
+
 ## Add-ons
 
 An add-on (`GLOSSARY.md`) is a task skill a project may use, kept as a plugin of its own beside `rethread` and offered in the same marketplace, so you install it only if a project needs it. `rethread` holds the processes every project runs (saving, filing, closing and the rest) and names no add-on. To add one, install it at claude.ai/plugins from the marketplace `rethread` came from, beside `rethread`: an add-on needs `rethread`, and says so where `rethread` isn't installed. What doing its work teaches is kept in `/lessons` like any skill's.
