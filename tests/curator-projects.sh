@@ -56,6 +56,7 @@ lacks "$recipe" "the app steps are no longer handed over at once" "Hand the owne
 # line_has <line regex> <description> <fixed string>...: one line holds each string.
 line_has() {
   local line s; line="$(grep -E "$1" "$REPO/$recipe")"
+  [ "$(grep -cE "$1" "$REPO/$recipe")" -eq 1 ] || { fail "$2" "'$1' must match exactly one line of $recipe"; return; }
   for s in "${@:3}"; do
     case "$line" in *"$s"*) ;; *) fail "$2" "'$s' not in: $line"; return ;; esac
   done
