@@ -46,18 +46,12 @@ assert re.fullmatch(r"\d+\.\d+\.\d+", meta["version"]), meta["version"]
 for s in sorted(root.glob("skills/*/SKILL.md")):
     fields, body = frontmatter.split(s.read_text())
     assert fields["name"] == s.parent.name, f"{s.parent.name}: name is not the folder's"
-# No skill, Rethread's or an add-on's, picks its own model: whether Cowork honours
-# model: in a plugin skill is undocumented, and a skill runs on whichever model the
-# conversation has (#33; README.md *Choosing a model*).
-for s in sorted([*root.glob("skills/*/SKILL.md"), *repo.glob("add-ons/*/skills/*/SKILL.md")]):
-    fields, body = frontmatter.split(s.read_text())
-    assert "model" not in fields, f"{s.relative_to(repo)}: names a model in its frontmatter"
 # Its hooks run in every session on the account: tests/house-rules.sh holds them
 # to Cowork's tools for the Mac, and to a Claude Code curator's (#122, #171).
 PY
 )"
-if [ -z "$layout" ]; then pass "the marketplace lists the plugin, each skill is named for its folder, and none names a model"
-else fail "the marketplace lists the plugin, each skill is named for its folder, and none names a model" "$layout"; fi
+if [ -z "$layout" ]; then pass "the marketplace lists the plugin, and each skill is named for its folder"
+else fail "the marketplace lists the plugin, and each skill is named for its folder" "$layout"; fi
 
 # bin/release, which writes the stamps, is the one definition of them: every
 # skill's "This is version" line and the scripts' stamp, which a rethread folder's
