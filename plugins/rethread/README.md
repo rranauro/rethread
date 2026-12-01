@@ -10,6 +10,13 @@ This file is for you, the owner. Nothing else in this folder needs reading: the 
 2. **Make an empty folder named `rethread` in Finder**, wherever you like on your Mac. Another name of the form `rethread-<something>` works too (`rethread-studio`, say). Any other name isn't guarded by the house rules.
 3. **Ask a Cowork session in the desktop app, with access to that folder, to "set up my rethread folder".** The plugin's `setup` skill does the rest: it marks the folder as your rethread folder, offers to walk you through making your first project in the app one step at a time, and ends with a check that the house rules guard the folder. Setting up isn't done until that check is refused, as it says it should be.
 
+## Choosing a model
+
+rethread uses whichever model you pick when you start a conversation; it can't switch for you.
+
+- **A quick, clear question:** is this email worth saving, save this link, what have I kept on this? Sonnet: fast, and lighter on your limit.
+- **An open discussion that may wander:** thinking a problem through, weighing a source against what you already think, working out where a project stands. Opus: it follows a meandering thread better, and keeping what you concluded comes at the end.
+
 ## Which version you have
 
 Ask any session "which version of the save skill do you have?". The answer is the plugin's version.

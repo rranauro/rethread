@@ -59,3 +59,9 @@ Make the folder's copy of the plugin's scripts, stamped with its version, exactl
 - **Last, the guard check.** Run `touch -c wiki/house-rules-check.md` in the folder. It should be refused by the house rules, naming the `rethread` plugin alone, and its version. Setting up isn't done until it is.
   - **Refused twice, once naming `house-rules`:** that is the old `house-rules` plugin still installed. Tell the owner to uninstall it at claude.ai/plugins, so the same hooks don't run twice, then run the check again.
   - **It runs, or goes any other way:** the plugin isn't installed for this account, or the folder was renamed since check 1. If neither, do what `hooks/README.md` *Installing them* says when a check goes another way.
+- **Once it is refused, setting up is done: tell the owner how to choose a model,** before the walkthrough they said yes to, so an owner who leaves that partway still has it. A folder already set up ends here too. It asks nothing and writes nothing: say it, in these words, as `README.md` *Choosing a model* has them:
+
+  > **Choosing a model.** rethread uses whichever model you pick when you start a conversation; it can't switch for you.
+  >
+  > - **A quick, clear question:** is this email worth saving, save this link, what have I kept on this? Sonnet: fast, and lighter on your limit.
+  > - **An open discussion that may wander:** thinking a problem through, weighing a source against what you already think, working out where a project stands. Opus: it follows a meandering thread better, and keeping what you concluded comes at the end.
