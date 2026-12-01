@@ -52,6 +52,24 @@ has "$recipe" "the app steps are walked one at a time" "one step at a time"
 has "$recipe" "each app step waits for the owner before the next" "wait for them to say it's done before the next"
 lacks "$recipe" "the app steps are no longer handed over at once" "Hand the owner the app steps below"
 
+# --- an app with one memory switch for the whole app is covered (#32) ----------
+# line_has <line regex> <description> <fixed string>...: one line holds each string.
+line_has() {
+  local line s; line="$(grep -E "$1" "$REPO/$recipe")"
+  [ "$(grep -cE "$1" "$REPO/$recipe")" -eq 1 ] || { fail "$2" "'$1' must match exactly one line of $recipe"; return; }
+  for s in "${@:3}"; do
+    case "$line" in *"$s"*) ;; *) fail "$2" "'$s' not in: $line"; return ;; esac
+  done
+  pass "$2"
+}
+line_has '^6\. \*\*Memory' "the memory step matches the declaration per project, and turns one app-wide switch off, saying why" \
+  "per project, set it to match the declaration's \`account_memory\`" "one switch for the whole app" "turn it off" "Intake declares \`off\`"
+line_has "^- \`account_memory\`" "the declaration's account_memory says memory is off on an app-wide switch, though recorded" \
+  "one switch for the whole app" "still recorded" "memory is off"
+line_has "^   - \*\*Account memory:\*\*" "the account-memory question says memory is off on an app-wide switch, though recorded" \
+  "one switch for the whole app" "still recorded" "memory is off"
+lacks "$recipe" "the project page no longer promises exactly four panels" "with four panels"
+
 # --- what git tracks, and the undo, are recorded --------------------------------
 has DEVELOPING.md "DEVELOPING.md says Intake's instructions are in git, and nothing under projects/" "Intake's instructions are in git, as \`INTAKE.md\`"
 has "$recipe" "the recipe says a backup is the undo for the whole folder" "a backup is the undo for both"
