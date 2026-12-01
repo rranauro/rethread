@@ -52,6 +52,24 @@ has "$recipe" "the app steps are walked one at a time" "one step at a time"
 has "$recipe" "each app step waits for the owner before the next" "wait for them to say it's done before the next"
 lacks "$recipe" "the app steps are no longer handed over at once" "Hand the owner the app steps below"
 
+# --- an app with one memory switch for the whole app is covered (#32) ----------
+memory="$(grep -E '^6\. \*\*Memory' "$REPO/$recipe")"
+case "$memory" in
+  *"one switch for the whole app"*"Settings"*"Cowork"*"turn it off"*"Intake declares \`off\`"*"in the folder"*)
+    pass "the memory step covers an app with one app-wide switch, and says why it's off" ;;
+  *) fail "the memory step covers an app with one app-wide switch, and says why it's off" "step 6 of $recipe: $memory" ;;
+esac
+has "$recipe" "the memory step still matches the declaration where memory is set per project" \
+  "per project, set it to match the declaration's \`account_memory\`"
+for where in "^- \`account_memory\`" "^   - \*\*Account memory:\*\*"; do
+  line="$(grep -E "$where" "$REPO/$recipe")"
+  case "$line" in
+    *"one switch for the whole app"*"still recorded"*"memory is off"*) pass "$where says the answer is recorded, but memory is off on an app-wide switch" ;;
+    *) fail "$where says the answer is recorded, but memory is off on an app-wide switch" "$line" ;;
+  esac
+done
+lacks "$recipe" "the project page no longer promises exactly four panels" "with four panels"
+
 # --- what git tracks, and the undo, are recorded --------------------------------
 has DEVELOPING.md "DEVELOPING.md says Intake's instructions are in git, and nothing under projects/" "Intake's instructions are in git, as \`INTAKE.md\`"
 has "$recipe" "the recipe says a backup is the undo for the whole folder" "a backup is the undo for both"
