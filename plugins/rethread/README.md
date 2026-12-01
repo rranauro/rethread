@@ -14,7 +14,7 @@ This file is for you, the owner. Nothing else in this folder needs reading: the 
 
 rethread uses whichever model you pick when you start a conversation; it can't switch for you.
 
-- **A quick, clear question:** is this email worth saving, save this link, what have I kept on this? Sonnet: fast, and lighter on your limit.
+- **A quick, clear question:** "is this email worth saving, save this link, what have I kept on this?" Sonnet: fast, and lighter on your limit.
 - **An open discussion that may wander:** thinking a problem through, weighing a source against what you already think, working out where a project stands. Opus: it follows a meandering thread better, and keeping what you concluded comes at the end.
 
 ## Which version you have

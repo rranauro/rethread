@@ -90,7 +90,7 @@ A rethread folder set up already is never set up again: `setup` finds its `RETHR
 
 rethread uses whichever model you pick when you start a conversation; it can't switch for you.
 
-- **A quick, clear question:** is this email worth saving, save this link, what have I kept on this? Sonnet: fast, and lighter on your limit.
+- **A quick, clear question:** "is this email worth saving, save this link, what have I kept on this?" Sonnet: fast, and lighter on your limit.
 - **An open discussion that may wander:** thinking a problem through, weighing a source against what you already think, working out where a project stands. Opus: it follows a meandering thread better, and keeping what you concluded comes at the end.
 
 ## Add-ons
