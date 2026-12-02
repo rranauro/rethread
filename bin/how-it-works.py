@@ -272,11 +272,10 @@ class Page:
             nav.append(f'<a href="#{sid}">{head}</a>')
             sections.append(f'<section id="{sid}"><h2>{head}</h2>'
                             f'{self.body(lines[a + 1:b], a + 2)}</section>')
-        page = (ROOT / TEMPLATE).read_text(encoding="utf-8")
-        for key, value in {"title": html.escape(title), "lead": lead, "nav": "\n".join(nav),
-                           "body": "\n".join(sections)}.items():
-            page = page.replace("{{%s}}" % key, value)
-        return page
+        fill = {"title": html.escape(title), "lead": lead, "nav": "\n".join(nav), "body": "\n".join(sections)}
+        # In one pass, so a placeholder's text inside what fills another is left as it is.
+        return re.sub(r"\{\{(\w+)\}\}", lambda m: fill.get(m.group(1), m.group(0)),
+                      (ROOT / TEMPLATE).read_text(encoding="utf-8"))
 
 
 def main(argv):

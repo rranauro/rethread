@@ -53,12 +53,15 @@ while IFS=$'\t' read -r skill name want; do
   if grep -qF -- "id=\"skill-$name\"" <<<"$html" && grep -qF -- "$want" <<<"$html"; then
     pass "it lists $name with its own triggers"
   else fail "it lists $name with its own triggers" "no card for it, or not its description, from $skill"; fi
-done < <(git -C "$REPO" ls-files -- '*/SKILL.md' ':!tests/' | python3 -I -c '
-import html, re, sys
+done < <(git -C "$REPO" ls-files -- '*/SKILL.md' ':!tests/' | python3 -I -B -c '
+# Read as the build reads them, by the one frontmatter reader (#121).
+import html, sys
+sys.path.insert(0, sys.argv[1] + "/plugins/rethread/scripts")
+import frontmatter
 for path in sys.stdin.read().split():
-    text = open(sys.argv[1] + "/" + path, encoding="utf-8").read()
-    field = lambda k: (re.search(r"^%s: *(.*)$" % k, text, re.M) or [None, ""])[1]
-    print(path, field("name"), html.escape(field("description"), quote=False), sep="\t")
+    fields, _ = frontmatter.split(open(sys.argv[1] + "/" + path, encoding="utf-8").read())
+    fields = fields or {}
+    print(path, fields.get("name", ""), html.escape(fields.get("description", ""), quote=False), sep="\t")
 ' "$REPO")
 
 # --- it names no one ----------------------------------------------------------------
