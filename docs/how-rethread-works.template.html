@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- Built by bin/how-it-works.py. What the page says is docs/how-rethread-works.md,
+     and how it looks is this template: edit those and build again, never the page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+:root{
+  --bg:#f7f5f0;--paper:#fffdf8;--fg:#1d1c1a;--dim:#6a675f;--rule:#e4dfd3;--code:#efebe1;
+  --accent:#2f6b4f;--k0:#2f6b4f;--k1:#3a5d9c;--k2:#9a5a1c;--k3:#7a4a8c;
+  --shadow:0 1px 2px rgba(40,30,10,.06),0 4px 14px rgba(40,30,10,.05);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#15161a;--paper:#1c1d22;--fg:#e9e7e1;--dim:#9a978e;--rule:#2d2e35;--code:#25262d;
+  --accent:#7cc099;--k0:#7cc099;--k1:#86a8e6;--k2:#e0a46a;--k3:#c39ad6;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16.5px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.86em}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;max-width:1220px;margin:0 auto;padding:0 28px}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:40px 0}
+nav.toc .brand{font-weight:700;letter-spacing:.02em;margin-bottom:18px;display:block;color:var(--fg);text-decoration:none}
+nav.toc a{display:block;color:var(--dim);text-decoration:none;font-size:14px;padding:5px 0 5px 12px;border-left:2px solid var(--rule)}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+main{padding:40px 0 120px;min-width:0}
+.hero{padding:28px 0 18px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.hero h1{font-size:40px;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.hero p{font-size:18.5px;color:var(--dim);max-width:62ch;margin:0 0 10px}
+section{padding:34px 0 8px}
+section>h2{font-size:26px;margin:0 0 12px;letter-spacing:-.005em}
+section p,section li{max-width:72ch}
+h3{font-size:18px;margin:22px 0 6px}
+blockquote{margin:16px 0;padding:12px 16px;border-left:3px solid var(--accent);background:var(--paper);border-radius:0 8px 8px 0;box-shadow:var(--shadow)}
+blockquote p{margin:4px 0}
+table{border-collapse:collapse;margin:14px 0;font-size:15px}
+th,td{border:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+
+/* a glossary term: its definition on hover or focus */
+a.term{color:inherit;text-decoration:underline dotted var(--accent);text-underline-offset:3px;position:relative}
+a.term:hover::after,a.term:focus::after{content:attr(data-def);position:absolute;left:0;top:1.7em;z-index:20;width:min(340px,80vw);
+  background:var(--fg);color:var(--bg);font-size:13.5px;line-height:1.5;padding:9px 11px;border-radius:8px;box-shadow:var(--shadow);font-weight:400;white-space:normal}
+a.skill-ref{text-decoration:none}
+
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.role{background:var(--paper);border:1px solid var(--rule);border-top:4px solid var(--accent);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.role:nth-child(2){border-top-color:var(--k1)}.role:nth-child(3){border-top-color:var(--k2)}.role:nth-child(4){border-top-color:var(--k3)}
+.role h3{margin:0 0 6px}.role h3 a{color:inherit;text-decoration:none}
+.role p{margin:0;font-size:14.5px;color:var(--dim)}
+
+/* the lifecycle of each kind: one lane each */
+.lanes{display:grid;gap:18px;margin:20px 0}
+.lane{background:var(--paper);border:1px solid var(--rule);border-left:6px solid var(--hue);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.lane header h3{margin:0;color:var(--hue);font-size:20px}
+.lane header h3 a.term{text-decoration-color:var(--hue)}
+.lane header p{margin:4px 0 12px;font-size:14px;color:var(--dim);max-width:none}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.station{position:relative;background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:10px 12px;font-size:14.5px;max-width:none}
+.station+.station::before{content:"\2192";position:absolute;left:-21px;top:50%;transform:translateY(-50%);color:var(--hue);font-weight:700;font-size:18px}
+.station .label,.facts dt{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--hue);font-weight:700;margin-bottom:3px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 26px;margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--rule);font-size:14px}
+.facts dt{grid-row:1}.facts dd{margin:0;grid-row:2;color:var(--fg)}
+
+/* steps */
+ol.steps{list-style:none;counter-reset:step;padding:0;margin:18px 0}
+ol.steps>li{counter-increment:step;position:relative;padding:0 0 18px 52px;max-width:none}
+ol.steps>li::before{content:counter(step);position:absolute;left:0;top:-2px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:15px}
+ol.steps>li:not(:last-child)::after{content:"";position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--rule)}
+
+/* cards */
+ul.cards{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+ul.cards>li{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;font-size:14.5px;box-shadow:var(--shadow);max-width:none}
+ul.cards>li>strong:first-child,ul.cards>li>code:first-child{display:block;margin-bottom:4px;font-size:15px}
+
+/* skills */
+.home{margin:22px 0}
+.home h3{margin-bottom:2px}
+.home .blurb{color:var(--dim);font-size:14.5px;margin:0 0 10px}
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.skill{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
+.skill:target{outline:2px solid var(--accent)}
+.skill h4{margin:0 0 6px;font-size:15px}
+.skill p{margin:0;font-size:13.5px;line-height:1.55}
+.skill .path{margin-top:8px;color:var(--dim)}
+.skill .path code{background:none;padding:0;font-size:12px}
+
+/* the glossary */
+.glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin:18px 0}
+.glossary .entry{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.glossary .entry:target{outline:2px solid var(--accent)}
+.glossary dt{font-weight:700;margin-bottom:4px}
+.glossary dd{margin:0;font-size:14px}
+.glossary .avoid{margin:6px 0 0;color:var(--dim);font-size:13px}
+.glossary .avoid span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-right:4px}
+
+footer{color:var(--dim);font-size:13px;border-top:1px solid var(--rule);margin-top:40px;padding-top:14px}
+@media (max-width:880px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{position:static;height:auto;padding:24px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px}
+  nav.toc a{border:0;padding:2px 0}
+  .flow,.facts{grid-template-columns:1fr}
+  .station+.station::before{content:"\2193";left:50%;top:-22px;transform:translateX(-50%)}
+  .facts dt,.facts dd{grid-row:auto}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc"><a class="brand" href="#top">How rethread works</a>
+{{nav}}
+</nav>
+<main id="top">
+<div class="hero"><h1>{{title}}</h1>
+{{lead}}
+</div>
+{{body}}
+<footer>Built from the rules: what it says from <code>docs/how-rethread-works.md</code>, every definition from <code>GLOSSARY.md</code>, and every skill from its <code>SKILL.md</code>. Edit those and run <code>python3 bin/how-it-works.py</code>; never edit this page.</footer>
+</main>
+</div>
+</body>
+</html>

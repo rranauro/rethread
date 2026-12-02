@@ -197,10 +197,11 @@ else fail "the check finds each avoided name for a session" "found $found of 12"
 hits="$(session_names - <<<"$allowed")"
 if [ -z "$hits" ]; then pass "the check leaves settled names and ordinary uses alone"
 else fail "the check leaves settled names and ordinary uses alone" "$hits"; fi
-# Every tracked file but the glossary, which names them to avoid them, and the
-# tests. Not only Markdown: what a script prints is read by sessions too.
+# Every tracked file but the glossary, which names them to avoid them, the page
+# built from it (#37), which shows its entries as they are, and the tests. Not only
+# Markdown: what a script prints is read by sessions too.
 files=()
-while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!GLOSSARY.md' ':!tests' ':!plugins/rethread/rules')
+while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!GLOSSARY.md' ':!docs/how-rethread-works.html' ':!tests' ':!plugins/rethread/rules')
 hits="$(session_names "${files[@]}")"
 if [ -z "$hits" ]; then pass "no instruction file names a session by an avoided phrase"
 else fail "no instruction file names a session by an avoided phrase" "$hits"; fi
