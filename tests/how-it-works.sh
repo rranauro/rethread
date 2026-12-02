@@ -48,14 +48,18 @@ for col in "Who says yes" "Dated" "Waits in" "Processed by" "Ends up" "Replaced 
   if [ "$n" = 4 ]; then pass "each kind says: $col"; else fail "each kind says: $col" "found it for $n of 4"; fi
 done
 # Every skill the repository holds, outside the tests' fixtures, with its own triggers.
-while IFS= read -r skill; do
-  name="$(sed -nE 's/^name: *//p' "$REPO/$skill" | head -1)"
-  desc="$(sed -nE 's/^description: *//p' "$REPO/$skill" | head -1)"
-  want="$(python3 -c 'import html,sys; print(html.escape(sys.argv[1], quote=False))' "$desc")"
+# Each as <SKILL.md>, its name and its description as HTML shows it, one per line.
+while IFS=$'\t' read -r skill name want; do
   if grep -qF -- "id=\"skill-$name\"" <<<"$html" && grep -qF -- "$want" <<<"$html"; then
     pass "it lists $name with its own triggers"
   else fail "it lists $name with its own triggers" "no card for it, or not its description, from $skill"; fi
-done < <(git -C "$REPO" ls-files -- '*/SKILL.md' ':!tests/' ':!.claude/worktrees/')
+done < <(git -C "$REPO" ls-files -- '*/SKILL.md' ':!tests/' | python3 -I -c '
+import html, re, sys
+for path in sys.stdin.read().split():
+    text = open(sys.argv[1] + "/" + path, encoding="utf-8").read()
+    field = lambda k: (re.search(r"^%s: *(.*)$" % k, text, re.M) or [None, ""])[1]
+    print(path, field("name"), html.escape(field("description"), quote=False), sep="\t")
+' "$REPO")
 
 # --- it names no one ----------------------------------------------------------------
 # tests/owner-name.sh checks every tracked file for the owner's name; this checks the
@@ -71,12 +75,12 @@ esac
 
 # --- it fails when it drifts --------------------------------------------------------
 # On a copy of what the page is built from, so nothing here touches the checkout.
+# Copied once, then each case starts from a fresh copy of that.
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
-fresh() {
-  rm -rf "$TMP/r"; mkdir -p "$TMP/r"
-  (cd "$REPO" && git ls-files -z --cached --others --exclude-standard -- bin docs GLOSSARY.md '*/SKILL.md' ':!tests/' \
-    | xargs -0 -I{} sh -c 'mkdir -p "$1/$(dirname "$2")" && cp "$2" "$1/$2"' _ "$TMP/r" {})
-}
+(cd "$REPO" && git ls-files -z --cached --others --exclude-standard -- \
+  bin docs GLOSSARY.md .claude-plugin plugins/rethread/scripts '*/SKILL.md' ':!tests/' \
+  | tar -cf - --null -T -) | (mkdir -p "$TMP/base" && tar -xf - -C "$TMP/base")
+fresh() { rm -rf "$TMP/r"; cp -R "$TMP/base" "$TMP/r"; }
 build() { python3 -I "$TMP/r/bin/how-it-works.py" "$@" 2>&1; }
 refuses() { # refuses <label> <fixed string in its message> [build args]
   local label="$1" says="$2"; shift 2

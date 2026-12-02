@@ -30,9 +30,15 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "bin"))
+# rethread's one frontmatter reader is the plugin's, which sessions run (#121).
+# Writing no bytecode leaves that folder exactly what the plugin ships.
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "bin"))
+import listing  # noqa: E402
 import mdlite  # noqa: E402
+
+sys.path.insert(0, str(ROOT / listing.RETHREAD_FOLDER / "scripts"))
+import frontmatter  # noqa: E402
 
 SRC = "docs/how-rethread-works.md"
 TEMPLATE = "docs/how-rethread-works.template.html"
@@ -40,16 +46,14 @@ PAGE = "docs/how-rethread-works.html"
 LIFECYCLE = ["Kind", "Who says yes", "Dated", "Waits in", "Processed by", "Ends up", "Replaced by"]
 FLOW = ["Waits in", "Processed by", "Ends up"]
 FACTS = ["Who says yes", "Dated", "Replaced by"]
-# Who carries a skill, by where its master is (skills/README.md).
-HOMES = [
-    ("plugins/rethread/skills", "The rethread plugin",
-     "Carried by every session on the account, in Cowork and Claude Code. Each acts only in a session of the rethread folder, or where the owner names it."),
-    ("add-ons/*/skills", "Add-ons",
-     "Each in a plugin of its own beside rethread, installed only by an owner who wants it."),
-    (".claude/skills", "The maintainer",
-     "Loaded by Claude Code sessions in rethread's repository."),
-    ("skills", "Kept in the repository for a project",
-     "A skill a project declares with the home repo."),
+# Who carries a skill, by where its master is (skills/README.md). The plugins are
+# the ones the marketplace lists (bin/listing.py), Rethread's first.
+RETHREAD_SAYS = ("Carried by every session on the account, in Cowork and Claude Code. "
+                 "Each acts only in a session of the rethread folder, or where the owner names it.")
+ADD_ON_SAYS = "An add-on: a plugin of its own beside rethread, installed only by an owner who wants it."
+OTHER_HOMES = [
+    (".claude/skills", "The maintainer", "Loaded by Claude Code sessions in rethread's repository."),
+    ("skills", "Kept in the repository for a project", "A skill a project declares with the home repo."),
 ]
 
 
@@ -62,7 +66,7 @@ def slug(text):
 
 
 def glossary():
-    """{term: (definition, avoid)} from GLOSSARY.md, in its order."""
+    """{term: [definition, avoid]} from GLOSSARY.md, in its order."""
     terms, last = {}, None
     for line in (ROOT / "GLOSSARY.md").read_text(encoding="utf-8").splitlines():
         m = re.match(r"^\*\*([^*]+)\*\*: (.*)$", line)
@@ -71,27 +75,24 @@ def glossary():
             terms[last] = [m.group(2), ""]
         elif last and line.startswith("_Avoid_: "):
             terms[last][1] = line[len("_Avoid_: "):]
-    return {t: tuple(v) for t, v in terms.items()}
-
-
-def frontmatter(text):
-    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-    fields = {}
-    for line in (m.group(1).splitlines() if m else []):
-        k, _, v = line.partition(":")
-        fields[k.strip()] = v.strip()
-    return fields
+    return terms
 
 
 def skills():
     """[(home, blurb, [(name, description, path)])], each home that holds any."""
+    homes = [(f"{folder}/skills", "The rethread plugin" if name == listing.RETHREAD else f"The {name} add-on",
+              RETHREAD_SAYS if name == listing.RETHREAD else ADD_ON_SAYS)
+             for name, folder in listing.plugins(ROOT)] + OTHER_HOMES
     out = []
-    for pattern, home, blurb in HOMES:
+    for where, home, blurb in homes:
         found = []
-        for path in sorted(ROOT.glob(pattern + "/*/SKILL.md")):
-            fields = frontmatter(path.read_text(encoding="utf-8"))
+        for path in sorted(ROOT.glob(where + "/*/SKILL.md")):
             rel = path.relative_to(ROOT).as_posix()
-            if not fields.get("name") or not fields.get("description"):
+            try:
+                fields, _ = frontmatter.split(path.read_text(encoding="utf-8"))
+            except frontmatter.FrontmatterError as e:
+                raise BuildError(f"{rel}: {e}")
+            if not (fields or {}).get("name") or not fields.get("description"):
                 raise BuildError(f"{rel} has no name or no description in its frontmatter")
             found.append((fields["name"], fields["description"], rel))
         if found:
@@ -144,9 +145,7 @@ class Page:
         return re.sub(r"\[\[([^\]]+)\]\]", one, text)
 
     def restore(self, out):
-        while "\x01" in out:
-            out = re.sub(r"\x01(\d+)\x01", lambda m: self.stash[int(m.group(1))], out)
-        return out
+        return re.sub(r"\x01(\d+)\x01", lambda m: self.stash[int(m.group(1))], out)
 
     def md(self, text):
         return self.restore(mdlite.convert(self.links(text)))
@@ -159,9 +158,8 @@ class Page:
         cards = []
         for name in [a for a in (s.strip() for s in args.split(",")) if a]:
             term = self.term(name)
-            definition, avoid = self.terms[term]
             cards.append(f'<div class="role"><h3><a href="#term-{slug(term)}">{html.escape(term)}</a></h3>'
-                         f'<p>{mdlite._inline(definition)}</p></div>')
+                         f'<p>{mdlite._inline(self.terms[term][0])}</p></div>')
         return f'<div class="roles">{"".join(cards)}</div>'
 
     def d_lifecycle(self, _args, block):
@@ -188,17 +186,18 @@ class Page:
                 f'<ol class="flow">{stations}</ol><dl class="facts">{facts}</dl></article>')
         return f'<div class="lanes">{"".join(lanes)}</div>'
 
-    def listed(self, block, cls, name):
+    def listed(self, name, block):
+        """@steps and @cards: the list after it, its class the directive's name."""
         out = self.md("\n".join(block))
         if not re.match(r"^<[ou]l>", out):
             self.fail(f"@{name} takes the list right after it")
-        return re.sub(r"^<([ou]l)>", rf'<\1 class="{cls}">', out, count=1)
+        return re.sub(r"^<([ou]l)>", rf'<\1 class="{name}">', out, count=1)
 
     def d_steps(self, _args, block):
-        return self.listed(block, "steps", "steps")
+        return self.listed("steps", block)
 
     def d_cards(self, _args, block):
-        return self.listed(block, "cards", "cards")
+        return self.listed("cards", block)
 
     def d_skills(self, _args, _block):
         groups = []
@@ -268,10 +267,10 @@ class Page:
         lead = self.body(lines[title_at + 1:heads[0]], title_at + 2)
         sections, nav = [], []
         for a, b in zip(heads, heads[1:]):
-            head = lines[a][3:].strip()
-            sid = slug(re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", head))
-            nav.append(f'<a href="#{sid}">{self.inline(head)}</a>')
-            sections.append(f'<section id="{sid}"><h2>{self.inline(head)}</h2>'
+            head = self.inline(lines[a][3:].strip())
+            sid = slug(re.sub(r"<[^>]+>", "", head))
+            nav.append(f'<a href="#{sid}">{head}</a>')
+            sections.append(f'<section id="{sid}"><h2>{head}</h2>'
                             f'{self.body(lines[a + 1:b], a + 2)}</section>')
         page = (ROOT / TEMPLATE).read_text(encoding="utf-8")
         for key, value in {"title": html.escape(title), "lead": lead, "nav": "\n".join(nav),
