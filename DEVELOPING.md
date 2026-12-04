@@ -12,6 +12,7 @@ Beside the shared rules (`AGENTS.md` *Where the rules are read from*), the repos
 - `/bin` — the scripts the maintainer and the owner run from the repository (`bin/brain`, `bin/test` and the rest)
 - `/tests` — what `bin/test` runs. `tests/projects.sh` checks every project folder has a declaration, Intake's in `INTAKE.md`, and reports a rule a project's instructions copied from `AGENTS.md`; `tests/archive-file.sh` tests `scripts/archive-file`.
 - `.claude/skills/` — the maintainer's own skills, such as `new-project`, which follows `prompts/adding-a-project.md` in Claude Code.
+- `.claude/agents/` — the maintainer's own subagents, `research`, `builder` and `reviewer`, kept as the field guide they came from wrote them; `CLAUDE.md` *Subagent routing* says when each is used. Claude Code loads them when a session starts, so a session already running doesn't have one added after it started.
 
 `bin/brain help` lists its commands (backup, publish, skills). None of them starts an agent. `bin/brain` runs from a terminal or the Claude Desktop Code tab (as `! bin/brain <command>` there, confirmed 2026-11-22).
 

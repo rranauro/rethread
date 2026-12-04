@@ -28,6 +28,16 @@ A request about content is **the owner's** (`GLOSSARY.md` *Owner*). A request ab
 - **Per-person tooling**, such as a plugin you develop against or the hook that runs kit's Claude review on each PR a session opens, goes in `.claude/settings.local.json` in the main checkout, never in a tracked settings file, so a clone or fork gets none of it (decided 2026-11-27, #143). The repository's `.gitignore` keeps that file out of git. Claude Code copies it into the worktrees it makes, because `.worktreeinclude` lists it, and kit links it into the worktrees kit makes. *Review sources* below is the tracked answer to which reviews kit waits for; don't declare it in `CLAUDE.local.md`, which would override it.
 - **Memory:** Claude Code's auto-memory holds only maintainer facts the repo can't show (history, the user's preferences about this repo). A rule belongs in these files, where every session of its role will read it.
 
+## Subagent routing
+
+The maintainer's own subagents are in `.claude/agents/`: `research`, `builder` and `reviewer`, vendored from the FounderOS field guide *Give Fable a team* (September 2026) on 2026-12-04, on trial. A kit command or skill that names its own agents keeps them: this routing is for work outside them.
+
+- Keep the lead session in charge: it plans, assigns work and accepts the result. Don't run a worker on the lead's own model unless it is already Opus or Sonnet.
+- Use the built-in Explore for discovery in this repository, `research` for outside docs and facts, `builder` once the files, approach and done criteria are clear, and `reviewer` to check the finished change against the original brief. Keep each agent on the model and effort its file sets.
+- Give each worker the goal, the relevant paths, the changes it may make, the acceptance checks (here `bin/test`, or the narrower `tests/<name>.sh` that covers the change) and the output you need back.
+- Send concrete review findings back to `builder`, then recheck.
+- Handle small changes directly: don't spawn every role for every task.
+
 ## Working files
 
 The kit's glossary is `GLOSSARY.md`, chosen over its default `CONTEXT.md` on 2026-11-24.
