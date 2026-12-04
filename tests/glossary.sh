@@ -168,6 +168,10 @@ session_names() {
     # Between two words: spaces or emphasis, or one line break and the # or > that
     # a comment or a quote repeats on its next line. A blank line ends the phrase.
     BEGIN { $sep = qr/(?:[ \t*`]+|[ \t]*\n[ \t]*(?:[#>]+[ \t]+)?)/ }
+    # What the glossary says to avoid names them only to avoid them: its _Avoid_
+    # lines, and the same lines on the page built from it (#37). Each is one line,
+    # so taking it out leaves every other line where it was.
+    s/^_Avoid_:[^\n]*//mg; s/<p class="avoid">[^\n]*?<\/p>//g;
     while (/\b((?:chat|local|desktop|platform|online|connected)$sep
                  (?:(?:claude|cowork|mac|code)$sep)*sessions?
              | cloud$sep(?:(?:claude|cowork)$sep)?sessions?
@@ -190,17 +194,19 @@ An Intake chat. Who can access sessions. A client session. The hook carries it, 
 ## Chat
 
 ## Sessions
-The local-agent-mode-sessions folder.'
+The local-agent-mode-sessions folder.
+_Avoid_: chat session, local session
+<dd>A Cowork session.<p class="avoid"><span>Avoid</span> chat session, local session</p></dd>'
 found="$(session_names - <<<"$avoided" | wc -l | tr -d ' ')"
 if [ "$found" = 12 ]; then pass "the check finds each avoided name for a session"
 else fail "the check finds each avoided name for a session" "found $found of 12"; fi
 hits="$(session_names - <<<"$allowed")"
 if [ -z "$hits" ]; then pass "the check leaves settled names and ordinary uses alone"
 else fail "the check leaves settled names and ordinary uses alone" "$hits"; fi
-# Every tracked file but the glossary, which names them to avoid them, and the
-# tests. Not only Markdown: what a script prints is read by sessions too.
+# Every tracked file but the tests, the glossary included: what it says to avoid
+# is left out above. Not only Markdown: what a script prints is read by sessions too.
 files=()
-while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!GLOSSARY.md' ':!tests' ':!plugins/rethread/rules')
+while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!tests' ':!plugins/rethread/rules')
 hits="$(session_names "${files[@]}")"
 if [ -z "$hits" ]; then pass "no instruction file names a session by an avoided phrase"
 else fail "no instruction file names a session by an avoided phrase" "$hits"; fi

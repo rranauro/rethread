@@ -17,6 +17,9 @@ line, never the name it found, so a log can't leak it.
                                   says it couldn't check names, and passes
     python3 bin/leaks.py --names  print the names the rethread folder gives, one per
                                   line: bin/brain names stores them as the secret
+    python3 bin/leaks.py <path>…  check those paths instead of what ships, by the
+                                  same names: a page that doesn't ship but is
+                                  read in a clone, such as docs/ (#37)
 
 bin/release refuses a release on a finding or with no names (refusal), and
 tests/owner-name.sh takes the owner's name from here. A name that is an ordinary
@@ -225,16 +228,17 @@ def ships(top):
     return [folder for _, folder in listing.plugins(top)] + [listing.LISTING]
 
 
-def check(top, at=None):
+def check(top, at=None, paths=None):
     """Why names weren't checked, if they weren't, and what ships that is the developer's.
 
     What ships is as it is at top, or, given at, [(folder, commit)], each folder as
-    git tracks it at that commit, as bin/release --zips archives it.
+    git tracks it at that commit, as bin/release --zips archives it. Given paths,
+    those are checked in place of what ships.
     """
     found, why = names(top)
     kinds = {"named": pattern(found)} if found else {}
     kinds["home"] = HOME
-    return why, list(scan(top, ships(top), kinds, files=at_commits(top, at) if at else None))
+    return why, list(scan(top, paths or ships(top), kinds, files=at_commits(top, at) if at else None))
 
 
 def refusal(top, at=None):
@@ -257,9 +261,9 @@ def main(argv):
             sys.exit(f"leaks: {why}")
         print("\n".join(found))
         return 0
-    if argv:
+    if any(a.startswith("-") for a in argv):
         sys.exit(__doc__)
-    why, bad = check(top)
+    why, bad = check(top, paths=argv)
     if why:
         print("skip", why)
     if bad:
