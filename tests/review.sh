@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Checks that a clone carries none of one developer's own tooling in its Claude
-# Code settings (#143), and that kit's review sources stay declared (#49): the
-# tracked settings enable no plugin and register no hook, the repository's own
-# ignore rules keep per-person settings out of git, Claude Code copies them into
-# the worktrees it makes, and the tracked CLAUDE.md declares both review sources.
+# Code settings (#143): the tracked settings enable no plugin and register no
+# hook, the repository's own ignore rules keep per-person settings out of git,
+# Claude Code copies them into the worktrees it makes, and the tracked CLAUDE.md
+# configures no plugin's commands, so its subagent routing decides.
 #
 #   tests/review.sh
 set -uo pipefail
@@ -47,20 +47,15 @@ else fail ".worktreeinclude lists .claude/settings.local.json" "missing from $RE
 if grep -qF '.claude/settings.local.json' "$REPO/CLAUDE.md"; then pass "CLAUDE.md names .claude/settings.local.json"
 else fail "CLAUDE.md names .claude/settings.local.json" "not found"; fi
 if grep -qF 'hook `.claude/settings.json` registers' "$REPO/CLAUDE.md"; then
-  fail "CLAUDE.md no longer says the tracked settings register kit's review" "it still does"
-else pass "CLAUDE.md no longer says the tracked settings register kit's review"; fi
+  fail "CLAUDE.md no longer says the tracked settings register a review hook" "it still does"
+else pass "CLAUDE.md no longer says the tracked settings register a review hook"; fi
 
-# --- the tracked CLAUDE.md declares both review sources --------------------------
-sources="$(sed -n '/^## Review sources$/,/^## /p' "$REPO/CLAUDE.md" | sed -n 's/^- //p')"
-for s in copilot claude-review; do
-  if printf '%s\n' "$sources" | grep -qx "$s"; then pass "CLAUDE.md: review sources include $s"
-  else fail "CLAUDE.md: review sources include $s" "got: $(printf '%s' "$sources" | tr '\n' ' ')"; fi
-done
-kit_line="$(grep -n '^## Kit$' "$REPO/CLAUDE.md" | cut -d: -f1)"
-src_line="$(grep -n '^## Review sources$' "$REPO/CLAUDE.md" | cut -d: -f1)"
-if [ -n "$kit_line" ] && [ -n "$src_line" ] && [ "$src_line" -gt "$kit_line" ]; then
-  pass "CLAUDE.md: review sources sit in the Kit block"
-else fail "CLAUDE.md: review sources sit in the Kit block" "## Kit at '$kit_line', ## Review sources at '$src_line'"; fi
+# --- the tracked CLAUDE.md configures no kit, so its routing decides -----------
+kit="$(grep -nE '^## (Kit|Ship gate|Review sources|Auto-merge|Draft checks|Working files)$' "$REPO/CLAUDE.md")"
+if [ -z "$kit" ]; then pass "CLAUDE.md has no kit configuration sections"
+else fail "CLAUDE.md has no kit configuration sections" "$(echo $kit)"; fi
+if grep -qxF '## Subagent routing' "$REPO/CLAUDE.md"; then pass "CLAUDE.md keeps its subagent routing"
+else fail "CLAUDE.md keeps its subagent routing" "no ## Subagent routing"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "all passed"; exit 0; fi
