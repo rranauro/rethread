@@ -34,7 +34,7 @@ The maintainer's own subagents are in `.claude/agents/`: `research`, `builder` a
 
 - Keep the lead session in charge: it plans, assigns work and accepts the result. A lead on a model other than Opus or Sonnet runs no worker on its own model.
 - Use the built-in Explore for discovery in this repository, `research` for outside docs and facts, `builder` once the files, approach and done criteria are clear, and `reviewer` to check the finished change against the original brief. Keep each agent on the model and effort its file sets.
-- Give each worker the goal, the relevant paths, the changes it may make, the acceptance checks (here `bin/test`, or the narrower `tests/<name>.sh` that covers the change) and the output you need back.
+- Give each worker the goal, the relevant paths, the changes it may make, the acceptance checks (here `bin/test`, or the narrower `tests/<name>.sh` that covers the change) and the output you need back. Workers never commit or push: the lead commits once it has checked the worker's diff.
 - Send concrete review findings back to `builder`, then recheck.
 - Handle small changes directly: a typo, a wording fix, or a change only to tests or to this file. Any change to a shared rule, a plugin skill, a prompt or a hook, or any change that closes a ticket, goes through `reviewer` before its PR is opened, and through `builder` when it touches more than one file. How short the diff is doesn't make it small: a one-line change to a shared skill changes every session that runs it.
 
