@@ -51,11 +51,13 @@ These steps follow the app's screens as of 2026-11-01, which differ from Cowork'
 3. **Create project.** The project page opens. Its panels include **Instructions** and **Context**, and a **Memory** panel where the app sets memory per project.
 4. **Instructions:** paste the read-first line, exactly as written:
 
-   > Before anything else, use the rethread plugin's `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn't installed, and stop.
+   > Before anything else, use the rethread plugin's `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn't installed, so its rules couldn't be read, and that the fix is to install it and start a new session; answer nothing else in this session, and to any later request say only this again.
 
    The skill reads the shared rules from the `rethread` plugin, which every session carries, on either host (`AGENTS.md`, *Where the rules are read from*, #27), so the rethread folder needn't hold them, then this project's own files.
 
    **A project whose Instructions name `/mnt/skills/plugin-files/rethread/rules/AGENTS.md`** carries the earlier line, which reads the rules only where the host is the cloud. On a Mac host its sessions say the plugin isn't installed. For each such project, open it in the app, select all of its **Instructions** and paste the line above in their place, then check it as step 9 says, in a new session.
+
+   **A project whose Instructions end "say the rethread plugin isn't installed, and stop."** carries the line from before #40. It still reads the rules where the plugin is installed, and the `read-first` skill then holds a session that can't read them to answering nothing else. Where the plugin isn't installed, though, only the line speaks, and that one may go on to answer other requests. Paste the line above over it the same way.
 
 5. **Context:** add these two first, in this order, then any the declaration's `mounts` lists. Folders belong to the project, so every session in it gets them without re-adding (confirmed 2026-11-01). Every project has these two:
    1. Your rethread folder's `projects/<name>`, wherever that folder is on the Mac (`README.md`, *Setting up*). **It must be first.** The Instructions line finds this project's files by that position. The first folder is also where dragged-in files and Cowork's outputs land, so they stay with the project. Files landing at its root are gitignored too. To put a folder first later, remove the folders and add them back in this order. The **Context** panel doesn't reorder by dragging (found 2026-11-23).

@@ -151,7 +151,10 @@ done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md' 'add-on
 
 # --- the read-first skill: what a project's Instructions line sends a session to (#27) ---
 RF="$REPO/plugins/rethread/skills/read-first/SKILL.md"
-for want in "INSTRUCTIONS.md" "content/README.md" "the first one in Context"; do
+for want in "INSTRUCTIONS.md" "content/README.md" "the first one in Context" \
+  "## If the rules couldn't be read" "It answers no other request" \
+  "**Every later request in this session,**" "instead of an answer" \
+  "start a new session in this project" "Then answer what the owner asked, in this same reply"; do
   if grep -qF -- "$want" "$RF" 2>/dev/null; then pass "read-first says: $want"
   else fail "read-first says: $want" "not in $RF"; fi
 done

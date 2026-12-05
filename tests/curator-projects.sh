@@ -76,8 +76,11 @@ has "$recipe" "the recipe says a backup is the undo for the whole folder" "a bac
 has AGENTS.md "the hard rules count a project's instructions as content" "and every project's folder) is gitignored"
 
 # --- one Instructions line for every project (#22) -----------------------------
-line='Before anything else, use the rethread plugin'"'"'s `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn'"'"'t installed, and stop.'
+line='Before anything else, use the rethread plugin'"'"'s `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn'"'"'t installed, so its rules couldn'"'"'t be read, and that the fix is to install it and start a new session; answer nothing else in this session, and to any later request say only this again.'
 has "$recipe" "the recipe gives the one Instructions line every project shares" "$line"
+# --- a session that can't read the rules answers nothing else, all session (#40) ---
+has "$recipe" "the recipe says a project carrying the line from before #40 gets the new one pasted over it" \
+  "A project whose Instructions end \"say the rethread plugin isn't installed, and stop.\"**"
 # --- a project carrying the line that named the cloud's path is told what to paste (#27) ---
 has "$recipe" "the recipe says a project carrying the earlier line gets the new one pasted over it" \
   "A project whose Instructions name \`/mnt/skills/plugin-files/rethread/rules/AGENTS.md\`"
