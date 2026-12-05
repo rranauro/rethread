@@ -130,12 +130,7 @@ has CLAUDE.md "a decision is given by its date" "a decision by its date, not by 
 has CLAUDE.md "a criterion is an outcome any install must see" "an outcome any install must see"
 has CLAUDE.md "work one machine needs is not a criterion" "a section that isn't criteria"
 
-# --- the kit uses it, and makes no second one -------------------------------------
-section="$(sed -n '/^## Working files/,/^## /p' "$REPO/CLAUDE.md")"
-case "$section" in
-  *'- glossary: `GLOSSARY.md`'*) pass "CLAUDE.md names GLOSSARY.md as the kit's glossary" ;;
-  *) fail "CLAUDE.md names GLOSSARY.md as the kit's glossary" "no '- glossary: \`GLOSSARY.md\`' under ## Working files" ;;
-esac
+# --- there is no second glossary ------------------------------------------------
 stray="$(git -C "$REPO" ls-files -- 'CONTEXT.md' '*/CONTEXT.md')"
 if [ -z "$stray" ]; then pass "no second glossary at CONTEXT.md"
 else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi

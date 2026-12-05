@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Checks that a PR is gated on every test (#47): bin/test is the one list of
-# tests, GitHub's workflow and kit's ship gate both run it, and kit is told how
-# PRs merge here.
+# tests, and GitHub's workflow runs it.
 #
 #   tests/ci.sh
 set -uo pipefail
@@ -46,30 +45,19 @@ if [ -z "${BIN_TEST_FRESH:-}" ]; then
   else fail "every test passes on a fresh checkout with no content" "$(grep -E '^(FAIL|FAILED)' "$TMP/fresh.out" | tr '\n' ' ')"; fi
 fi
 
-# --- bin/test is the one list: GitHub and kit run it, nothing else loops ---------
+# --- bin/test is the one list: GitHub runs it, nothing else loops ---------------
 WF="$REPO/.github/workflows/tests.yml"
 if [ -f "$WF" ]; then pass "a tests workflow exists"; else fail "a tests workflow exists" "missing $WF"; WF=/dev/null; fi
 if grep -qE '^on:' "$WF" && grep -qE '^ +pull_request:' "$WF"; then pass "the workflow runs on pull requests"
 else fail "the workflow runs on pull requests" "no pull_request trigger"; fi
 
-# under <heading>: CLAUDE.md's lines in that section.
-under() { sed -n "/^$1\$/,/^## /p" "$REPO/CLAUDE.md"; }
-gate="$(under '## Ship gate' | sed -n 's/^- run: `\(.*\)`$/\1/p')"
 runs="$(sed -n 's/^ *- run: //p' "$WF")"
-if [ -n "$gate" ] && [ "$gate" = "$runs" ]; then pass "the workflow runs exactly kit's ship gate ($gate)"
-else fail "the workflow runs exactly kit's ship gate" "ship gate '$gate', workflow runs '$runs'"; fi
-if [ "$gate" = "bin/test" ]; then pass "the ship gate is bin/test"
-else fail "the ship gate is bin/test" "it is '$gate'"; fi
+if [ "$runs" = "bin/test" ]; then pass "the workflow runs bin/test"
+else fail "the workflow runs bin/test" "it runs '$runs'"; fi
 
 others="$(git -C "$REPO" grep -lE 'for [a-z]+ in [^;]*tests/\*\.sh' -- . ':!bin/test' ':!tests/ci.sh')"
 if [ -z "$others" ]; then pass "no other file keeps its own loop over tests/*.sh"
 else fail "no other file keeps its own loop over tests/*.sh" "$others"; fi
-
-# --- kit knows how PRs merge here ----------------------------------------------
-if under '## Auto-merge' | grep -qxF -- '- method: merge'; then pass "CLAUDE.md: auto-merge uses a merge commit"
-else fail "CLAUDE.md: auto-merge uses a merge commit" "no '- method: merge' under ## Auto-merge"; fi
-if under '## Draft checks' | grep -qxF -- '- full'; then pass "CLAUDE.md: drafts run the full checks"
-else fail "CLAUDE.md: drafts run the full checks" "no '- full' under ## Draft checks"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "all passed"; exit 0; fi
