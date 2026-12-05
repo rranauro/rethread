@@ -78,6 +78,18 @@ has AGENTS.md "the hard rules count a project's instructions as content" "and ev
 # --- one Instructions line for every project (#22) -----------------------------
 line='Before anything else, use the rethread plugin'"'"'s `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn'"'"'t installed, so its rules couldn'"'"'t be read, and that the fix is to install it and start a new session; answer nothing else in this session, and to any later request say only this again.'
 has "$recipe" "the recipe gives the one Instructions line every project shares" "$line"
+# --- a session on an earlier line tells the owner, with the line to paste (#39) ---
+quoted() { grep -E '^ *> ' "$REPO/$1" | sed -E 's/^ *> //' | grep -F 'read-first'; }
+if [ "$(quoted AGENTS.md)" = "$line" ] && [ "$(quoted "$recipe")" = "$line" ]; then
+  pass "AGENTS.md quotes the same Instructions line as step 4, once"
+else fail "AGENTS.md quotes the same Instructions line as step 4, once" "AGENTS.md: $(quoted AGENTS.md) / step 4: $(quoted "$recipe")"; fi
+has AGENTS.md "AGENTS.md has a session on an earlier line say its Instructions are out of date" "this project's Instructions are out of date"
+has AGENTS.md "and say it in its first reply" "in its first reply and before answering what the owner asked"
+has AGENTS.md "a line pasted from a rendered view still counts as the current one" "Markdown formatting, quote style and spacing aside"
+lacks AGENTS.md "no project is flagged for a difference in formatting alone" "hold this line word for word"
+has "$recipe" "the recipe says such a session now says so itself" "now says so itself, in its first reply"
+has "$recipe" "the recipe's check finds a project's INSTRUCTIONS.md naming the cloud host's place for the rules" \
+  "grep -n /mnt/skills/ projects/<name>/INSTRUCTIONS.md"
 # --- a session that can't read the rules answers nothing else, all session (#40) ---
 has "$recipe" "the recipe says a project carrying the line from before #40 gets the new one pasted over it" \
   "A project whose Instructions use the \`read-first\` skill and end \"say the rethread plugin isn't installed, and stop.\"**"
