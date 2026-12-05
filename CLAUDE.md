@@ -32,7 +32,7 @@ A request about content is **the owner's** (`GLOSSARY.md` *Owner*). A request ab
 
 The maintainer's own subagents are in `.claude/agents/`: `research`, `builder` and `reviewer`, vendored from the FounderOS field guide *Give Fable a team* (September 2026) on 2026-12-04, on trial. This routing is how the maintainer's work is split, with no plugin's commands or agents in its place (decided 2026-12-05).
 
-- Keep the lead session in charge: it plans, assigns work and accepts the result. Every worker runs on Opus or Sonnet, never Fable, whatever model the lead is on: don't override a worker's model to Fable.
+- Keep the lead session in charge: it plans, assigns work and accepts the result. A lead on a model other than Opus or Sonnet runs no worker on its own model.
 - Use the built-in Explore for discovery in this repository, `research` for outside docs and facts, `builder` once the files, approach and done criteria are clear, and `reviewer` to check the finished change against the original brief. Keep each agent on the model and effort its file sets.
 - Brief each worker in four parts before launching it:
   - **Goal:** what to do and what finished looks like, including the acceptance checks (here `bin/test`, or the narrower `tests/<name>.sh` that covers the change).
