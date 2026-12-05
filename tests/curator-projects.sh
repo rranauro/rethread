@@ -80,7 +80,7 @@ line='Before anything else, use the rethread plugin'"'"'s `read-first` skill, an
 has "$recipe" "the recipe gives the one Instructions line every project shares" "$line"
 # --- a session that can't read the rules answers nothing else, all session (#40) ---
 has "$recipe" "the recipe says a project carrying the line from before #40 gets the new one pasted over it" \
-  "A project whose Instructions end \"say the rethread plugin isn't installed, and stop.\"**"
+  "A project whose Instructions use the \`read-first\` skill and end \"say the rethread plugin isn't installed, and stop.\"**"
 # --- a project carrying the line that named the cloud's path is told what to paste (#27) ---
 has "$recipe" "the recipe says a project carrying the earlier line gets the new one pasted over it" \
   "A project whose Instructions name \`/mnt/skills/plugin-files/rethread/rules/AGENTS.md\`"

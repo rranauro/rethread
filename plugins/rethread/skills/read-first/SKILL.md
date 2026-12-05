@@ -22,7 +22,7 @@ This is version 1.41.0.
 
 In this order, before anything else in the session:
 
-1. **The shared rules.** Read `AGENTS.md` in the plugin's `rules/`. If it isn't there, *If the rules couldn't be read* below is all this session does: guess at no rule, and don't look for another copy, which may not be the plugin's.
+1. **The shared rules.** Read `AGENTS.md` in the plugin's `rules/`. If it isn't there, or can't be read, *If the rules couldn't be read* below is all this session does: guess at no rule, and don't look for another copy, which may not be the plugin's.
 2. **The project's own.** Then `INSTRUCTIONS.md` and `content/README.md` in this project's own folder (the first one in Context). Where its folder holds no `INSTRUCTIONS.md`, `AGENTS.md` *For the curator* says what stands in for them.
 3. **Follow them.** `AGENTS.md` says what else to read first, every session, beyond the two files just read, and what the session may do. Then answer what the owner asked, in this same reply: reading in comes first, not instead.
 
