@@ -7,7 +7,7 @@ description: Look back over what the owner's rethread folder, their second brain
 
 How the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below), is looked back over: a topic across everything in it, or one project. Paths below are relative to it. `GLOSSARY.md` there says what each kind of thing is.
 
-This is version 1.41.0.
+This is version 1.42.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
