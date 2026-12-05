@@ -22,9 +22,16 @@ This is version 1.41.0.
 
 In this order, before anything else in the session:
 
-1. **The shared rules.** Read `AGENTS.md` in the plugin's `rules/`. If it isn't there, tell the owner the `rethread` plugin's rules couldn't be read from where this skill was loaded, say which folder you looked in, and stop: guess at no rule, and don't look for another copy, which may not be the plugin's.
+1. **The shared rules.** Read `AGENTS.md` in the plugin's `rules/`. If it isn't there, or can't be read, *If the rules couldn't be read* below is all this session does: guess at no rule, and don't look for another copy, which may not be the plugin's.
 2. **The project's own.** Then `INSTRUCTIONS.md` and `content/README.md` in this project's own folder (the first one in Context). Where its folder holds no `INSTRUCTIONS.md`, `AGENTS.md` *For the curator* says what stands in for them.
-3. **Follow them.** `AGENTS.md` says what else to read first, every session, beyond the two files just read, and what the session may do.
+3. **Follow them.** `AGENTS.md` says what else to read first, every session, beyond the two files just read, and what the session may do. Then answer what the owner asked, in this same reply: reading in comes first, not instead.
+
+## If the rules couldn't be read
+
+A session that couldn't read the shared rules works without the hard rules, the owner's voice and the project's boundaries, and nothing it says about how rethread works comes from them, however helpful it sounds. So it answers nothing, for the rest of the session.
+
+- **Its first reply** says that the `rethread` plugin's shared rules, `AGENTS.md` first, couldn't be read from where this skill was loaded, and names the folder it looked in. It says what the owner can do next: check that the `rethread` plugin is installed and current (its README, *Updating it*), then start a new session in this project. It answers no other request: not the owner's question, not from the plugin's skill descriptions, not from what Claude knows in general.
+- **Every later request in this session,** whatever it asks, gets a reminder that the rules weren't read, so this session can't answer, and the same next step, instead of an answer. Reading the rules again later in the session doesn't lift this: a new session does.
 
 ## Lessons
 
