@@ -99,8 +99,8 @@ for s in save discuss close examine; do
   lacks "$f" "$s no longer puts every Code session in another repository outside" "(a Code session in another repository,"
 done
 
-# close keeps a curator's next steps in its own project's README, in either app
-has "$SKILLS/close/SKILL.md" "close writes next steps for this session's own project" "for this session's own project into its README"
+# close keeps each next step as a file in the next/ of the project the owner chose, in either app (#52)
+has "$SKILLS/close/SKILL.md" "close writes each next step as a file in the chosen project's next/" "as a new file in the \`next/\` of the project they chose"
 lacks "$SKILLS/close/SKILL.md" "close no longer says a Code session has no project" "from a Code session, which has none of its own"
 
 # --- AGENTS.md's curator rules no longer assume Cowork -------------------------------

@@ -53,6 +53,6 @@ Their answer is the `project:` line of the chat's conclusions (the `save` skill)
 
 Save the chat's conclusions after they answer, so the conclusions carry the project the owner chose, and only on their yes to the list. One already in `raw/` from earlier in the chat stays as written; say so rather than saving it again. A learning waits for their yes, but not for this answer.
 
-A next step settled in the chat waits for the same answer, like the chat's conclusions, so it is written once, where it belongs: left in Intake, it goes under *Next* in this project's README; for any other project, existing or new, it goes as `AGENTS.md` *Next steps* says for another project.
+A next step settled in the chat waits for the same answer, like the chat's conclusions, so it is written once, where it belongs: left in Intake, it goes to `projects/intake/next/`; for any other project, existing or new, to that project's `next/`, as `AGENTS.md` *Next steps* says.
 
 Anything else worth remembering waits for the owner's answer to the closing offer too. Left in Intake, it goes in this project's README then. What comes up after their answer goes there when `AGENTS.md` *For the curator* says.

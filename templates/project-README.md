@@ -26,15 +26,7 @@ _nothing yet_
 
 _nothing yet_
 
-## Next
-
-<!-- Next and Done or dropped: see AGENTS.md "Next steps". -->
-
-_nothing yet_
-
-## Done or dropped
-
-_nothing yet_
+<!-- Next steps are files of their own in ../next/: see AGENTS.md "Next steps". -->
 
 ## Related
 

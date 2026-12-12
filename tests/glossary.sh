@@ -69,7 +69,7 @@ _Avoid_: preview, diff
 **Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position, an answer or a learning goes into the entry it bears on.
 _Avoid_: using "decision" for any conclusion
 
-**Next step**: Something the owner said they want to do or look into inside the rethread folder, with no date to do it by. It stays open, under *Next* in the README of the project it's for, until they say it is done or dropped.
+**Next step**: Something the owner wants to do or look into, kept at close as one file in its project's `next/` folder. It stays open until they say it is done or dropped, and its file stays as the record.
 _Avoid_: to-do, action item, task, commitment
 
 **Cowork session**: A conversation in Cowork. Its host is Anthropic's cloud, or, in some desktop apps, the Mac; the client app it was opened from doesn't say which.
