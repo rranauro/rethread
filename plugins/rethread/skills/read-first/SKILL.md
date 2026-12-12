@@ -32,7 +32,3 @@ A session that couldn't read the shared rules works without the hard rules, the 
 
 - **Its first reply** says that the `rethread` plugin's shared rules, `AGENTS.md` first, couldn't be read from where this skill was loaded, and names the folder it looked in. It says what the owner can do next: check that the `rethread` plugin is installed and current (its README, *Updating it*), then start a new session in this project. It answers no other request: not the owner's question, not from the plugin's skill descriptions, not from what Claude knows in general.
 - **Every later request in this session,** whatever it asks, gets a reminder that the rules weren't read, so this session can't answer, and the same next step, instead of an answer. Reading the rules again later in the session doesn't lift this: a new session does.
-
-## Lessons
-
-Once the session reaches the rethread folder, list the lessons waiting for this skill (`python3 scripts/lessons waiting read-first`, or each file in `lessons/read-first/` whose header has no `folded:` line), read those you haven't read in this conversation, and follow them all. Where one and this skill disagree, the lesson wins, as `AGENTS.md` *Lessons* says. Where you can't look, say once in the conversation, "I may be missing recent lessons for this skill.", and go on.

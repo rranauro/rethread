@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scripts for this rethread folder that the owner or a session can run. From anywhere: bin/brain <command>
 # Git (private, on GitHub) holds how rethread runs; content (raw/, wiki/,
-# archive/, sources/, lessons/, OWNER.md, RETHREAD.md or BRAIN.md, projects/) is gitignored.
+# archive/, sources/, OWNER.md, RETHREAD.md or BRAIN.md, projects/) is gitignored.
 # For content, cmd_backup is the undo.
 set -euo pipefail
 
@@ -203,7 +203,7 @@ brain — scripts for the rethread folder
   bin/brain names            store the names what the plugin ships is checked for as the Actions secret BRAIN_NAMES
 
 Notes
-  - raw/, wiki/, archive/, sources/, lessons/, OWNER.md, RETHREAD.md or BRAIN.md and the owner's projects are content: they live in the rethread folder, never in git. backup is their undo.
+  - raw/, wiki/, archive/, sources/, OWNER.md, RETHREAD.md or BRAIN.md and the owner's projects are content: they live in the rethread folder, never in git. backup is their undo.
   - Conclusions and learnings are filed by the session that saved them (AGENTS.md, Filing),
     with python3 scripts/filing; sources by distilling, at the close of a conversation or with /distill.
 USAGE

@@ -53,14 +53,47 @@ C=$SKILLS/close/SKILL.md
 under "$C" "close says a save outside is named as save says" "Where this applies" "or one of its projects, as the \`save\` skill's *Named from outside* says"
 under "$C" "an unasked offer is made at most once" "When to close" "at most once in a conversation"
 under "$C" "no hook starts it" "When to close" "Nothing else starts it"
-for kind in "conclusion" "learning" "lesson" "next step" "distilled source"; do
+for kind in "conclusion" "learning" "next step" "next step for rethread" "distilled source"; do
   under "$C" "the list marks a $kind as one" "The list" "- $kind"
 done
-under "$C" "each lesson names the skill it improves" "The list" "the skill it improves"
-under "$C" "a lesson carries no client, personal or project details" "The list" "no client, personal or project details"
-under "$C" "a listed lesson says no more than the owner said or agreed to (#148)" "The list" "no more than the owner said or agreed to"
-under "$C" "a listed lesson shows its title and body as they will be written (#148)" "The list" "Show its title and body as they will be written"
-under "$C" "what the session would add to a lesson is its own item, a lesson of its own (#148)" "The list" "is its own item, a lesson of its own, for its own yes"
+# What the work taught about how rethread runs is a next step for the rethread project (#53).
+under "$C" "a step for rethread is one for the rethread project" "The list" "as a next step for the \`rethread\` project"
+under "$C" "a step for rethread names the skill by its own name" "The list" "Name the skill it is about by its own name"
+under "$C" "a step for rethread carries no client, personal or project details" "The list" "no client, personal or project details"
+under "$C" "a listed step for rethread says no more than the owner said or agreed to (#148)" "The list" "no more than the owner said or agreed to"
+under "$C" "a listed step for rethread shows its heading and body as they will be written (#148)" "The list" "Show its heading and body as they will be written"
+under "$C" "what the session would add to one is its own item, for its own yes (#148)" "The list" "is its own item, a step of its own, for its own yes"
+under "$C" "it is written to projects/rethread/next/" "Keeping it" "\`projects/rethread/next/\`"
+# A rethread folder with no projects/rethread/ gets one the first time such a step is kept.
+R="The rethread project"
+under "$C" "the first step for rethread sets the project up" "$R" "The first time a next step for rethread is kept in a rethread folder with no \`projects/rethread/\`"
+under "$C" "it is set up by the recipe" "$R" "\`prompts/adding-a-project.md\`"
+for key in "name: rethread" "mounts: []" "connectors: []" "skills: []" "description:"; do
+  under "$C" "its declaration gives $key" "$R" "\`$key"
+done
+under "$C" "account memory is asked, in the recipe's words" "$R" "in the words step 1 of that recipe gives"
+under "$C" "account memory is never defaulted" "$R" "Never default it"
+under "$C" "neither file is overwritten" "$R" "Never overwrite either file"
+under "$C" "it writes with noclobber" "$R" "set -o noclobber"
+under "$C" "the Cowork side is left for later" "$R" "has no Cowork project yet"
+# Its purpose, written into INSTRUCTIONS.md, copies no rule every project shares, as tests/projects.sh checks.
+copied="$(python3 -I - "$REPO/$C" "$REPO/AGENTS.md" <<'PY'
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r'\*What this project is for\*, in `INSTRUCTIONS.md`.*?: "([^"]+)"', text)
+if not m:
+    print("no purpose found"); sys.exit()
+words = lambda t: re.findall(r"[a-z0-9']+", t.lower())
+runs = lambda ws: {tuple(ws[i:i + 8]) for i in range(len(ws) - 7)}
+print("\n".join(" ".join(r) for r in runs(words(m.group(1))) & runs(words(open(sys.argv[2], encoding="utf-8").read()))))
+PY
+)"
+if [ -z "$copied" ]; then pass "the rethread project's purpose copies no shared rule"
+else fail "the rethread project's purpose copies no shared rule" "$copied"; fi
+# Nothing is read before a skill runs to override it, and nothing is folded (#53).
+while IFS= read -r f; do
+  lacks "$f" "$f reads no lessons before it runs" "lessons"
+done < <(cd "$REPO" && ls $SKILLS/*/SKILL.md add-ons/*/skills/*/SKILL.md)
 under "$C" "nothing is kept without a yes" "The owner's answer" "Keep nothing without the owner's yes"
 under "$C" "a yes given before the list isn't one" "The owner's answer" "before they saw the list"
 under "$C" "striking an item keeps the rest" "The owner's answer" "Striking an item keeps the rest"

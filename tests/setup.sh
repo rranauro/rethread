@@ -166,7 +166,8 @@ says "it never overwrites a marker" "$skill" "set -o noclobber"
 says "it writes RETHREAD.md by the folder's full path" "$skill" "cat > <folder>/RETHREAD.md"
 says "a folder holding BRAIN.md is already set up" "$skill" "holds \`RETHREAD.md\` or \`BRAIN.md\`"
 says "it never writes a second marker" "$skill" "never writes a second marker"
-says "it reads lessons only once the folder holds a marker" "$skill" "Only once the folder holds \`RETHREAD.md\` or \`BRAIN.md\`"
+case "$skill" in *lesson*) fail "it reads nothing before it runs to override it (#53)" "it still names lessons";;
+  *) pass "it reads nothing before it runs to override it (#53)";; esac
 says "a failed script copy stops setup" "$skill" "stop: setup isn't done"
 says "it makes the stamped script copy, as AGENTS.md Scripts says" "$skill" "\`AGENTS.md\` *Scripts*"
 says "it tells the owner to make projects on the desktop" "$skill" "A project made on the phone never has your rethread folder"
@@ -179,8 +180,6 @@ says "a new phone session asks again after the owner declines" "$skill" "a new s
 case "$skill" in *"opened later on the phone, reads its folder"*) fail "it no longer promises the phone reads the folder unasked" "still says: opened later on the phone, reads its folder";; *) pass "it no longer promises the phone reads the folder unasked";; esac
 says "it ends with the guard check, naming one plugin" "$skill" "naming the \`rethread\` plugin alone"
 says "it needs only the plugin" "$skill" "It needs only this plugin"
-# A fresh brain has no lessons/ yet, so listing them can't be reported as a failure (#95).
-says "a rethread folder with no lessons/setup/ has none waiting" "$skill" "no \`lessons/setup/\` has none waiting"
 says "it offers to walk the owner through making the first project" "$skill" "walk you through making your first project"
 # RETHREAD.md is the same file whichever setup wrote it: its sentence about keeping it there.
 keep="A session takes the folder that holds this file for your rethread folder"

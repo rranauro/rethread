@@ -9,7 +9,7 @@ Takes one video from an idea to a published cut. This is the method, learned by 
 
 This is version 1.1.0.
 
-**Where its rules are read from.** This skill is an add-on (`GLOSSARY.md`), a plugin of its own beside Rethread: it carries no rules, and borrows Rethread's, which this session has already read. The shared rules it names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in the `rules/` beside the `skills/` folder that holds the `rethread` plugin's `read-first` skill, in Cowork on either host and in Claude Code alike: where `read-first` read them at the start of a Cowork session, or `curate` when it made this Claude Code session a project's curator. The scripts and lessons it names are the rethread folder's, as for any skill, and Rethread's house rules guard the rethread folder in this session as in any other. Every other path below is the rethread folder's.
+**Where its rules are read from.** This skill is an add-on (`GLOSSARY.md`), a plugin of its own beside Rethread: it carries no rules, and borrows Rethread's, which this session has already read. The shared rules it names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in the `rules/` beside the `skills/` folder that holds the `rethread` plugin's `read-first` skill, in Cowork on either host and in Claude Code alike: where `read-first` read them at the start of a Cowork session, or `curate` when it made this Claude Code session a project's curator. The scripts it names are the rethread folder's, as for any skill, and Rethread's house rules guard the rethread folder in this session as in any other. Every other path below is the rethread folder's.
 
 ## Needs Rethread
 
@@ -20,17 +20,13 @@ This skill needs Rethread, the `rethread` plugin, installed beside it. Before an
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not. Any project will do. Where the session has no project of its own, ask the owner which one the video is for.
-- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't use this, and don't offer to, unless the owner names the rethread folder. When they do, take the audience, the brand and the facts from them and from what they point to. Beyond *Lessons* below, read nothing of the rethread folder's, and write nothing to it but what they ask for by the `save` skill.
+- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't use this, and don't offer to, unless the owner names the rethread folder. When they do, take the audience, the brand and the facts from them and from what they point to. Read nothing of the rethread folder's, and write nothing to it but what they ask for by the `save` skill.
 
 ## Reach
 
 Reach is as the `save` skill says, and you look the same way before you ask the owner for anything: with the tools for the Mac there but no rethread folder, ask for access to it first.
 
 With no reach, the method here still holds. Say what you are without before you start: "I couldn't read the project's README, so this is without it." Then ask the owner for what it would have said. Put nothing in its place, such as Cowork's memory or your own knowledge. What you make stays in the conversation: say that it isn't saved, and put it in the project when reach is back.
-
-## Lessons
-
-With reach, before you use this skill, list the lessons waiting for it (`python3 scripts/lessons waiting make-video`, or each file in `lessons/make-video/` whose header has no `folded:` line), read those you haven't read in this conversation, and follow them all. Do the same for any still waiting under the name of the older video skill this one replaced (`python3 scripts/lessons waiting` lists every skill's, and the later lesson wins). Where one and this skill disagree, the lesson wins, as `AGENTS.md` *Lessons* says. Where you can't look, say once in the conversation, "I may be missing recent lessons for this skill.", and go on.
 
 ## Settle first
 
@@ -139,4 +135,4 @@ Give the owner a checklist of what to capture, shot by shot:
 
 ## After the video
 
-What making it taught is kept as lessons for this skill, with the owner's yes: the `close` skill lists them, and the `save` skill writes them. Outside the rethread folder there is no close, so one is saved when the owner asks. Add it nowhere else. What only this video, its project or its client needs stays in that project's `content/`, and never comes into this skill.
+What making it taught about how this skill should work is kept as a next step for the `rethread` project, with the owner's yes: the `close` skill lists it, and its maintainer takes it up in the skill. Outside the rethread folder there is no close, so nothing is kept there. Add it nowhere else. What only this video, its project or its client needs stays in that project's `content/`, and never comes into this skill.

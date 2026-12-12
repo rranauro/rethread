@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The mechanics of filing what is waiting (AGENTS.md, Filing), and the lock and
-backup that distilling (prompts/distill.md), a README change from examining and
-folding a skill's lessons (AGENTS.md, Lessons) share with it.
+backup that distilling (prompts/distill.md) and a README change from examining
+share with it.
 
 A session files conclusions and learnings by following prompts/translate.md once per file;
 this helper is the part of that loop a test can hold to account.

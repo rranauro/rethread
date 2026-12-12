@@ -19,7 +19,7 @@ The rules every role shares (`AGENTS.md`, `GLOSSARY.md`, `README.md`, `WIKI.md`,
 
 <!-- @cards -->
 - **The plugin** carries the shared rules, its skills, its scripts and its hooks, the house rules, which refuse what a curator may not do to the rethread folder and say why.
-- **The rethread folder** holds `raw/`, `wiki/`, `sources/`, `archive/`, `lessons/` and `projects/`, with its own copy of the plugin's scripts and the `backups/` that are content's undo.
+- **The rethread folder** holds `raw/`, `wiki/`, `sources/`, `archive/` and `projects/`, with its own copy of the plugin's scripts and the `backups/` that are content's undo.
 - **The repository** holds the masters of the rules and the skills, and no content. A change merged there reaches every install when the plugin syncs.
 
 ## The loop
@@ -27,49 +27,35 @@ The rules every role shares (`AGENTS.md`, `GLOSSARY.md`, `README.md`, `WIKI.md`,
 Everything the owner keeps enters the same way and is worked the same way, whichever app they are in.
 
 <!-- @steps -->
-1. **Capture.** The [[skill:save]] skill writes a new file: a conclusion, a learning or a source into `raw/`, the only inbox, and a lesson into `lessons/`.
+1. **Capture.** The [[skill:save]] skill writes a new file: a conclusion, a learning or a source into `raw/`, the only inbox.
 2. **Talk it through.** The [[skill:discuss]] skill goes over a saved source with the wiki as background, and writes nothing.
 3. **Close.** The [[skill:close]] skill gathers what the conversation hasn't kept into one list. The owner strikes what they don't want and says yes once.
 4. **File and distill.** A conclusion or a learning is filed into the wiki, once the owner has said yes to its [[Proposed change|proposed change]]. A source is distilled into `sources/`.
-5. **Follow the lessons.** A lesson counts the next time its skill runs, until it is folded into the skill.
+5. **Improve rethread.** What the work taught about how rethread or one of its skills should work is kept at close as a next step for the `rethread` project, and reaches the skill when its maintainer's change is released.
 6. **Examine.** When the owner asks, the [[skill:examine]] skill looks back over a topic or a project, and writes nothing.
 
 ## What is kept
 
-Four kinds of thing are kept. Three wait in `raw/` and one in `lessons/`; each has its own yes, its own date, and its own way of being replaced. A file's name in `raw/` says which kind it is: `note-*.md` is a conclusion, `learning-*.md` a learning, and anything else a source.
+Three kinds of thing are kept, and all three wait in `raw/`; each has its own yes, its own date, and its own way of being replaced. A file's name in `raw/` says which kind it is: `note-*.md` is a conclusion, `learning-*.md` a learning, and anything else a source.
 
 <!-- @lifecycle -->
 | Kind | Who says yes | Dated | Waits in | Processed by | Ends up | Replaced by |
 |---|---|---|---|---|---|---|
 | [[Conclusion]] | The owner: to saving it, then to its proposed change. At close one yes covers both. | When the owner decided it. | `raw/note-*.md` | [[Filing]], right after saving, by the session that saved it (`prompts/translate.md`). | In the [[Entry\|entry]] it bears on, and under the project README's *Decisions* if it is a [[Decision\|decision]]. The raw file moves to `archive/`. | Only a later conclusion, never its age. |
 | [[Learning]] | The owner: to keeping it, then to its proposed change. At close one yes covers both. | When its source said it. The day it was kept dates nothing. | `raw/learning-*.md` | [[Filing]], as a conclusion is. | In the entry it bears on, as a claim labelled *Learned, not settled*, and never under *Decisions*. The raw file moves to `archive/`. | Never by another learning. A later conclusion settles it, and its label changes in place. |
-| [[Lesson]] | The owner, to keeping it. It is folded only when they ask. | When it was kept. A fold stamps it `folded:`. | `lessons/<skill>/`, followed whenever that skill runs. | Folding: the maintainer folds it into the skill's master, or a curator folds a skill's lessons into one. | The maintainer's fold: as method in the skill's master, with no client or project details. A curator's fold: one new lesson for that skill, which stays unchanged. Either way the file stays, stamped `folded:`. | A later lesson wins over it; a fold replaces those it stamps. |
 | [[Source]] | The owner, to saving it with their reason, and to keeping its distilled version at close. | Its claims, when the source said them, or when it was captured where that isn't known. | `raw/`, under any other name. | [[Distilling]] (`prompts/distill.md`), never filing. | A [[Distilled source\|distilled source]] in `sources/`, outside the wiki. The original moves to `archive/`. | Never. A newer claim stays beside it, dated, and examining points at both. |
 
 > The wiki holds what the owner settled, and, labelled on each claim, what they learned and haven't settled. Someone else's claims stay in `sources/`. Every claim carries the date it was true, so a session weighs it by that date.
 
-## Lessons
+## What the work teaches
 
-Learnings build the wiki; lessons build the skills. A lesson is what doing the work taught about doing it better, and it belongs to the skill for that work.
-
-### How one accrues
+What doing the work taught about how rethread or one of its skills should work is a [[Next step|next step]] for the `rethread` project, kept in `projects/rethread/next/` like any other. Nothing kept in the rethread folder changes a skill: a skill changes at its master, and reaches sessions when that change is released.
 
 <!-- @steps -->
 1. **The work teaches something.** A run of a skill goes worse than it could have, and the owner sees how it should go.
-2. **The owner keeps it.** At close, or when they ask, the [[skill:save]] skill writes it as one file in `lessons/<skill>/`, with no client, personal or project details.
-3. **It wins from the next run.** Every run of that skill first reads the lessons waiting for it. Where a lesson and the skill disagree, the lesson wins, and between two lessons the later one does.
-
-### How one is folded
-
-The maintainer folds a lesson into its skill only when the owner asks, since nothing changes a skill on its own.
-
-<!-- @steps -->
-1. **See what waits.** `python3 scripts/lessons waiting` lists every lesson not yet folded, by skill.
-2. **Change the skill's master.** The method goes into the master in a pull request, worded so it names no client, person or project.
-3. **Wait for the copies.** The lesson stays waiting until the change is merged and the copies sessions run have it.
-4. **Stamp it.** After a backup, `python3 scripts/lessons folded` stamps the lesson, and each older lesson for that skill it replaces, `folded:` with the day.
-
-A curator can also fold the lessons waiting for one skill into one new lesson, when the owner asks. That tidies the owner's content and never changes the skill.
+2. **The owner keeps it at close.** The [[skill:close]] skill offers it as a step for the `rethread` project, naming the skill, with no client, personal or project details. The first one kept sets that project up.
+3. **The maintainer takes it up.** Before changing a skill, the maintainer reads the open steps that name it, and changes the skill's master in a pull request.
+4. **The owner closes it.** Once the change is released, the maintainer tells the owner, and the step is closed on their word.
 
 ## Projects
 

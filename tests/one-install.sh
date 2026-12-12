@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks that no session tells one install from another (#139, decided
 # 2026-11-27 on #103, partly reversing #127): asked for a change to how the
-# brain runs that a lesson can't make, every session says it can't be done
+# brain runs that can't wait to be released, every session says it can't be done
 # there and stops, saving no conclusion; a refusal never offers a conclusion or
 # says to report on #1, and a failed guard check is uninstalled; nothing a
 # session reading the shared rules reads offers /distill. And no developer-only
@@ -44,9 +44,9 @@ agents="$(<"$REPO/AGENTS.md")"
 
 # --- a change to how rethread runs ------------------------------------------------
 runs="$(sed -n '/^## For the curator/,/^## /p' <<<"$agents" | grep -F '**How rethread runs isn'"'"'t yours to change**')"
-has "a change a lesson can't make: say it can't be done here, stop, save no conclusion" "$runs" \
+has "a change that can't wait: say it can't be done here, stop, save no conclusion" "$runs" \
   "tell the owner it can't be done from this session, and stop: save no conclusion for it."
-has "a lesson still carries what doing the work taught" "$runs" "is a lesson (*Lessons* below)"
+has "what doing the work taught is a next step for the rethread project (#53)" "$runs" "as a next step for the \`rethread\` project"
 
 # A refusal's reason is followed as written (AGENTS.md, For the curator), so no
 # house-rules refusal or guard check offers a conclusion or sends the owner to
