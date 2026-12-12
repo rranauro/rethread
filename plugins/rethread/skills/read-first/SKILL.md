@@ -7,7 +7,7 @@ description: Start a session of a Cowork project in the owner's rethread folder,
 
 How a session of a Cowork project starts, on either host. A project's Instructions line sends the session here before anything else (`prompts/adding-a-project.md`), because the rules every project shares are in the `rethread` plugin, which is somewhere else on each host (`GLOSSARY.md` *Host*), and the folder a skill was loaded from is the one place every host names.
 
-This is version 1.43.0.
+This is version 1.44.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. Every other path below is the project's own folder's, or the rethread folder's.
 
