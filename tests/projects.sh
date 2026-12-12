@@ -98,6 +98,9 @@ for p in sorted(x for x in d.iterdir() if x.is_dir()):
         elif run not in shared and start is not None:
             print(f"{p.name}: copies a rule every project shares: \"{' '.join(ws[start:i + RUN - 1])}\"")
             start = None
+    if "/mnt/skills/" in body:  # the template before #27 sent a session there for the shared rules (#39)
+        print(f"{p.name}: names /mnt/skills/, a place for the shared rules the plugin no longer uses; "
+              "put the template's *Where the rules are* in its place (AGENTS.md, A project's instructions)")
     mounts = fields.get("mounts")
     for m in mounts if isinstance(mounts, list) else []:
         # The two every project has, wherever the rethread folder is (#93).
@@ -198,6 +201,13 @@ mkdir "$T/new"; sed 's/<on or off>/off/' "$template" > "$T/new/INSTRUCTIONS.md"
 out="$(check_dir "$T" "$REPO" "$REPO/AGENTS.md")"
 if [ -z "$out" ]; then pass "a project made from the template passes"
 else fail "a project made from the template passes" "$out"; fi
+# One made from the template before #27, which sent a session to a cloud host's path for the rules (#39).
+mkdir "$T/old"; mv "$T/new" "$T/old/new"
+printf '\nThe rules are at /mnt/skills/plugin-files/rethread/rules/AGENTS.md.\n' >> "$T/old/new/INSTRUCTIONS.md"
+out="$(check_dir "$T/old" "$REPO" "$REPO/AGENTS.md")"
+if grep -q "^new: names /mnt/skills/, a place for the shared rules the plugin no longer uses" <<<"$out"; then
+  pass "a project whose instructions name the cloud host's place for the rules is reported"
+else fail "a project whose instructions name the cloud host's place for the rules is reported" "${out:-the check found nothing}"; fi
 
 # --- the check itself -----------------------------------------------------------
 out="$(check_dir "$FIX/good" "$REPO/tests/fixtures" "$FIX/shared-rules.md")"

@@ -51,14 +51,19 @@ def hooked(matcher, name):
 WANT = {"PreToolUse": {"mcp__remote-devices__device_bash", "mcp__remote-devices__device_commit_files", "Bash", "Write",
                        "Edit", "MultiEdit", "NotebookEdit", "mcp__workspace__bash"},
         "PostToolUse": {"mcp__remote-devices__device_bash", "Bash", "mcp__workspace__bash"}}
+# Every hook runs one of the plugin's two scripts: the house rules, or the check
+# of a project's Instructions line (#39, tests/instructions-line.sh).
+SCRIPTS = ("house_rules.py", "instructions_line.py")
+def runs(g, script):
+    return all(f"${{CLAUDE_PLUGIN_ROOT}}/hooks/{script}" in h["command"] for h in g["hooks"])
 for event, groups in hooks.items():
+    for g in groups:
+        assert any(runs(g, s) for s in SCRIPTS), [h["command"] for h in g["hooks"]]
+    groups = [g for g in groups if runs(g, "house_rules.py")]
     for name in WANT[event]:
         assert any(hooked(g["matcher"], name) for g in groups), f"{event} doesn't hook {name}"
     for name in ("Read", "Grep", "Glob", "mcp__github__x", "mcp__workspace__web_fetch", "Agent", "WebFetch", "") + (("Write", "Edit", "MultiEdit") if event == "PostToolUse" else ()):
-        assert not any(hooked(g["matcher"], name) for g in groups), f"{event} hooks {name!r}"
-    for g in groups:
-        for h in g["hooks"]:
-            assert "${CLAUDE_PLUGIN_ROOT}/hooks/house_rules.py" in h["command"], h["command"]
+        assert not any(hooked(g["matcher"], name) for g in groups), f"the house rules' {event} hooks {name!r}"
 # One copy of each: a file in hooks/ named as one in scripts/ would be a second (#14).
 twins = {f.name for f in (root / "hooks").iterdir()} & {f.name for f in (root / "scripts").iterdir()}
 assert not twins, f"hooks/ has a copy of the plugin's scripts/{sorted(twins)}"
@@ -906,7 +911,11 @@ source = pathlib.Path(sys.argv[1])
 TMP = tempfile.TemporaryDirectory()
 tmp = pathlib.Path(TMP.name)
 hooks = json.loads((source / "hooks/hooks.json").read_text())["hooks"]
-commands = [(event, h["command"]) for event, groups in hooks.items() for g in groups for h in g["hooks"]]
+SCRIPTS = {"house_rules.py": "the house rules", "instructions_line.py": "the Instructions check"}
+# Each hook's command, with the script it runs and the key of what it is given below.
+commands = [(event, h["command"], script, event if script == "house_rules.py" else "Instructions")
+            for event, groups in hooks.items() for g in groups for h in g["hooks"]
+            for script in SCRIPTS if f"/hooks/{script}" in h["command"]]
 shells = [s for s in map(shutil.which, ("sh", "bash", "zsh", "dash")) if s]
 (tmp / "no python3").mkdir()
 
@@ -919,44 +928,53 @@ def plugin(name, broken=None, text=None):
         f.unlink() if text is None else f.write_text(text)
     return folder
 
+MAC = {"CLAUDE_CODE_ENTRYPOINT": "local-agent", "CLAUDE_CODE_IS_COWORK": "1"}  # a Cowork session whose host is the Mac
 def run(shell, event, command, call, root, path=None):
-    env = {**os.environ, "HOUSE_RULES_STATE": str(tmp / "state")}
+    tool, given, extra = call
+    env = {**os.environ, "HOUSE_RULES_STATE": str(tmp / "state"), **extra}
     env.pop("CLAUDE_PLUGIN_ROOT", None)
     if root: env["CLAUDE_PLUGIN_ROOT"] = str(root)
     if path: env["PATH"] = str(path)
     data = json.dumps({"session_id": "s", "hook_event_name": event, "cwd": "/home/claude",
-        "tool_name": "mcp__remote-devices__device_bash", "tool_input": {"command": call}})
+        "tool_name": tool, "tool_input": given})
     r = subprocess.run([shell, "-c", command], input=data, capture_output=True, text=True, env=env, cwd=tmp)
     return r.returncode, r.stdout, r.stderr
 
 B = "~/mnt/second-brain"
-ORDINARY = f"ls {B}/raw"
-# What each hook says with the plugin whole, and a part of the reason it gives.
-SAYS = {"PreToolUse": (f"rm {B}/raw/x.md", "Refused by the house rules (the rethread plugin"),
-        "PostToolUse": (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/", "python3 scripts/check-captures raw")}
+def bash(command): return ("mcp__remote-devices__device_bash", {"command": command}, {})
+def read(path): return ("Read", {"file_path": path}, MAC)
+# What each hook is given that it refuses or tells, a part of the reason it gives, and an ordinary call.
+SAYS = {"PreToolUse": (bash(f"rm {B}/raw/x.md"), "Refused by the house rules (the rethread plugin", bash(f"ls {B}/raw")),
+        "PostToolUse": (bash(f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/"), "python3 scripts/check-captures raw", bash(f"ls {B}/raw")),
+        "Instructions": (read("/mnt/skills/plugin-files/rethread/rules/AGENTS.md"), "Refused by the rethread plugin",
+                         read("/Users/x/notes.md"))}
 whole = plugin("whole")
-# A state, the plugin's folder in it, the PATH, and whether its hooks say nothing at all.
-BROKEN = [("its folder gone", tmp / "gone", None, True),
-          ("its root unset", None, None, True),
-          ("its script gone", plugin("no script", "house_rules.py"), None, True),
-          ("a syntax error", plugin("syntax error", "house_rules.py", "def (\n"), None, False),
-          ("a crash", plugin("crash", "house_rules.py", "raise RuntimeError\n"), None, False),
-          ("a missing module", plugin("no sibling", "brain.py"), None, False),
-          ("no python3", whole, tmp / "no python3", False)]
-if os.geteuid():  # root can read anything
-    closed = plugin("unreadable")
-    (closed / "hooks/house_rules.py").chmod(0)
-    BROKEN.append(("its script unreadable", closed, None, True))
+def broken(script):
+    """A state, the plugin's folder in it, the PATH, and whether its hook says nothing at all."""
+    name = script.split(".")[0]
+    states = [("its folder gone", tmp / "gone", None, True),
+              ("its root unset", None, None, True),
+              ("its script gone", plugin(f"{name} no script", script), None, True),
+              ("a syntax error", plugin(f"{name} syntax error", script, "def (\n"), None, False),
+              ("a crash", plugin(f"{name} crash", script, "raise RuntimeError\n"), None, False),
+              ("a missing module", plugin(f"{name} no sibling", "brain.py" if script == "house_rules.py" else "house_rules.py"), None, False),
+              ("no python3", whole, tmp / "no python3", False)]
+    if os.geteuid():  # root can read anything
+        closed = plugin(f"{name} unreadable")
+        (closed / "hooks" / script).chmod(0)
+        states.append(("its script unreadable", closed, None, True))
+    return states
+BROKEN = {script: broken(script) for script in SCRIPTS}
 def bad(label, why): print(f"{label}\n     {why}")
-if {e for e, _ in commands} != set(SAYS) or not shells: bad("the hooks to run", f"{commands} in {shells}")
+if {k for *_, k in commands} != set(SAYS) or not shells: bad("the hooks to run", f"{commands} in {shells}")
 for shell in shells:
-    for event, command in commands:
-        where = f"{event} in {os.path.basename(shell)}, "
-        call, reason = SAYS[event]
+    for event, command, script, key in commands:
+        where = f"{SCRIPTS[script]}, {event} in {os.path.basename(shell)}, "
+        call, reason, ordinary = SAYS[key]
         code, out, err = run(shell, event, command, call, whole)
         if code != 2 or reason not in err: bad(where + "the plugin whole: not refused", f"exit {code} {out}{err}".strip())
-        if (got := run(shell, event, command, ORDINARY, whole)) != (0, "", ""): bad(where + "the plugin whole: an ordinary call", got)
-        for state, root, path, silent in BROKEN:
+        if (got := run(shell, event, command, ordinary, whole)) != (0, "", ""): bad(where + "the plugin whole: an ordinary call", got)
+        for state, root, path, silent in BROKEN[script]:
             code, out, err = run(shell, event, command, call, root, path)
             # Exit 2 refuses, and so can what a hook prints.
             if code == 2 or out or (silent and (code or err)): bad(where + state, f"exit {code} {out}{err}".strip())

@@ -47,6 +47,12 @@ In a Cowork session whose host is the cloud, a hook runs there, so it sees a cal
 
 What it misses, `bin/brain backup` undoes. Any mounted folder's own `INSTRUCTIONS.md` counts as a project's, since a hook can't tell which folders are projects, so a wildcard that would take it in (`rm ~/mnt/<folder>/*`) is refused there too.
 
+## An earlier Instructions line
+
+The plugin's second hook, `instructions_line.py`, is not a house rule: it guards nothing, and refuses only a read that would fail anyway (#39). A project's Instructions line lives in the Cowork app, where only the owner can change it, so a release never updates it. The line from before #27 read the shared rules at `/mnt/skills/plugin-files/rethread/rules/` (`second-brain` before the rename), a path only a cloud host has. On a Mac host the read fails, and the session would say the plugin isn't installed.
+
+So before `Read`, `Glob`, `Grep` and the shell of a Cowork session whose host is the Mac (the same test as above), it refuses a call that would open that path. One that only names it, as a pattern to search for or text to print or commit, goes ahead, as does a command the shell couldn't read either. A project's own `INSTRUCTIONS.md` made from the template before #27 names that path too, and only the session sees which sent it there. So the reason says the plugin is installed, and has the session tell the owner, in this reply, one of two things. Where the project's Instructions aren't the current line (formatting, quote style and spacing aside), they are out of date, with the fix and the line to paste. Where they are, the project's `INSTRUCTIONS.md` names a place for the shared rules the plugin no longer uses, and the fix is step 9's check in `prompts/adding-a-project.md`. Either way it then uses the `read-first` skill and answers. It takes the line from its copy of `prompts/adding-a-project.md` (step 4), so there is one copy. On a cloud host the path is there and the read works, so it isn't hooked: `AGENTS.md` *Where the rules are read from* has the session say the same. Outside Cowork its command stops before Python starts, and like the house rules, a crash or a missing script lets the call go ahead.
+
 ## Installing them (the owner)
 
 They come with the `rethread` plugin, installed once for the account (`skills/README.md`, *The plugin*, says how it is installed and updated). There is nothing else to install.

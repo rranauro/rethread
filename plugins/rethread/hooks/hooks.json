@@ -20,6 +20,16 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "Read|Glob|Grep|mcp__workspace__bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -z \"${CLAUDE_CODE_IS_COWORK:-}\" ] || [ ! -r \"${CLAUDE_PLUGIN_ROOT}/hooks/instructions_line.py\" ] || python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/instructions_line.py\"",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
