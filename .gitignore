@@ -15,7 +15,7 @@ wiki
 plans
 tickets
 site
-# The lock and in-brain backups of filing and distilling (scripts/filing).
+# The lock and in-brain backups taken before writing entries (scripts/filing).
 .filing.lock*
 backups
 # A project (its instructions, state, decisions, outputs) may hold PII, so it stays

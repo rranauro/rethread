@@ -32,13 +32,13 @@ says "the offer names the existing projects that fit" "existing projects whose \
 says "the offer includes a new project" "a new project;"
 says "the offer includes leaving it in Intake" "leave it in Intake"
 says "the offer is made once, even if turned down" "once, and don't repeat it"
-says "nothing is filed without the owner's yes" "only on their yes"
-says "conclusions are saved after the answer" "after they answer"
+says "nothing is written without the owner's yes" "only on their yes"
+says "decisions are written after the answer" "after they answer"
 
 # --- each answer has somewhere to go --------------------------------------------
-says "an existing project gets the conclusions" "that project's folder name"
+says "an existing project gets the decisions" "that project's folder name"
 says "a new project hands off to the project setup" "prompts/adding-a-project.md"
-says "leaving it files under intake" "**Leave it in Intake:** \`intake\`"
+says "leaving it writes them under intake" "**Leave it in Intake:** \`intake\`"
 says "a next step settled in the chat waits for the same answer" "next step settled in the chat waits for the same answer"
 says "a next step for another project lands as AGENTS.md says" "*Next steps* says for another project"
 
@@ -48,22 +48,6 @@ for f in "AGENTS.md|Only an Intake chat waits, for the owner's answer to its clo
   if grep -qF -- "${f#*|}" "$REPO/${f%%|*}"; then pass "${f%%|*} says an Intake chat waits for the answer"
   else fail "${f%%|*} says an Intake chat waits for the answer" "not found: ${f#*|}"; fi
 done
-
-# --- the capture recipe lets a project's instructions choose another -----------
-if grep -qE "^project:.*unless its instructions" "$REPO/plugins/rethread/skills/save/SKILL.md"; then
-  pass "capture's project line lets a project's instructions choose another"
-else
-  fail "capture's project line lets a project's instructions choose another" \
-    "the save skill's project: line has no exception for a project's instructions"
-fi
-
-# translate names the project a conclusion was saved under, not where it was held
-if grep -qF "Cowork conversation in <project>" "$REPO/prompts/translate.md"; then
-  fail "translate doesn't say a conclusion was held in the project it was filed under" \
-    "prompts/translate.md still writes \"Cowork conversation in <project>\""
-else
-  pass "translate doesn't say a conclusion was held in the project it was filed under"
-fi
 
 # --- chats inside a project are not asked ---------------------------------------
 for f in "$REPO/templates/project-INSTRUCTIONS.md" "$REPO/AGENTS.md"; do

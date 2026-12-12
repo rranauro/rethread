@@ -44,12 +44,12 @@ for group in "**Settled**" "**Learned**" "**Sources**"; do
   under "$E" "the answer keeps apart $group" "What comes back" "$group"
 done
 under "$E" "every claim has its date and a link" "What comes back" "its date and a link"
-under "$E" "a learned claim is given back as WIKI.md says" "What comes back" "*Learned claims*"
+under "$E" "a claim from a source is given back as WIKI.md says" "What comes back" "*Tagging claims*"
 under "$E" "a saved source is read, distilled or not" "What to read" "*Finding a saved source*"
-under "$E" "what they thought before is read in the archive" "What to read" "archive/note-*.md"
+under "$E" "what they thought before is read in older conclusions" "What to read" "\`note-*.md\` and \`learning-*.md\`, in \`raw/\` or \`archive/\`"
 under "$E" "a project with account memory off stays out of one with it on" "What to read" "account_memory: on"
 under "$E" "what a conclusion settled isn't stale for its age" "What comes back" "never stale for its age"
-under "$E" "what waits in raw/ is read too" "What to read" "scripts/filing waiting"
+under "$E" "older distilled sources are read too" "What to read" "*Older distilled sources*"
 for part in "**Themes**" "**Open questions**" "**Went quiet**" "**Possibly stale**"; do
   under "$E" "it points out: $part" "What comes back" "$part"
 done
@@ -61,7 +61,7 @@ for part in "**What this is**" "**Current state**" "**Decisions**" "**Open quest
   under "$E" "a project gives: $part" "A project" "$part"
 done
 for part in "Read the README first and merge" "_nothing yet_" "Unresolved:" \
-            "\`GLOSSARY.md\` *Decision*" "\`prompts/translate.md\` *Conclusions*" \
+            "\`GLOSSARY.md\` *Decision*" "so the list stays one list" \
             "*Next* and *Done or dropped* aren't part of it"; do
   under "$E" "a README change follows: $part" "A project" "$part"
 done
@@ -71,7 +71,7 @@ under "$E" "examining changes nothing in the rethread folder" "Writing nothing" 
 under "$E" "what they keep goes through close" "Writing nothing" "\`close\`"
 under "$C" "close lists a README change" "The list" "- README change"
 under "$C" "a README change is made only as examine says" "Keeping it" "\`examine\`"
-under "$E" "a README change takes the lock and a backup" "A project" "\`prompts/distill.md\` step 3"
+under "$E" "a README change takes the lock and a backup" "A project" "take the lock and the backup, and release the lock, as \`AGENTS.md\` *Writing entries* says"
 
 # --- two roles, and nothing starts an agent --------------------------------------------
 under AGENTS.md "AGENTS.md has the curator" "Two roles" "| **Curator**"

@@ -38,7 +38,7 @@ n="$(grep -c "^## $rule" <<<"$agents")"
 [ "$n" -eq 1 ] && pass "AGENTS.md states the rule once" \
   || fail "AGENTS.md states the rule once" "found $n \"## $rule\" sections"
 for part in "- **Opened YYYY-MM-DD** —" "- **Opened YYYY-MM-DD, done YYYY-MM-DD** —" \
-            "## Done or dropped" "not settled by the owner:**" "next_step:" "*Tickets in other repos*"; do
+            "## Done or dropped" "suggested and not settled by the owner" "**A step for another project**" "*Tickets in other repos*"; do
   says "$section" "AGENTS.md, $rule" "the rule has: $part" "$part"
 done
 says "$curator" "AGENTS.md, For the curator" "the curator's README rule points at it" "*$rule*"
@@ -51,9 +51,10 @@ has templates/project-README.md "the README template has Done or dropped" "## Do
 examine=plugins/rethread/skills/examine/SKILL.md
 has $examine "examine points at it" "*$rule*"
 has $examine "a step examine suggests is the owner's to take up" "only if the owner commits to it"
-has prompts/translate.md "translate points at it" "*$rule*"
-has prompts/translate.md "translate files a next_step conclusion" "next_step:"
-has plugins/rethread/skills/save/SKILL.md "capture documents the next_step line" "next_step:"
+has plugins/rethread/skills/close/SKILL.md "close writes a step for another project as a README change" "a next step for it"
+lacks_any=$(git -C "$REPO" grep -lF "next_step:" -- AGENTS.md plugins/rethread/skills)
+[ -z "$lacks_any" ] && pass "no rule saves a step as a next_step: conclusion" \
+  || fail "no rule saves a step as a next_step: conclusion" "$lacks_any"
 
 # --- one definition, in the glossary (#17) ----------------------------------------
 has GLOSSARY.md "the glossary defines a next step" "**Next step**: Something the owner said they want to do or look into"

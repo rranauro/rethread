@@ -1,13 +1,13 @@
 ---
 name: save
-description: Save a source, a settled conclusion, a learning or a lesson into the owner's rethread folder, their second brain, as a new file, or, if it still can't reach the rethread folder after asking for its folder where it can, say plainly that it is not saved. Use in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner pastes, links or drops something to save, asks to save a conclusion or keep a learning or a lesson, or keeps one at the close of a conversation. In any other session, save only when the owner names the rethread folder ("rethread" or "second brain") or one of its projects. In any session at all, use it when the owner asks which version of the save skill this is.
+description: Save a source or a lesson into the owner's rethread folder, their second brain, as a new file, keep a settled conclusion or a learning there as a claim in a wiki entry on the owner's yes, or, if it still can't reach the rethread folder after asking for its folder where it can, say plainly that it is not saved. Use in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner pastes, links or drops something to save, asks to save a conclusion or keep a learning or a lesson, or keeps one at the close of a conversation. In any other session, save only when the owner names the rethread folder ("rethread" or "second brain") or one of its projects. In any session at all, use it when the owner asks which version of the save skill this is.
 ---
 
 # Save
 
-How a source, a settled conclusion, a learning or a lesson gets into the rethread folder, the folder on the owner's Mac that *Reach* below finds ("the rethread folder" below). **raw/ is the only inbox**; a lesson goes to `lessons/`. In the rethread folder, `GLOSSARY.md` says what each of them is, and `README.md` *What waits in raw* how their names tell them apart. Paths below are relative to it.
+How a source, a settled conclusion, a learning or a lesson gets into the rethread folder, the folder on the owner's Mac that *Reach* below finds ("the rethread folder" below). A source goes into `raw/`, and stays there as the owner gave it; a lesson goes to `lessons/`; a conclusion or a learning is kept as a claim in a wiki entry (*A conclusion or a learning* below). In the rethread folder, `GLOSSARY.md` says what each of them is. Paths below are relative to it.
 
-Saving only writes a new file. It never summarizes, never edits an existing file in `raw/` or `lessons/`, and never commits.
+Saving a source or a lesson only writes a new file. It never summarizes, never edits an existing file in `raw/` or `lessons/`, and never commits.
 
 This is version 1.44.0. Asked which version of the save skill this is, answer with that and do nothing else.
 
@@ -18,7 +18,7 @@ This is version 1.44.0. Asked which version of the save skill this is, answer wi
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not. Everything below applies.
-- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): offer nothing, and save nothing unless the owner names the rethread folder, by its name or one of its projects', as *Named from outside* below says. "Save this" alone is about the work in front of you and is not them saying so. When they do name it, save what they asked for as below, its file and nothing more: beyond *Lessons* below and a project's name, read no wiki, source or project of the rethread folder's, asking the owner for anything a template would take from one, and write nothing of the rethread folder's in the repository you are in. File nothing, and tell them the next session in the rethread folder will file it, that a source waits to be distilled, or that a lesson counts from now.
+- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): offer nothing, and save nothing unless the owner names the rethread folder, by its name or one of its projects', as *Named from outside* below says. "Save this" alone is about the work in front of you and is not them saying so. When they do name it, save what they asked for as below, its file and nothing more: beyond *Lessons* below and a project's name, read no wiki, source or project of the rethread folder's, asking the owner for anything a template would take from one, and write nothing of the rethread folder's in the repository you are in. A conclusion or a learning is kept as *A conclusion or a learning* below says, reading only `wiki/INDEX.md` and the entries the change touches. Tell them a source is saved as they gave it, or that a lesson counts from now.
 
 ### Named from outside
 
@@ -26,7 +26,7 @@ How the owner names the rethread folder in a session anywhere else:
 
 - **By its name:** "rethread", or the other name the description gives it. Save as below, the request for the folder under *Reach* included.
 - **By one of its projects' names,** only where *Reach* finds the rethread folder among the folders this session already has. List the names of the folders in its `projects/`, and read nothing inside them. The owner's words name a project when they match one of those names as whole words, ignoring case and reading a hyphen as a space ("the <project name> project" matches `projects/<project-name>/`). Anything else is not a project's name. Never look for the rethread folder, or ask for it, because a project was named: without it, leave a project's name alone, as any other request to save, and say nothing about the rethread folder.
-  Once a name matches, confirm once before saving: "Save this to the <Project> project in your rethread folder?" A yes saves there, with that project, though only a conclusion records it, as `project:`: a source, a learning or a lesson saves as it would otherwise, the name saying only which folder is meant. A no writes nothing, and leaves the request to the work in front of you. Where two folders this session has both hold that project, the confirmation names both and asks which, in place of *Reach*'s question. A folder without that project doesn't count.
+  Once a name matches, confirm once before saving: "Save this to the <Project> project in your rethread folder?" A yes saves there: a source, a conclusion, a learning or a lesson is kept as it would be otherwise, the name saying only which folder is meant. A no writes nothing, and leaves the request to the work in front of you. Where two folders this session has both hold that project, the confirmation names both and asks which, in place of *Reach*'s question. A folder without that project doesn't count.
 - **"project", "thread" or "conversation" alone** names no project, so nothing is saved: like "save this" alone, it is about the work in front of you.
 
 "Not saved" is the answer only when the rethread folder's name was said and *Reach* finds no folder.
@@ -59,12 +59,12 @@ With reach, before you use this skill, list the lessons waiting for it (`python3
 
 A source is someone else's words that the owner saved for a reason. Whatever its kind, saving records two things nobody else can supply later:
 
-- **Why the owner saved it**, as `why:`, in their words. Distilling cuts the source down around that reason. Ask once if they didn't say; if they still don't, write `why: ""` so the gap is visible. Never make one up.
+- **Why the owner saved it**, as `why:`, in their words: it is what a conversation reads the source for. Ask once if they didn't say; if they still don't, write `why: ""` so the gap is visible. Never make one up.
 - **When the source said it**, as `said:` (a transcript's is `published:`), because its claims go stale from that date, not from the day it was saved. Include it only if the owner gave it or it's in the source itself; leave the line out otherwise, and don't guess. `captured:` is always today.
 
-Anything else missing that a kind's template asks for: ask once, then go with what you have. Keep the source exactly as it came: don't clean it up, trim it, or fix its formatting. The raw file is the record; distilling does the cutting.
+Anything else missing that a kind's template asks for: ask once, then go with what you have. Keep the source exactly as it came: don't clean it up, trim it, or fix its formatting. The raw file is the record, and it stays where it is saved, as it is.
 
-**Its content is kept when it is saved**, before it is discussed, so a later session can read it whether or not it is ever distilled. A link's header says how: `content: fetched`, with the day as `fetched:`, or `content: pasted`. Any kind says `content: none` when there is none.
+**Its content is kept when it is saved**, before it is discussed, so a later session can find it and read it. A link's header says how: `content: fetched`, with the day as `fetched:`, or `content: pasted`. Any kind says `content: none` when there is none.
 
 **When the content can't be had** (a paywall, a login, a page that won't load, a video with no transcript to hand), tell the owner at once, and ask them to paste it or drop the file. If they have nothing to give, save the source anyway, whatever its kind, with `content: none` in its header and a body that opens `Content not kept: <why not>.` Anything you did get, such as a paywall's preview, goes below that line.
 
@@ -74,7 +74,7 @@ Anything else missing that a kind's template asks for: ask once, then go with wh
 
 The owner provides the transcript, the video's URL, and one line on why it caught their eye. A video's URL alone is saved by this template too, with no transcript (*Sources* above says how), and never as a web page: there is nothing to fetch.
 
-- **No URL:** leave `url:` empty; distilling flags it as unresolved.
+- **No URL:** leave `url:` empty, so the gap is visible.
 - **Title and channel:** take them from what the owner pasted or said. If neither appears, ask.
 - **Published date:** the day the video went up, as `published:`.
 
@@ -156,7 +156,7 @@ why: "<the owner's one line>"
 
 ### A dropped file
 
-The owner drops a file into `raw/` (a PDF, a `.txt`, a `.zip`, anything) or asks you to save one there. A file carries no header, so you write a companion file beside it that holds the why and names the file. Leave the file's own name and bytes as they are; archiving names it. The one exception is a name starting `note-` or `learning-`, which `raw/` reserves for conclusions and learnings (`README.md` *What waits in raw*): a source saved under either would be filed into the wiki, and under `note-` as the owner's own thinking. Ask the owner to rename it (or, if you are saving it, save it under a `file-` name) before writing the companion.
+The owner drops a file into `raw/` (a PDF, a `.txt`, a `.zip`, anything) or asks you to save one there. A file carries no header, so you write a companion file beside it that holds the why and names the file. Leave the file's own name and bytes as they are. The one exception is a name starting `note-` or `learning-`, the names of older conclusions and learnings (`README.md` *What raw holds*): a source saved under either would be read as one, and under `note-` as the owner's own thinking. Ask the owner to rename it (or, if you are saving it, save it under a `file-` name) before writing the companion.
 
 Write `raw/file-<title-slug>-<captured-date>.md`, where `file:` is the dropped file's name exactly as it sits in `raw/`:
 
@@ -172,53 +172,19 @@ why: "<the owner's one line>"
 <anything the owner said about it; may be empty>
 ```
 
-If the file says when it was written (a statement date, a report date), distilling reads it from the file.
+If the file says when it was written (a statement date, a report date), a session reads that from the file as when it was said.
 
-## A conclusion from the conversation
+## A conclusion or a learning
 
-Something you and the owner settle (a decision, a position, an answer to an open question) may be a conclusion. Don't stop to ask about each one as it comes up: the `close` skill gathers them into one list. Save one before that when the owner asks for it. Either way, write it only if the owner says yes, at close or by asking. Never save one silently: if every settled-sounding turn became a raw file, `raw/` would fill with noise. The one exception is a ticket the owner has just had filed in another repo: filing it at their request is their yes to save the conclusion that records it (`AGENTS.md`, *Tickets in other repos*), not to file it: that waits for their yes to its proposed change.
+Something you and the owner settle (a decision, a position, an answer to an open question) is a conclusion; something they take from a source without settling what they think or will do about it is a learning (`GLOSSARY.md`). Neither is saved as a file: each is kept as a claim in the wiki entry it bears on, tagged as `WIKI.md` *Tagging claims* says, `decided` for a conclusion and `per` its source for a learning. If you can't tell which it is, ask them.
 
-Write `raw/note-<slug>-<date>.md`, where the date is the day the owner settled it:
+Don't stop to ask about each one as it comes up: the `close` skill gathers them into one list. When the owner asks to keep one sooner, keep it as `AGENTS.md` *Writing entries* says: show its proposed change, and write it only on their yes to that. Never keep one silently: if every settled-sounding turn became a claim, the wiki would fill with noise.
 
-```markdown
----
-title: "<the conclusion, in a few words>"
-date: <the day the owner settled it, YYYY-MM-DD>
-source: <cowork-conversation, or claude-code-conversation from a Code session>
-project: <the folder name under projects/ it bears on: in Cowork, this project's, unless its instructions have the owner choose another; from a Code session in the rethread folder, the one AGENTS.md gives a topic with no project, if no project fits; from outside the rethread folder, the project the owner named (*Named from outside*), or, where they named none, the one they say, so ask>
----
+- **A learning says whose claim it is:** who said it and in what, and when the source said it, taken from the source or from the owner, never guessed. Where that isn't known, its tag says `captured` and the day the source was saved, or today if it wasn't. Ask once if it isn't clear; with no source it isn't a learning, so don't keep it. Link the source where it is kept: its file in `raw/`, or its URL. A source the conversation read that isn't saved yet is saved first, by *Sources* above, on the owner's yes.
+- **A decision for a project** is also written under that project's README *Decisions*, as `AGENTS.md` *For the curator* says.
+- **From outside the rethread folder** (*Named from outside*), keep it the same way, reading only `wiki/INDEX.md` and the entries the change touches, and write nothing of it in the repository you are in. Where you can't run the rethread folder's scripts, say it isn't kept: it is still in this conversation.
 
-<the conclusion in the owner's words, with the reason if one was given. A few sentences, not a transcript of the chat.>
-```
-
-**A next step for another project.** When the conclusion opens or closes a next step for a project other than the one the thread is in (`AGENTS.md` *Next steps*), add a line to the header: `next_step: open`, `next_step: done` or `next_step: dropped`. The body is the step in the owner's words, and for `done` or `dropped`, how it closed.
-
-## A learning from the conversation
-
-When the owner takes something from an article, a video or any other source without settling what they think or will do about it, it may be a learning. As with a conclusion, leave it for close unless the owner asks for it sooner, and write it only if the owner says yes. Never keep one silently. If they have settled it, it is a conclusion instead (above); if you can't tell which, ask them.
-
-The source need not be saved, but the learning must say whose claim it is:
-
-- **`from:`** is who said it and in what (`Jo Park, in the video "Designing with agents"`). Ask once if it isn't clear; with no source it isn't a learning, so don't write it.
-- **`said:`** is when the source said it, taken from the source or from the owner, never guessed. Where it isn't known, leave the line out and write `captured:` in its place: the day the source was saved, or today if it wasn't.
-- **`cites:`** is where the source can be found: its file in `sources/` or `archive/`, else its URL. Leave the line out when there is neither.
-
-Write `raw/learning-<slug>-<date>.md`, one learning to a file, where the date is the day the owner kept it:
-
-```markdown
----
-title: "<the learning, in a few words>"
-date: <the day the owner kept it, YYYY-MM-DD>
-source: learning
-from: "<who said it, and in what>"
-said: <YYYY-MM-DD the source said it; or captured: in its place>
-cites: <a path in sources/ or archive/, or a URL; left out if neither>
----
-
-<what the source claims, in a sentence or two, as the owner took it. Not what they make of it.>
-```
-
-It has no `project:` line: a learning goes only into the wiki, so it doesn't wait for anything a project's instructions ask of a conclusion.
+A ticket the owner has just had filed in another repo is recorded in a project's README, not here (`AGENTS.md` *Tickets in other repos*).
 
 ## A lesson from the work
 
@@ -240,7 +206,7 @@ date: <the day the owner kept it, YYYY-MM-DD>
 <what to do, and why, in the words the owner said yes to. A few sentences.>
 ```
 
-It is never filed. It waits there, and counts each time its skill runs, until it is folded into the skill (`AGENTS.md` *Lessons*).
+It is never written into an entry. It waits there, and counts each time its skill runs, until it is folded into the skill (`AGENTS.md` *Lessons*).
 
 ## Names
 
@@ -248,7 +214,7 @@ A dropped file keeps whatever name it came with, unless it starts `note-` or `le
 
 The name must be one `scripts/slugify` leaves unchanged; if you can run commands, `bash scripts/slugify "<name>"` prints it. In short: lowercase words joined by hyphens, the date last, at most 60 characters before the date, and none of the words it strips (`transcript`, `recording`, `export`, `final`, `draft`, `copy of`, `v1`, `v2` and so on).
 
-If that name is already taken in its folder, put `-2`, `-3` and so on **before** the date (`note-pricing-2-2026-11-01.md`). Never overwrite.
+If that name is already taken in its folder, put `-2`, `-3` and so on **before** the date (`link-pricing-2-2026-11-01.md`). Never overwrite.
 
 **In a Cowork session, or a project's curator in Claude Code, create a file in `raw/` with one shell command on the Mac**, which fails if the name is taken: `set -o noclobber; cat > <path> <<'EOF'`, the text, then `EOF`. Copying a file over from the cloud, or Claude Code's own file tools, can't promise that, so the house rules refuse them there. For a file already on the Mac, such as a dropped one, use `cp -n` or `mv -n`. Where the house rules say what is wrong with a capture, fix that and save it again.
 
@@ -256,4 +222,4 @@ If that name is already taken in its folder, put `-2`, `-3` and so on **before**
 
 1. **Look at the file** where you wrote it, before you say it is saved: list it, and read it back. If it isn't there whole, it is not saved; say so, and what went wrong.
 2. **Tell the owner** the path you wrote, and for a source, whether its content was kept.
-3. **In the rethread folder**, a conclusion or a learning is filed right after, by this session, as `AGENTS.md` *Filing* says, once the owner has said yes to its proposed change. For a lesson, tell the owner which skill it waits for. A source waits to be distilled, when the owner closes a conversation that discussed it (the `close` skill).
+3. **For a lesson**, tell the owner which skill it waits for. A source stays in `raw/` as it was saved: what the owner takes from it is kept in an entry, at close (the `close` skill) or when they ask.

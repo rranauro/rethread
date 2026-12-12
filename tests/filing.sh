@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Checks bin/filing, the helper a session uses to file what is waiting (#39):
-# waiting conclusions and learnings (#59) come out oldest first, then in the order
-# they were saved; one filing runs at a time and a second refuses, naming who holds it and
-# since when; a lock left by a run that died expires; a run that left its
-# conclusion in raw/ reads as failed; and every filing's backup lands inside the
-# brain, where both apps can reach it, without nesting earlier ones.
+# Checks scripts/filing, the lock and backup a session takes before it writes
+# entries (#39, #54): one write runs at a time and a second refuses, naming who
+# holds it and since when; a lock left by a run that died expires; every backup
+# lands inside the brain, where both apps can reach it, without nesting earlier
+# ones, and restoring it undoes what was written after it; and nothing is left
+# for the script to list as waiting.
 #
 #   tests/filing.sh
 set -uo pipefail
@@ -26,54 +26,20 @@ mkdir -p "$B/raw" "$B/wiki"
 bash "$REPO/plugins/rethread/scripts/copy-scripts" "$B" >/dev/null
 F="$B/scripts/filing"
 
-note() {  # name, decided date, saved time (touch -t form)
-  printf -- '---\ntitle: "%s"\ndate: %s\nsource: cowork-conversation\nproject: intake\n---\n\nbody\n' \
-    "$1" "$2" > "$B/raw/$1"
-  touch -t "$3" "$B/raw/$1"
-}
-# Saved out of decided order, and two decided the same day saved in reverse
-# name order, so neither the name nor the save time alone gives the right answer.
-note note-later-decision-2026-11-20.md 2026-11-20 202611200900
-note note-same-day-saved-second-2026-11-18.md 2026-11-18 202611221000
-note note-same-day-saved-first-2026-11-18.md 2026-11-18 202611220900
-note note-earliest-2026-11-10.md 2026-11-10 202611230900
-printf 'a source\n' > "$B/raw/email-renewal-terms-2026-11-22.md"
-# A learning waits with them, in the order it was kept. Its source said it long
-# before any of these, and that date must not move it up.
-printf -- '---\ntitle: "x"\ndate: 2026-11-18\nsaid: 2026-10-01\nfrom: "Jo, in a video"\nsource: learning\n---\n\nbody\n' \
-  > "$B/raw/learning-kept-between-2026-11-18.md"
-touch -t 202611220930 "$B/raw/learning-kept-between-2026-11-18.md"
+# A saved source, which a backup must hold.
+printf -- '---\ntitle: "x"\ncaptured: 2026-11-22\nsource: email\nwhy: ""\n---\n\nbody\n' \
+  > "$B/raw/email-renewal-terms-2026-11-22.md"
 
-# --- waiting: every conclusion, in filing order --------------------------------
-want="raw/note-earliest-2026-11-10.md
-raw/note-same-day-saved-first-2026-11-18.md
-raw/learning-kept-between-2026-11-18.md
-raw/note-same-day-saved-second-2026-11-18.md
-raw/note-later-decision-2026-11-20.md"
-got="$("$F" waiting 2>&1)"; rc=$?
-if [ "$rc" -eq 0 ] && [ "$got" = "$want" ]; then
-  pass "waiting lists conclusions and learnings oldest first, same-day ones in save order"
-else fail "waiting lists conclusions and learnings oldest first, same-day ones in save order" "exit $rc, got:
-$got"; fi
-case "$got" in *email-*) fail "waiting lists no source" "$got" ;; *) pass "waiting lists no source" ;; esac
-if (cd "$S" && "$F" waiting) | grep -qx "raw/note-earliest-2026-11-10.md"; then
-  pass "waiting works from any directory"
-else fail "waiting works from any directory" "run from $S"; fi
+# --- nothing waits: the script has no list of it (#54) ---------------------------
+for cmd in waiting "filed raw/note-x-2026-11-10.md"; do
+  out="$("$F" $cmd 2>&1)"; rc=$?
+  if [ "$rc" -eq 2 ] && grep -q "unknown command" <<<"$out"; then pass "filing $cmd is gone: a usage error"
+  else fail "filing $cmd is gone: a usage error" "exit $rc: $out"; fi
+done
+case "$("$F" help)" in *waiting*|*filed*) fail "filing's help offers no waiting or filed" "$("$F" help)" ;;
+  *) pass "filing's help offers no waiting or filed" ;; esac
 
-# A conclusion with no date: line still waits, and goes last rather than vanishing.
-printf 'no header\n' > "$B/raw/note-undated-2026-11-01.md"
-if [ "$("$F" waiting | tail -1)" = "raw/note-undated-2026-11-01.md" ]; then
-  pass "an undated conclusion still waits, filed last"
-else fail "an undated conclusion still waits, filed last" "$("$F" waiting | xargs)"; fi
-rm "$B/raw/note-undated-2026-11-01.md"
-
-empty="$(mktemp -d)"; bash "$REPO/plugins/rethread/scripts/copy-scripts" "$empty" >/dev/null
-out="$("$empty/scripts/filing" waiting 2>&1)"; rc=$?
-if [ "$rc" -eq 0 ] && [ -z "$out" ]; then pass "waiting with nothing waiting prints nothing"
-else fail "waiting with nothing waiting prints nothing" "exit $rc: $out"; fi
-rm -rf "$empty"
-
-# --- lock: one filing at a time -------------------------------------------------
+# --- lock: one write at a time ---------------------------------------------------
 # A lock file is .filing.lock.<number>, released by a marker beside it; only the
 # highest number counts.
 ago() { date -u -v-"$1"M +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d "$1 minutes ago" +%Y-%m-%dT%H:%M:%SZ; }
@@ -95,7 +61,7 @@ if [ -n "$(locks)" ]; then pass "the lock lives in the rethread folder"
 else fail "the lock lives in the rethread folder" "no $B/.filing.lock*"; fi
 case "$(ls -A "$B/raw" | xargs)" in *lock*) fail "the lock is not in raw/" "$(ls -A "$B/raw")" ;; *) pass "the lock is not in raw/" ;; esac
 
-refused "a second filing refuses while one is running" "Claude Code, maintainer"
+refused "a second write refuses while one is running" "Claude Code, maintainer"
 says "the refusal says who started the running one" "$out" "Cowork, Intake"
 says "the refusal says when it was started" "$out" "$(date -u +%Y-%m-%d)"
 
@@ -103,7 +69,7 @@ says "the refusal says when it was started" "$out" "$(date -u +%Y-%m-%d)"
   && fail "unlock refuses to release someone else's lock" "it released it" \
   || pass "unlock refuses to release someone else's lock"
 out="$("$F" unlock "Cowork, Intake" 2>&1)"; rc=$?
-says "unlock releases the holder's own lock" "$rc $out" "0 filing lock released"
+says "unlock releases the holder's own lock" "$rc $out" "0 lock released"
 "$F" unlock "Cowork, Intake" >/dev/null 2>&1 && pass "unlock with no lock held is harmless" \
   || fail "unlock with no lock held is harmless" "non-zero exit"
 "$F" backup >/dev/null 2>&1
@@ -123,7 +89,7 @@ if grep -q '\.filing\.lock' <<<"$(tar -tzf "$snapshot")"; then
 else pass "a backup leaves the lock out"; fi
 mkdir "$S/restored"; tar -xzf "$snapshot" -C "$S/restored"
 "$S/restored/brain/scripts/filing" lock "after a restore" >/dev/null 2>&1 \
-  && pass "a restored backup blocks no filing" || fail "a restored backup blocks no filing" "lock refused"
+  && pass "a restored backup blocks no write" || fail "a restored backup blocks no write" "lock refused"
 rm -rf "$B/backups" "$S/restored"; no_lock
 
 # A run that died leaves its lock behind; past the limit it no longer counts.
@@ -147,8 +113,8 @@ refused "a lock not yet written counts as just taken" "someone else"
 touch -t 202601010000 "$B/.filing.lock.4"
 takes "an unreadable lock past the limit counts as abandoned" "someone else"
 no_lock
-"$F" lock "" >/dev/null 2>&1 && fail "lock needs to be told who is filing" "taken with no name" \
-  || pass "lock needs to be told who is filing"
+"$F" lock "" >/dev/null 2>&1 && fail "lock needs to be told who is writing" "taken with no name" \
+  || pass "lock needs to be told who is writing"
 spent 9; held_by 10 "tenth" "$(ago 1)"
 refused "the highest number counts, not the last by name" "someone else"
 says "the tenth lock is the one held" "$out" "tenth"
@@ -185,7 +151,7 @@ PY
 cowork() { PYTHONPATH="$S/nodelete" "$@"; }
 cowork takes "Cowork takes the lock" "Cowork, Intake"
 out="$(cowork "$F" unlock "Cowork, Intake" 2>&1)"; rc=$?
-says "Cowork releases it without deleting" "$rc $out" "0 filing lock released"
+says "Cowork releases it without deleting" "$rc $out" "0 lock released"
 takes "Claude Code takes it at once after Cowork's release" "Claude Code, maintainer"
 cowork refused "Cowork is refused while Claude Code holds it" "Cowork, Intake"
 says "and told who does" "$out" "started by Claude Code, maintainer"
@@ -199,7 +165,7 @@ cowork takes "Cowork takes over an expired lock without deleting" "Cowork, Intak
 no_lock
 spent 3 202601010000; spent 4
 cowork takes "Cowork takes the lock beside spent lock files it can't clear" "Cowork, Intake"
-[ "$out" = "filing lock taken by Cowork, Intake" ] && [ -e "$B/.filing.lock.3" ] \
+[ "$out" = "lock taken by Cowork, Intake" ] && [ -e "$B/.filing.lock.3" ] \
   && pass "and leaves them without a word" || fail "and leaves them without a word" "$out; $(locks)"
 no_lock
 
@@ -252,17 +218,6 @@ CUT_IN=read RIVAL='"$F" lock quick && "$F" unlock quick && "$F" lock rival' PYTH
 says "and told who won, though it was gone" "$out" "started by rival just now"
 no_lock
 
-# --- filed: a run failed if its conclusion is still waiting --------------------
-"$F" filed raw/note-earliest-2026-11-10.md >/dev/null 2>&1 \
-  && fail "a conclusion still in raw/ reads as not filed" "exit 0" \
-  || pass "a conclusion still in raw/ reads as not filed"
-mkdir -p "$B/archive"; mv "$B/raw/note-earliest-2026-11-10.md" "$B/archive/"
-"$F" filed raw/note-earliest-2026-11-10.md >/dev/null 2>&1 \
-  && pass "a conclusion gone from raw/ reads as filed" \
-  || fail "a conclusion gone from raw/ reads as filed" "non-zero exit"
-"$F" filed note-earliest-2026-11-10.md >/dev/null 2>&1 \
-  && pass "filed takes the bare name too" || fail "filed takes the bare name too" "non-zero exit"
-
 # --- backup: inside the rethread folder, never nesting --------------------------------------
 echo x > "$B/OWNER.md"
 out="$("$F" backup 2>&1)"; rc=$?
@@ -274,7 +229,7 @@ second="$(ls "$B/backups" | sort | tail -1)"
 if grep -q '/backups/' <<<"$(tar -tzf "$B/backups/$second")"; then
   fail "a backup does not hold earlier backups" "found backups/ inside $second"
 else pass "a backup does not hold earlier backups"; fi
-if grep -q 'raw/note-later-decision-2026-11-20.md' <<<"$(tar -tzf "$B/backups/$second")"; then
+if grep -q 'raw/email-renewal-terms-2026-11-22.md' <<<"$(tar -tzf "$B/backups/$second")"; then
   pass "a backup holds raw/"
 else fail "a backup holds raw/" "raw/ missing from $second"; fi
 if grep -q '/OWNER\.md$' <<<"$(tar -tzf "$B/backups/$second")"; then pass "a backup holds the owner's file (#89)"
@@ -282,6 +237,18 @@ else fail "a backup holds the owner's file (#89)" "OWNER.md missing from $second
 n="$(ls "$B/backups" | wc -l | tr -d ' ')"
 [ "$n" = 2 ] && pass "two backups in the same second are both kept" \
   || fail "two backups in the same second are both kept" "$n files: $(ls "$B/backups" | xargs)"
+
+# Restoring the backup taken before entries are written undoes what was written.
+printf 'as it was\n' > "$B/wiki/pricing.md"
+"$F" backup >/dev/null 2>&1
+before="$(ls "$B/backups" | sort | tail -1)"
+printf 'as it was\nwritten after the backup *(decided 2026-12-12)*\n' > "$B/wiki/pricing.md"
+printf 'a new entry\n' > "$B/wiki/new-entry.md"
+mkdir "$S/undo"; tar -xzf "$B/backups/$before" -C "$S/undo"
+if [ "$(cat "$S/undo/brain/wiki/pricing.md")" = "as it was" ] && [ ! -e "$S/undo/brain/wiki/new-entry.md" ]; then
+  pass "restoring the backup undoes the entries written after it"
+else fail "restoring the backup undoes the entries written after it" "$(ls "$S/undo/brain/wiki")"; fi
+rm -rf "$S/undo" "$B/wiki/new-entry.md"
 
 # --- backup: its name says which brain's folder it came from (#94) ----------------
 # Both ways of taking one, for a folder called anything the filesystem allows: each
@@ -348,54 +315,19 @@ got="$(cd "$S/second" && LC_ALL=C ls | xargs)"
 [ "$got" = "$want" ] && pass "a second backup in one second is numbered, with the folder's name whole" \
   || fail "a second backup in one second is numbered, with the folder's name whole" "got: $got"
 
-# --- the shared instructions: who files, and how ------------------------------
-# One rule, in AGENTS.md, which every role reads first (CLAUDE.md and each
-# project's Instructions line say so).
-section="$(sed -n '/^## Filing$/,/^## /p' "$REPO/AGENTS.md")"
-[ -n "$section" ] && pass "AGENTS.md has a Filing section" \
-  || fail "AGENTS.md has a Filing section" "no '## Filing'"
-for w in 'scripts/filing waiting' 'scripts/filing lock' 'scripts/filing backup' 'scripts/filing filed' \
-         'scripts/filing unlock "' 'scripts/check-wiki' 'prompts/translate.md' 'oldest first' 'At the start of every session' \
-         'curator' 'maintainer' 'stop' 'still waiting' 'raw/learning-*.md' 'learning'; do
-  says "Filing says: $w" "$section" "$w"
-done
+# --- the shared instructions: the lock and backup, and where they run ----------
 # In rethread's repository, the rethread folder is the one bin/brain where names,
-# which only the maintainer's instructions say (#162).
+# which only the maintainer's instructions say (#162). What the rules say of writing
+# entries is tests/entries.sh's.
 rule="$(grep -F '**Where a shared rule says the rethread folder,**' "$REPO/CLAUDE.md")"
-for w in 'bin/brain where' 'scripts/filing waiting' 'copy-scripts'; do
+for w in 'bin/brain where' 'copy-scripts'; do
   says "CLAUDE.md says, in the repository: $w" "$rule" "$w"
 done
-for role in '| **Curator**' '| **Maintainer**'; do
-  says "the roles table says the ${role#| } files" "$(grep -F -- "$role" "$REPO/AGENTS.md")" filing
+section="$(sed -n '/^## Writing entries$/,/^## /p' "$REPO/AGENTS.md")"
+for w in 'python3 scripts/filing lock "<who you are>"' 'python3 scripts/filing backup' 'python3 scripts/filing unlock "<who you are>"' \
+         'in a call of its own' 'older than 30 minutes'; do
+  says "Writing entries takes the lock and backup: $w" "$section" "$w"
 done
-# The wiki changes by filing, and what is filed is a conclusion or a learning (#59).
-stale="$(git -C "$REPO" grep -nE 'only by filing a saved conclusion|Filing conclusions' -- . ':!tests/*.sh')"
-[ -z "$stale" ] && pass "no instruction says only a conclusion is filed" \
-  || fail "no instruction says only a conclusion is filed" "$(cut -d: -f1,2 <<<"$stale" | xargs)"
-kept="$(grep -F '**Saving a conclusion or a learning:**' "$REPO/CLAUDE.md")"
-says "the maintainer saves either one only on the owner's yes" "$kept" "only if they say yes"
-says "the curator's inbox rule covers a learning" "$(grep -F 'raw/ is the only inbox.' "$REPO/AGENTS.md")" "learning they agree to keep"
-lacks CLAUDE.md "the maintainer's conclusion rule no longer leaves filing to translate" "translate does the rest"
-stale="$(git -C "$REPO" grep -nF 'bin/brain translate' -- . ':!tests/*.sh')"
-[ -z "$stale" ] && pass "no instruction sends the owner to bin/brain translate" \
-  || fail "no instruction sends the owner to bin/brain translate" "$(cut -d: -f1,2 <<<"$stale" | xargs)"
-
-# --- the owner says yes to the change before it is written (#4) ---------------
-# Every route that files proposes first, before the lock, and writes only what the
-# owner said yes to. A no leaves the item waiting, and holds back what overlaps it.
-for w in "until the owner says yes to its proposed change" 'Propose, before the lock' \
-         "translate's *Propose*" "translate's *Write*" 'held back' 'Nothing is proposed again in this session' \
-         'still saved and waiting' 'show no proposed change' "shows each one's proposed change" 'unless close already did' \
-         'start again from proposing' 'in another order than they were shown' 'This asks their yes again, after close too'; do
-  says "Filing says: $w" "$section" "$w"
-done
-lacks AGENTS.md "the yes to saving is no longer the yes to filing" "The owner's yes to saving either one is their request for filing too"
-says "a ticket's record is filed only on the owner's yes to its change" \
-  "$(sed -n '/^## Tickets in other repos$/,/^## /p' "$REPO/AGENTS.md")" "its filing waits for the owner's yes to its proposed change"
-says "save files only after the yes to the proposed change" \
-  "$(cat "$REPO/plugins/rethread/skills/save/SKILL.md")" "said yes to its proposed change"
-says "README's filing step waits on the owner's yes" "$(cat "$REPO/README.md")" "proposed change"
-says "the maintainer files a saved item only after the yes to its change" "$kept" "proposed change"
 
 "$F" bogus >/dev/null 2>&1 && fail "an unknown command is refused" "exit 0" \
   || pass "an unknown command is refused"

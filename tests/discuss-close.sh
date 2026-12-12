@@ -53,7 +53,7 @@ C=$SKILLS/close/SKILL.md
 under "$C" "close says a save outside is named as save says" "Where this applies" "or one of its projects, as the \`save\` skill's *Named from outside* says"
 under "$C" "an unasked offer is made at most once" "When to close" "at most once in a conversation"
 under "$C" "no hook starts it" "When to close" "Nothing else starts it"
-for kind in "conclusion" "learning" "lesson" "next step" "distilled source"; do
+for kind in "entry" "source" "lesson" "next step" "README change"; do
   under "$C" "the list marks a $kind as one" "The list" "- $kind"
 done
 under "$C" "each lesson names the skill it improves" "The list" "the skill it improves"
@@ -67,45 +67,28 @@ under "$C" "striking an item keeps the rest" "The owner's answer" "Striking an i
 under "$C" "what a README was given as it was settled is not asked about" "What isn't on it" "project's README"
 under "$C" "a conversation closed before lists only what came up since" "What isn't on it" "since then"
 under "$C" "a list nobody answered closed nothing" "What isn't on it" "closed nothing"
-under "$C" "with no reach it shows the list and files nothing" "With no reach" "Show the list"
+under "$C" "with no reach it shows the list and writes nothing" "With no reach" "Show the list"
 under "$C" "with no reach it says so in settled words" "With no reach" "None of this is saved. It is still in this conversation."
 under "$C" "with no reach it asks for no yes" "With no reach" "Don't ask for a yes"
-under "$C" "it distills by the one prompt" "Keeping it" "prompts/distill.md"
 under "$C" "it saves by the save skill" "Keeping it" "\`save\` skill"
-under "$C" "it files in this session" "Keeping it" "*Filing*"
-under "$C" "what can't be filed is reported and still waiting" "Keeping it" "still waiting"
+under "$C" "it writes the entries in this session" "Keeping it" "*Writing entries*"
+under "$C" "what can't be written is reported as only in this conversation" "Keeping it" "still only in this conversation"
 under "$C" "a project may add its own choice" "The list" "project's own instructions"
 under "$C" "that choice is made once" "The list" "a later close goes by the answer they gave"
 under "$C" "nothing is asked after their yes" "The list" "nothing else is asked after their yes"
 under "$C" "a choice a project adds is enough to offer close" "When to close" "a choice a project adds"
-under "$C" "a source only saved can still be distilled" "What isn't on it" "A source only saved can still be listed"
-under "$C" "only a source waiting in raw/ is listed to be distilled" "The list" "waiting in \`raw/\`"
+under "$C" "a source already saved is not listed again" "What isn't on it" "a source already saved"
 
-# --- the list shows how filing would change the wiki (#4) ---------------------------
-under "$C" "each conclusion and learning shows its proposed change" "The list" "Show each conclusion, learning and waiting item with its proposed change"
-under "$C" "the list includes what is already waiting to be filed" "The list" "already waiting in \`raw/\`"
-under "$C" "one yes covers saving and filing" "The owner's answer" "saving each item and filing its proposed change"
-under "$C" "a no to the change leaves the item saved and waiting" "The owner's answer" "keeps it saved and waiting"
-under "$C" "a changed item is shown its new proposed change before it is filed" "The owner's answer" "show its new proposed change"
-under "$C" "filing at close asks no second yes" "Keeping it" "don't ask again"
-lacks "$C" "a waiting conclusion is no longer left off the list" "whether filed yet or still waiting in \`raw/\`"
+# --- the list shows how the entries would change (#4, #54) ---------------------------
+under "$C" "each entry shows its proposed change" "The list" "with its proposed change (\`GLOSSARY.md\` *Proposed change*)"
+under "$C" "one yes covers each entry's proposed change" "The owner's answer" "each entry's proposed change included"
+under "$C" "a no strikes everything and leaves nothing waiting" "The owner's answer" "Nothing is left waiting"
+under "$C" "a changed item is shown its new proposed change before it is written" "The owner's answer" "show its new proposed change"
+under "$C" "writing at close asks no second yes" "Keeping it" "don't ask again"
 
-# --- one way of distilling, for close and /distill ---------------------------------
-P=prompts/distill.md
-has .claude/skills/distill/SKILL.md "/distill distills by the prompt" "$P"
-for cmd in 'scripts/filing lock' 'scripts/filing backup' 'scripts/archive-file' 'scripts/check-sources' 'scripts/filing unlock'; do
-  has "$P" "the prompt runs $cmd" "$cmd"
-  # one copy of the steps
-  lacks .claude/skills/distill/SKILL.md "/distill has no second copy of the step $cmd" "$cmd"
+# --- close takes the lock and backup only by Writing entries --------------------------
+for cmd in 'scripts/filing lock' 'scripts/filing backup' 'scripts/filing unlock' 'scripts/archive-file'; do
   lacks "$C" "close has no second copy of the step $cmd" "$cmd"
-done
-has "$P" "a refused lock is never released" "don't unlock"
-has "$P" "a failed backup still releases the lock" "a failed backup included"
-has "$P" "a run that stopped partway can be finished" "stopped partway"
-has "$P" "a distilled source holds nothing from the discussion" "not what was said about it"
-has CLAUDE.md "the maintainer may distill at close" "keeping a distilled source at close"
-for f in AGENTS.md README.md; do
-  has "$f" "$f points at the distill prompt" "$P"
 done
 lacks AGENTS.md "the curator no longer sends every source to a Code session" "When a source is waiting, tell"
 
@@ -113,8 +96,8 @@ lacks AGENTS.md "the curator no longer sends every source to a Code session" "Wh
 S=$SKILLS/save/SKILL.md
 lacks "$S" "save doesn't offer each conclusion as it comes up" "Save this as a conclusion?"
 lacks "$S" "save doesn't offer each learning as it comes up" "Keep this as a learning?"
-under "$S" "save leaves what came up to close" "A conclusion from the conversation" "\`close\`"
-under "$S" "save writes a conclusion only on a yes" "A conclusion from the conversation" "only if the owner says yes"
+under "$S" "save leaves what came up to close" "A conclusion or a learning" "\`close\`"
+under "$S" "save writes a conclusion only on a yes" "A conclusion or a learning" "write it only on their yes"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

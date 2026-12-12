@@ -83,8 +83,9 @@ chmod -x "$B/scripts/"*
 mkdir -p "$B/raw" "$B/archive" "$B/lessons/save"
 printf -- '---\ntitle: "x"\ndate: 2026-11-20\nsource: cowork-conversation\nproject: intake\n---\n\nbody\n' > "$B/raw/note-x-2026-11-20.md"
 printf -- '---\ndate: 2026-11-20\n---\n\nA lesson.\n' > "$B/lessons/save/a-lesson.md"
-if [ "$(cd "$B" && python3 scripts/filing waiting)" = "raw/note-x-2026-11-20.md" ]; then pass "filing runs from the copy"
-else fail "filing runs from the copy" "$(cd "$B" && python3 scripts/filing waiting 2>&1)"; fi
+if [ "$(cd "$B" && python3 scripts/filing lock "a check" && python3 scripts/filing unlock "a check")" = "lock taken by a check
+lock released" ]; then pass "filing runs from the copy"
+else fail "filing runs from the copy" "$(cd "$B" && python3 scripts/filing lock "a check" 2>&1)"; fi
 if [ "$(cd "$B" && python3 scripts/lessons waiting)" = "lessons/save/a-lesson.md" ]; then pass "lessons runs from the copy"
 else fail "lessons runs from the copy" "$(cd "$B" && python3 scripts/lessons waiting 2>&1)"; fi
 out="$(cd "$B" && bash scripts/archive-file raw/note-x-2026-11-20.md 2>&1)"
@@ -190,13 +191,13 @@ case "$scripts_section" in *"Read the plugin's stamp and files in your cloud wor
 case "$scripts_section" in *"If you can't read the plugin's stamp there"*"or can't write the copy"*'run no script in this session, and tell the owner why'*)
   pass "a session that can't read the plugin's stamp runs no script, and says why" ;;
   *) fail "a session that can't read the plugin's stamp runs no script, and says why" "not under '## Scripts' in AGENTS.md" ;; esac
-case "$(section AGENTS.md Filing)" in *"or one that *Scripts* says runs none"*)
-  pass "Filing's no-scripts path covers a session Scripts says runs none" ;;
-  *) fail "Filing's no-scripts path covers a session Scripts says runs none" "not under '## Filing' in AGENTS.md" ;; esac
-# A session that skips filing says why, and only that it can't run the scripts (#16).
-case "$(section AGENTS.md Filing)" in *"tell the owner what is waiting, and that you can't run the scripts."*)
-  pass "a skipped filing tells the owner it can't run the scripts" ;;
-  *) fail "a skipped filing tells the owner it can't run the scripts" "not under '## Filing' in AGENTS.md" ;; esac
+case "$(section AGENTS.md 'Writing entries')" in *"or one *Scripts* above says runs none"*)
+  pass "Writing entries' no-scripts path covers a session Scripts says runs none" ;;
+  *) fail "Writing entries' no-scripts path covers a session Scripts says runs none" "not under '## Writing entries' in AGENTS.md" ;; esac
+# A session that can't write says why, and that what it would keep is only in the conversation (#16).
+case "$(section AGENTS.md 'Writing entries')" in *"tell the owner that you can't run the scripts, so it isn't kept: it is still in this conversation."*)
+  pass "a skipped write tells the owner it can't run the scripts" ;;
+  *) fail "a skipped write tells the owner it can't run the scripts" "not under '## Writing entries' in AGENTS.md" ;; esac
 case "$(section AGENTS.md 'For the curator')" in *'an exit status of 0, or output that says so'*'whose result you didn'"'"'t see, is unknown'*'never report it as passed'*)
   pass "a check is passed only by its result, and one unrun or unseen is never reported as passed" ;;
   *) fail "a check is passed only by its result, and one unrun or unseen is never reported as passed" "not under '## For the curator' in AGENTS.md" ;; esac

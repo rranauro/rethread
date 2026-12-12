@@ -44,8 +44,8 @@ agents="$(<"$REPO/AGENTS.md")"
 
 # --- a change to how rethread runs ------------------------------------------------
 runs="$(sed -n '/^## For the curator/,/^## /p' <<<"$agents" | grep -F '**How rethread runs isn'"'"'t yours to change**')"
-has "a change a lesson can't make: say it can't be done here, stop, save no conclusion" "$runs" \
-  "tell the owner it can't be done from this session, and stop: save no conclusion for it."
+has "a change a lesson can't make: say it can't be done here, stop, keep nothing in the wiki" "$runs" \
+  "tell the owner it can't be done from this session, and stop: keep nothing in the wiki for it."
 has "a lesson still carries what doing the work taught" "$runs" "is a lesson (*Lessons* below)"
 
 # A refusal's reason is followed as written (AGENTS.md, For the curator), so no
@@ -56,11 +56,11 @@ if [ -z "$offers" ]; then pass "no refusal or guard check offers a conclusion or
 else fail "no refusal or guard check offers a conclusion or sends the owner to #1" "$offers"; fi
 if (cd "$REPO/plugins/rethread/hooks" && python3 -B -c '
 import brain, sys
-sys.exit(not ("save no conclusion for it" in brain.RUN_HOW
+sys.exit(not ("keep nothing in the wiki for it" in brain.RUN_HOW
               and all(brain.WHY[k].endswith(brain.RUN_HOW) for k in ("run", "intake"))))'); then
-  pass "refusing a change to how rethread runs or to Intake's: it can't be done here, save no conclusion"
-else fail "refusing a change to how rethread runs or to Intake's: it can't be done here, save no conclusion" \
-  "brain.WHY run and intake must end with RUN_HOW, which says to save no conclusion"; fi
+  pass "refusing a change to how rethread runs or to Intake's: it can't be done here, keep nothing in the wiki"
+else fail "refusing a change to how rethread runs or to Intake's: it can't be done here, keep nothing in the wiki" \
+  "brain.WHY run and intake must end with RUN_HOW, which says to keep nothing in the wiki"; fi
 
 # --- the guard check ---------------------------------------------------------------
 hooks="$(sed -n '/^## Installing them/,/^## /p' "$REPO/plugins/rethread/hooks/README.md")"
@@ -69,14 +69,6 @@ has "a failed guard check: uninstall the plugin and stop" "$hooks" \
 setup="$(sed -n '/^## Setting up/,/^## /p' "$REPO/README.md")"
 has "setting up sends a failed check to the hooks README" "$setup" \
   "\`plugins/rethread/hooks/README.md\` *Installing them* goes another way, do what that section says."
-
-# --- distilling ---------------------------------------------------------------------
-# A source is distilled at close. The maintainer's row of the roles table is
-# Claude Code's job, which CLAUDE.md governs, so it may name /distill.
-offers="$(cd "$REPO" && grep -nF '`/distill' "${readers[@]}" | grep -vF '| **Maintainer** |')"
-if [ -z "$offers" ]; then pass "nothing a session reading the shared rules reads offers /distill"
-else fail "nothing a session reading the shared rules reads offers /distill" "$offers"; fi
-has "close distils in every session" "$(<"$REPO/prompts/distill.md")" "the close of a conversation (the \`close\` skill)"
 
 # --- where a rule is read from (#16) --------------------------------------------------
 # A session looked for a prompt in the rethread folder, found none, and told the

@@ -149,18 +149,5 @@ refuses "$NOT_IN" "every file when there is no raw/" "$OUT" raw/outside.md
 
 rm -rf "$S" "$OUT" "$ERR"
 
-# --- translate calls archive-file and leaves the naming to it -------------------
-# The rules above are archive-file's to enforce, so translate's prompt says only
-# how to call it: preview the name, move, and check the printed path.
-T="$REPO/prompts/translate.md"
-for rule in "Lowercase ASCII" "Transliterate" "-yyyy-mm-dd" "\`-2\`" "\`yt-\`"; do
-  if grep -qF -- "$rule" "$T"; then fail "translate does not restate the filename rule: $rule" "still in prompts/translate.md"
-  else pass "translate does not restate the filename rule: $rule"; fi
-done
-for call in "scripts/archive-file --name-only" "compare the path the move prints"; do
-  if grep -qF -- "$call" "$T"; then pass "translate says: $call"
-  else fail "translate says: $call" "not found in prompts/translate.md"; fi
-done
-
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

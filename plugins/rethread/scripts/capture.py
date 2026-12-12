@@ -75,7 +75,7 @@ def problems(name, text, folder=None):
     elif head.get(date_key) and not name.endswith(f"-{head[date_key]}.md"):
         out.append(f"name doesn't end with its {date_key} date {head[date_key]}")
     if kind == "learning":
-        # Its claim is dated by the source; the day the owner kept it only orders filing.
+        # Its claim is dated by the source; the day the owner kept it dates nothing.
         if bool(head.get("said")) == bool(head.get("captured")):
             out.append("needs said, or captured when said isn't known, and not both")
     for k in SAID + (("captured",) if kind == "learning" else ()):

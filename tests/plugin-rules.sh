@@ -23,7 +23,7 @@ trap 'rm -rf "$T"' EXIT
 if out="$("$REPO/bin/brain" rules --check 2>&1)"; then pass "the plugin's rules match their masters"
 else fail "the plugin's rules match their masters" "$out"; fi
 
-for f in AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md INTAKE.md prompts/translate.md prompts/distill.md \
+for f in AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md INTAKE.md \
          prompts/adding-a-project.md templates/OWNER.md templates/project-INSTRUCTIONS.md templates/project-README.md; do
   if [ -f "$RULES/$f" ]; then pass "the plugin carries $f"
   else fail "the plugin carries $f" "no $RULES/$f"; fi
@@ -74,13 +74,13 @@ git -C "$REPO" ls-files -z | (cd "$REPO" && xargs -0 tar -cf -) | tar -xf - -C "
 git -C "$T" init -q && git -C "$T" add -A >/dev/null 2>&1
 B="$T/bin/brain"
 
-printf '\nA rule changed at its master.\n' >> "$T/prompts/translate.md"
+printf '\nA rule changed at its master.\n' >> "$T/prompts/adding-a-project.md"
 if out="$("$B" rules --check 2>&1)"; then fail "a changed master is drift" "--check passed"
-elif grep -qF "prompts/translate.md" <<<"$out"; then pass "a changed master is drift, and named"
+elif grep -qF "prompts/adding-a-project.md" <<<"$out"; then pass "a changed master is drift, and named"
 else fail "a changed master is drift, and named" "$out"; fi
 
 "$B" rules >/dev/null 2>&1
-if cmp -s "$T/prompts/translate.md" "$T/plugins/rethread/rules/prompts/translate.md" \
+if cmp -s "$T/prompts/adding-a-project.md" "$T/plugins/rethread/rules/prompts/adding-a-project.md" \
    && "$B" rules --check >/dev/null 2>&1; then pass "bin/brain rules brings the copy back in line"
 else fail "bin/brain rules brings the copy back in line" "the copy still differs"; fi
 

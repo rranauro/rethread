@@ -43,7 +43,7 @@ finds "every skill and what each responds to" 'id="skills"'
 for kind in conclusion learning lesson source; do
   finds "the lifecycle of a $kind" "class=\"lane\" id=\"lane-$kind\""
 done
-for col in "Who says yes" "Dated" "Waits in" "Processed by" "Ends up" "Replaced by"; do
+for col in "Who says yes" "Dated" "Kept in" "Written by" "Ends up" "Replaced by"; do
   n="$(grep -oF -- ">$col</" <<<"$html" | wc -l | tr -d ' ')"
   if [ "$n" = 4 ]; then pass "each kind says: $col"; else fail "each kind says: $col" "found it for $n of 4"; fi
 done
@@ -105,8 +105,8 @@ refuses "a directive the build doesn't know fails it" "nonesuch"
 
 fresh; printf '\nOne more sentence.\n' >> "$TMP/r/$SRC"
 refuses "a page that no longer matches its markdown fails the check" "$PAGE" --check
-# distill, since the page names no skill it would then fail to build at all.
-fresh; rm -r "$TMP/r/.claude/skills/distill"
+# setup, since the page names no skill it would then fail to build at all.
+fresh; rm -r "$TMP/r/plugins/rethread/skills/setup"
 refuses "a page listing a skill that is gone fails the check" "$PAGE" --check
 fresh; sed -i.bak 's/^description: .*/description: Something else entirely./' "$TMP/r/plugins/rethread/skills/save/SKILL.md"
 refuses "a page giving a skill triggers other than its own fails the check" "$PAGE" --check

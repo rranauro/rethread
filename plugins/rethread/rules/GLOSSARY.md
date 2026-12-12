@@ -10,37 +10,31 @@ _Avoid_: user (whoever is typing, in any session), client (the owner's customers
 **Maintainer**: A session changing how rethread runs, in rethread's development repository.
 _Avoid_: "Cowork" or "Claude Code" as names for either role.
 
-**Entry**: One file in `wiki/`, covering one topic, written by filing and never by hand.
+**Entry**: One file in `wiki/`, covering one topic, written on the owner's yes to its proposed change and never by hand. Each claim in it is tagged as decided by the owner or as said by a named source (`WIKI.md` *Tagging claims*).
 _Avoid_: note, page, article
 
-**Raw file**: Anything dropped into `raw/`, whatever its kind: something typed, a link, a transcript. Once moved, it is an **archived raw file**. `note-` and `yt-` are filename prefixes, not kinds of thing.
+**Raw file**: Anything saved into `raw/`, whatever its kind: something typed, a link, a transcript. One moved to `archive/` before 2026-12-12 is an **archived raw file**. `note-` and `yt-` are filename prefixes, not kinds of thing.
 _Avoid_: note, item, capture (capture is the act, not the thing)
 
-**Conclusion**: Something the owner settled in conversation (a decision, a position, or an answer to an open question) and agreed to save as a raw file.
+**Conclusion**: Something the owner settled in conversation (a decision, a position, or an answer to an open question). It is kept as a claim tagged as decided, in the entry it bears on. One kept before 2026-12-12 may be a `note-` file in `raw/` or `archive/`.
 _Avoid_: note, takeaway, learning (that is kept without being settled)
 
-**Learning**: Something the owner took from a source and agreed to keep, without settling what they think or will do about it. It is labelled as learned, names its source, and is dated when the source said it. A later conclusion may settle it.
+**Learning**: Something the owner took from a source and agreed to keep, without settling what they think or will do about it. It is kept as a claim tagged with its source and the date the source said it, in the entry it bears on. The owner settling it later adds a claim tagged as decided beside it. One kept before 2026-12-12 may be a `learning-` file, or a claim labelled as learned.
 _Avoid_: takeaway, conclusion, lesson
 
 **Lesson**: Something doing the work taught about how to do it better, that the owner agreed to keep. It belongs to the skill for that work, and carries no client or project details. It is the owner's content, an overlay on the plugin's skill that keeps winning over it across plugin updates until the owner retires it.
 _Avoid_: learning (that comes from a source), conclusion
 
-**Source**: A raw file that is neither a conclusion nor a learning: material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner saved for a reason. Its claims are dated when the source said them, and they go stale.
-_Avoid_: note, raw (`raw/` is where it waits, not what it is)
+**Source**: Material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner saved for a reason, kept in `raw/` as they gave it. Its claims are dated when the source said them, and they go stale.
+_Avoid_: note, raw (`raw/` is where it is kept, not what it is)
 
-**Distilling**: Cutting one source down around the owner's reason for saving it, with every claim dated when the source said it, into a distilled source. The close of a conversation does it; translate never does.
-_Avoid_: translating, filing (a conclusion or a learning is filed, a source is distilled)
-
-**Distilled source**: One file in `sources/`, made by distilling one source. Someone else's claims, never part of the wiki (`SOURCES.md`).
+**Distilled source**: One file in `sources/`, made before 2026-12-12 by cutting one source down around the owner's reason for saving it. No session makes one now. Someone else's claims, never part of the wiki (`SOURCES.md`).
 _Avoid_: note, entry (an entry is in `wiki/` and holds what the owner settled or learned)
 
-**Filing**: Putting a conclusion or a learning where it belongs: into the entry it bears on, and, for a conclusion that is a decision, under the project README's *Decisions*.
-_Avoid_: translating (a source is distilled, a conclusion or a learning is filed)
-
-**Proposed change**: What filing would write for one conclusion or learning, shown to the owner before anything is written: for each entry, or project's *Decisions*, it would change, the text added, rewritten or removed, with the earlier wording beside the new. Its bookkeeping (frontmatter, index line, *As of* and *Source* lines) follows from it and isn't shown. Filing writes only a proposed change the owner said yes to.
+**Proposed change**: What would be written to the wiki, shown to the owner before anything is: for each entry it would create or change, the text added, rewritten or removed, tags included, with the earlier wording beside the new. Its bookkeeping (frontmatter and index line) follows from it and isn't shown. Nothing reaches the wiki without the owner's yes to it (`AGENTS.md` *Writing entries*).
 _Avoid_: preview, diff
 
-**Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position, an answer or a learning goes into the entry it bears on.
+**Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position or an answer goes into the entry it bears on, tagged as decided, as a decision does.
 _Avoid_: using "decision" for any conclusion
 
 **Next step**: Something the owner said they want to do or look into inside the rethread folder, with no date to do it by. It stays open, under *Next* in the README of the project it's for, until they say it is done or dropped.

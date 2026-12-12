@@ -63,7 +63,7 @@ b_line="$(grep -n '^## The boundaries$' "$REPO/$K" | cut -d: -f1)"
 first_after="$(grep -nE 'copy-scripts|scripts/lessons waiting|scripts/filing' "$REPO/$K" | head -1 | cut -d: -f1)"
 if [ -n "$b_line" ] && [ -n "$first_after" ] && [ "$first_after" -gt "$b_line" ]; then pass "no script runs before the boundaries are checked"
 else fail "no script runs before the boundaries are checked" "lines: $order"; fi
-under "$K" "it files what is waiting" "Reading in" "python3 scripts/filing waiting"
+lacks "$K" "reading in reports nothing waiting" "scripts/filing waiting"
 under "$K" "it needs no Cowork transcript" "Reading in" "no transcript"
 
 # --- from then on it is that project's curator -------------------------------------
@@ -88,7 +88,6 @@ import house_rules; sys.exit(0 if house_rules.MARK.fullmatch(sys.argv[2]) else 1
 PY
 then pass "the mark it makes is the one the house rules know"
 else fail "the mark it makes is the one the house rules know" "${mark:-no mark in the skill}"; fi
-under "$K" "entering a project only offers to file what waits" "Reading in" "Picking the project is not their yes to filing"
 
 # --- the other skills admit it (tests/plugin-rules.sh pins their In the rethread folder line) ---
 for s in save discuss close examine; do

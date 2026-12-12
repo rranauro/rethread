@@ -204,13 +204,13 @@ brain — scripts for the rethread folder
 
 Notes
   - raw/, wiki/, archive/, sources/, lessons/, OWNER.md, RETHREAD.md or BRAIN.md and the owner's projects are content: they live in the rethread folder, never in git. backup is their undo.
-  - Conclusions and learnings are filed by the session that saved them (AGENTS.md, Filing),
-    with python3 scripts/filing; sources by distilling, at the close of a conversation or with /distill.
+  - What a conversation settles or learns is written into wiki entries at its close, on the
+    owner's yes (AGENTS.md, Writing entries); a source stays in raw/ as it was saved.
 USAGE
 }
 
 case "${1:-help}" in
-  translate) retired "$1" "the session that saves a conclusion or a learning files it, as AGENTS.md *Filing* says (python3 scripts/filing waiting lists what is waiting)" ;;
+  translate|distill) retired "$1" "a conversation's close writes what the owner keeps into wiki entries, on their yes, as AGENTS.md *Writing entries* says, and a source stays in raw/ as it was saved" ;;
   synthesis|digest) retired "$1" "ask a session of the rethread folder to examine a topic or a project, as AGENTS.md *Examining* says" ;;
   setup)     cmd_setup ;;
   where)     shift; cmd_where "$@" ;;

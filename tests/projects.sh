@@ -171,10 +171,10 @@ shared "content/ may hold personal details" "it can hold names and other persona
 shared "nothing that matters stays only in the app's memory" "Don't keep anything that matters only in the app's own memory"
 shared "write the README when something is settled" "as soon as a session settles it"
 shared "decisions are dated, with the reason" "Decisions go under *Decisions*, dated, with the reason"
-shared "the wiki changes only by filing" "The wiki changes only by filing"
-shared "a file leaves raw/ only through scripts/archive-file" "leaves \`raw/\` only through \`scripts/archive-file\`"
-if grep -F "never filed" <<<"$(section Lessons)" | grep -qF "\`content/\`"; then pass "a lesson goes in no project's content/"
-else fail "a lesson goes in no project's content/" "not on AGENTS.md's 'never filed' line"; fi
+shared "the wiki changes only by writing entries" "The wiki changes only by *Writing entries*"
+shared "a source stays where it was saved" "stays where it was saved, as the owner gave it: nothing moves, edits or cuts it down"
+if grep -F "never written into an entry" <<<"$(section Lessons)" | grep -qF "\`content/\`"; then pass "a lesson goes in no project's content/"
+else fail "a lesson goes in no project's content/" "not on AGENTS.md's 'never written into an entry' line"; fi
 folders="$(grep -A 2 -F "Every project has these two" "$REPO/prompts/adding-a-project.md")"
 for f in "1. Your rethread folder's \`projects/<name>\`" "2. Your rethread folder itself"; do
   if grep -qF -- "$f" <<<"$folders"; then pass "the recipe gives every project: $f"

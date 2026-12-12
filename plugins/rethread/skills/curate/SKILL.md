@@ -50,7 +50,7 @@ Then list the lessons waiting for this skill (`python3 scripts/lessons waiting c
 
 ## Reading in
 
-Then read the rest of what `AGENTS.md` *For the curator* says to read first, as a Cowork session in the project does, the instructions already read: the owner's file, `projects/<name>/content/README.md`, `wiki/INDEX.md` and what the instructions' *Reading* lists. Then run `python3 scripts/filing waiting`, tell the owner what waits, and offer to file it, as `AGENTS.md` *Filing* says. Picking the project is not their yes to filing.
+Then read the rest of what `AGENTS.md` *For the curator* says to read first, as a Cowork session in the project does, the instructions already read: the owner's file, `projects/<name>/content/README.md`, `wiki/INDEX.md` and what the instructions' *Reading* lists.
 
 Start from what the project has kept, and from nothing else: no transcript of a Cowork conversation is needed, or read. Tell the owner, in a few lines, where the README says the project stands and what it says is next, and ask what they want to work on.
 
@@ -60,6 +60,6 @@ This session is that project's curator. Its instructions are `AGENTS.md` *For th
 
 *For the curator* says three things this session most needs:
 
-- **What you settle or learn goes in the project's README, or is saved to `raw/`**, never only in Claude Code's own memory. The next session in the project, in Cowork or here, starts from what this one kept.
+- **What you settle goes in the project's README as it is settled, and what you settle or learn is kept in a wiki entry at close**, never only in Claude Code's own memory. The next session in the project, in Cowork or here, starts from what this one kept.
 - **Write nothing of the rethread folder's into a repository this session runs in.** Its content goes only to the rethread folder's paths.
 - **Back up before a change the house rules would have checked, where they don't guard this session**: where they said at the mark that they couldn't remember it, or the mark was never made. Where they refuse something, do what the reason says, as in Cowork.

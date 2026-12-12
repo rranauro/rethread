@@ -1,6 +1,6 @@
 # What a wiki entry is
 
-This file is the definition of a wiki entry and of `wiki/INDEX.md`: what a finished entry looks like, however it was made. Every role reads it here. Translate writes entries to it, `python3 scripts/check-wiki` checks them against it, `scripts/frontmatter.py` reads the block it defines, and anyone searching the wiki finds things by it. How and when entries get written is translate's business (`prompts/translate.md`), not this file's.
+This file is the definition of a wiki entry and of `wiki/INDEX.md`: what a finished entry looks like, however it was made. Every role reads it here. A session writes entries to it at close (`AGENTS.md` *Writing entries*), `python3 scripts/check-wiki` checks them against it, `scripts/frontmatter.py` reads the block it defines, and anyone searching the wiki finds things by it. When an entry is written, and on whose yes, is `AGENTS.md`'s business, not this file's.
 
 The wiki is background for the curator, and every claim is dated (`README.md` says why).
 
@@ -8,44 +8,59 @@ The wiki is background for the curator, and every claim is dated (`README.md` sa
 
 - One topic per entry, in `wiki/<topic>.md`, with a kebab-case filename.
 - It opens with its frontmatter block (*Frontmatter* below), then its `#` title.
-- Every claim carries a date (*Dating claims* below).
-- Every claim the owner learned and has not settled is labelled (*Learned claims* below); a claim with no label is one they settled, though entries from before 2026-11-24 may rest on sources (`README.md` *What waits in raw*).
+- Every claim carries a tag saying where it came from and when (*Tagging claims* below). Entries from before 2026-12-12 date and source their claims the older way (*Older entries* below).
 - Related entries are linked with relative markdown links.
 - Anything uncertain is marked inside the entry as `> **Unresolved:** ...` rather than guessed.
 - No credential, key or token ever appears in an entry. Where a source held one, the entry says `[redacted credential]`.
-- It ends with `## Source`, naming the archived file it was drawn from by its path in `archive/`, exactly as `scripts/archive-file` printed it.
 
-## Dating claims
+## Tagging claims
 
-- A claim's date is when its source said it (a learned claim's, as *Learned claims* below says) — the date in the archived filename, a `published:` line, or a date inside the raw file — not the day it was written into the wiki or captured. Where only a capture date exists, the claim uses it and says "captured".
-- A section drawn from one dated source opens with `*As of YYYY-MM-DD (source).*`. An entry drawn from a single source may say it once under its title: `*All claims as of YYYY-MM-DD (source), unless dated otherwise.*`
-- A claim whose date differs from its section's or entry's *As of* line carries its own inline date. An *As of* line keeps its source's date: it never moves forward when a newer claim joins the section, because that would silently re-date the older claims.
-- A version number alone (`2.1.236`) is not a date; the claim also carries the date of the source that announced it.
-- A claim whose date can't be recovered is marked `> **Unresolved:**` rather than given a guessed date.
+A claim is each paragraph, and each list item. Every claim a session writes ends with exactly one tag, in one of two forms, so a session reading it, or quoting it on its own, can tell which it is:
 
-So every section of prose (the intro and each `##` section, except *Source* and *Related*) carries a date or an Unresolved mark, and in a section with no *As of* line of its own, each list item carries its own.
+- `*(decided YYYY-MM-DD)*`: the owner settled it that day, as a decision, a position or an answer.
+- `*(per <who, in what>, said YYYY-MM-DD)*`: someone else's claim, dated when the source said it. Where that isn't known, `captured YYYY-MM-DD` takes the place of `said YYYY-MM-DD`: the day the source was saved. `<who, in what>` links the kept source where there is one: its file in `raw/` (`../raw/<file>`), an older one's in `archive/` or `sources/`, or its URL. It may hold commas, so the tag's date is always its last `, said` or `, captured`.
 
-## Learned claims
+- **A claim that mixes the two** is written as two claims, each with its tag.
+- **The owner settling a source's claim** adds a `decided` claim beside it, saying what they settled, which may be that they disagree. The `per` claim stays as it is: it is still what the source said.
+- **Giving one back:** a `decided` claim is the owner's own position, and never goes stale for its age; only a later `decided` claim replaces it. A `per` claim is never their position or their decision: whoever repeats it says whose claim it is and when it was said, and it ages from that date.
+- **The date** is the day the owner settled it, or the day the source said it: never the day it was written into the wiki, unless that is the day they settled it. A version number alone (`2.1.236`) is not a date.
+- A claim whose date or source can't be recovered is marked `> **Unresolved:**` rather than given a guessed one.
+- A `per` claim is never an atom, and never a `decision:` atom.
 
-A learning (`GLOSSARY.md`) is someone else's claim that the owner kept without settling it. The label is on the claim itself, so one entry can hold both kinds and a claim quoted on its own still says which it is. Each is one line, with a blank line before and after it, in exactly this form:
+## Writing an entry
+
+`AGENTS.md` *Writing entries* says when an entry is written and on whose yes. Whatever writes one:
+
+- **Merge into an entry, never overwrite it blindly.** Read it first, and change only what the owner was shown.
+- **Refresh its frontmatter in the same write:** add questions and atoms for what was added, rewrite the summary if what the entry says changed, and bring `date` up to date (*Frontmatter* below). A `decision:` atom is only for a `decided` claim that is a decision (`GLOSSARY.md` *Decision*).
+- **Add or refresh its index line** in the same write (*The index* below): rewrite the clause if what the entry says changed, and set `updated` to today.
+- **The same claim from the same source is in the wiki once,** however it is worded.
+- **Write as the owner wants:** read `OWNER.md` first, and write in its voice preference, leaving out what it says to keep out of the wiki. With no such file, or nothing filled in, write all the same. `OWNER.md` never overrides a rule (`AGENTS.md` *Hard Rules* 7). Tell the owner what you left out, and any line of `OWNER.md` you didn't follow.
+- **A ticket in another repo** is recorded as `AGENTS.md` *Tickets in other repos* says: never its status.
+- **Say what happened and why it matters:** don't pad an entry to make it look substantial, and don't compress past the point where it stops standing on its own.
+
+## Older entries
+
+Entries written before 2026-12-12 date and source their claims in older ways. They stay as they are, still valid and still read, and no new claim is written in them.
+
+- **An *As of* line:** a section drawn from one dated source opens with `*As of YYYY-MM-DD (source).*`, and an entry drawn from a single source may say it once under its title: `*All claims as of YYYY-MM-DD (source), unless dated otherwise.*` It dates the claims under it, and names where they came from. A claim dated otherwise carries its own inline date. An *As of* line never moves forward when a newer claim joins the section.
+- **`## Source`,** at the end, names the archived file the entry was drawn from, by its path in `archive/`.
+- **A learned claim** is someone else's claim the owner kept without settling it, one line of its own, read as a `per` claim:
 
 ```
 > **Learned, not settled:** <the claim> — <who said it, and in what, linked when it has a link>, said YYYY-MM-DD.
 ```
 
-- **Its date** is when the source said it, from the learning's `said:` line. Where that isn't known, `captured YYYY-MM-DD` takes the place of `said YYYY-MM-DD`, from its `captured:` line. The learning's own `date:` and the date in its filename are the day the owner kept it, and date nothing. A learned claim carries its own date whatever *As of* line is above it. It dates nothing around it, and it doesn't move the entry's frontmatter `date` unless the entry holds only learned claims.
-- **The claim** has no period before the dash, and that ` — ` is the only one before the date, so the claim and its source can be told apart: where the claim or a title has one of its own, write a comma. Where it has a link, what it was said in is the link's text.
-- **It goes beside the claims it bears on.** Its label is its only mark: there is no section for learnings.
-- **When a later conclusion settles it,** the label changes in place, and the line ends with what the owner settled, which may be that they disagree. When a conclusion after that one replaces what they settled, the label takes the new date and words. The conclusion is also merged as any conclusion is, into the entry it bears on:
+  Its only ` — ` separates the claim from its source, and `captured YYYY-MM-DD` may stand for `said YYYY-MM-DD`. Once the owner settled it, the label reads as below, which is a `per` claim and a `decided` claim on the day it names, with `Owner:` saying what they settled:
 
 ```
 > **Learned, settled YYYY-MM-DD:** <the claim> — <who, in what>, said YYYY-MM-DD. Owner: <what they settled, in a few words>.
 ```
 
-- **Giving one back:** while it is not settled it is never the owner's position or their decision. Whoever repeats it says that the owner learned it, who said it and when. Once it is settled, answer from what they settled, the latest if a conclusion has since replaced it. An archived `learning-*.md` is the same claim without its label, so it is given back by the label in its entry.
-- It is never an atom, which can't carry the label, and never under a project's *Decisions*. The summary and the index clause needn't mention one; where they do, only as learned (`... Not settled: learned from <who> that ...`).
-- A learning never replaces a claim the owner settled, nor another learning: both stay, each with its date.
-- The same claim from the same source is in the wiki once, however it is worded.
+- An archived `learning-*.md` is a learned claim without its label, and an archived `note-*.md` is something the owner settled on its `date:`.
+- Where an older entry was drawn from a source, its *As of* line or its `## Source` says so: give those claims as the source's, not the owner's.
+
+A new claim added to an older entry carries its tag as above. A section with no *As of* line and no tags carries an inline date in each list item, or an Unresolved mark.
 
 ## Frontmatter
 
@@ -67,7 +82,7 @@ supersedes:
 ---
 ```
 
-- **`date`** — the most recent date any claim in the entry was true (see *Dating claims*), so a reader can tell at a glance how fresh the entry is. Not the day it was written, and it moves forward only when a newer dated claim joins the entry.
+- **`date`** — the most recent date any claim in the entry carries (its tag's date, or for an older entry, as *Older entries* says), so a reader can tell at a glance how fresh the entry is. Not the day it was written, and it moves forward only when a newer dated claim joins the entry.
 - **`summary`** — one or two sentences, in the owner's voice, saying what the entry *says*. It is the card line on the published site.
 - **`questions`** — 3 to 5 questions someone would actually ask that this entry answers, in the words they'd use rather than the entry's own. This is what covers synonyms: keyword search misses "pricing" when the entry says "cost", so the other word goes in a question.
 - **`atoms`** — the exact, reusable things in the entry, each as `kind: text (YYYY-MM-DD)`, where kind is one of:
@@ -93,12 +108,14 @@ The clause says what the entry says now, and `updated` is the day the entry last
 
 ## Finding things
 
-Search the frontmatter first — each entry's `summary`, `questions` and `atoms` — then open the entry, and follow its `## Source` line to the archived raw file when the exact wording matters. If an entry has `superseded_by`, read the newer entry too and answer from it.
+Search the frontmatter first — each entry's `summary`, `questions` and `atoms` — then open the entry, and follow a `per` tag's link (or an older entry's `## Source` line) to the source when the exact wording matters. If an entry has `superseded_by`, read the newer entry too and answer from it.
 
 ```sh
 grep -rn "decision:" wiki/       # every recorded decision, with its reason and date
 grep -rln "superseded_by" wiki/  # entries something newer has replaced
 grep -rn "Unresolved:" wiki/     # everything flagged as uncertain
-grep -rn "^> \*\*Learned, not settled:" wiki/  # everything learned and not settled, with its source and date
-grep -rn "^> \*\*Learned, " wiki/  # the same, with what a conclusion has since settled
+grep -rn "\*(decided " wiki/     # everything the owner settled, with the day
+grep -rn "\*(per " wiki/         # everything a source said, with who and when
+grep -rn "^> \*\*Learned, not settled:" wiki/  # in older entries: everything learned and not settled, with its source and date
+grep -rn "^> \*\*Learned, " wiki/  # in older entries: the same, with what the owner has since settled
 ```

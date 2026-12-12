@@ -428,7 +428,9 @@ cd {B}/wiki && ls 2> err
 cd {B}/wiki && ls >&x.md 2>&1
 """
 for cmd in each(WIKI):
-    refused("not filing: " + cmd, pre(cmd, sid=new()), "scripts/filing lock")
+    # An archive move has no rule now, so its reason says so rather than how to take the lock (#54).
+    refused("not filing: " + cmd, pre(cmd, sid=new()),
+            "no rule moves a file into archive/" if "archive-file" in cmd else "scripts/filing lock")
     allowed("filing: " + cmd, pre(cmd, sid=held()))
 refused("commit wiki, not filing", commit(f"{M}/wiki/x.md", sid=new()), "scripts/filing lock")
 allowed("commit wiki, filing", commit(f"{M}/wiki/x.md", sid=held()))

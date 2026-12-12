@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks that the rethread folder's distilled sources hold to SOURCES.md: each note has a
+"""Checks the rethread folder's older distilled sources, made before 2026-12-12, against the
+form they were written in, which this script now carries: each note has a
 title, a kind, a why key, the archived original, and the date the source said
 it (or its capture date, said so), on a date line that says whose claims they
 are; sources/INDEX.md lists each note once, and every index line links a note

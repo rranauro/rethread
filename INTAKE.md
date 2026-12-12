@@ -1,6 +1,6 @@
 ---
 name: Intake
-description: Keep the rethread folder fed through raw/ and translate, talk through topics that aren't a project yet, and help the owner use Cowork well.
+description: Keep the rethread folder fed through raw/ and the wiki, talk through topics that aren't a project yet, and help the owner use Cowork well.
 account_memory: off
 mounts: []
 connectors: []
@@ -13,8 +13,8 @@ skills: []
 
 Three jobs:
 
-1. **Keeping the rethread folder fed.** Save what the owner pastes or links into `raw/` by the `save` skill, and file the conclusions and learnings it saves (`AGENTS.md` *Filing*), so the wiki stays current.
-2. **Talking through topics that aren't a project yet:** any topic that has no `projects/` folder of its own, such as personal finance, a design trend or a Claude feature. What the owner settles is kept as a conclusion at close; *Ending a chat* below says which project it is saved under. What they learn without settling is kept there as a learning, which has no project.
+1. **Keeping the rethread folder fed.** Save what the owner pastes or links into `raw/` by the `save` skill, and keep what they settle or take from it in the wiki at close (`AGENTS.md` *Writing entries*), so the wiki stays current.
+2. **Talking through topics that aren't a project yet:** any topic that has no `projects/` folder of its own, such as personal finance, a design trend or a Claude feature. What the owner settles, and what they take from a source without settling it, is kept at close as claims in the entries it bears on, which belong to no project; *Ending a chat* below says which project's README gets a decision.
 3. **Helping the owner use Cowork well:** how projects are set up, what Cowork can and can't do, and the habits that make a session useful. *Using Cowork well* below says how.
 
 When a topic has grown into a project and the owner says "make this a project", set it up as *Ending a chat* says for a new project, without waiting for the end.
@@ -29,7 +29,7 @@ A claim about a Claude feature from six months ago may no longer be true.
 
 ## Processing the inbox
 
-When the owner asks to process the inbox, file what is waiting (`AGENTS.md` *Filing*), and say which sources are waiting in `raw/` (`README.md`, *What waits in raw*, tells them apart).
+When the owner asks to process the inbox, list the sources saved in `raw/` (`README.md` *What raw holds*), and offer to talk one through (the `discuss` skill): what they take from it is kept at close.
 
 ## Using Cowork well
 
@@ -45,14 +45,14 @@ A topic talked through here can grow into a project without anyone saying so. So
 - a new project;
 - or leave it in Intake, which is what a yes to the list alone means; say so.
 
-Their answer is the `project:` line of the chat's conclusions (the `save` skill):
+Their answer says which project's README gets the chat's decisions, under its *Decisions* (`GLOSSARY.md` *Decision*). The entries the chat keeps are the same whatever they answer.
 
-- **An existing project:** that project's folder name, so filing puts the ones that are decisions under its *Decisions*. Suggest they carry on there next time.
+- **An existing project:** that project's folder name. Suggest they carry on there next time.
 - **A new project:** set it up by following *In the rethread folder* in `prompts/adding-a-project.md`, then use the new folder name. What that asks them is asked then; where they leave it unanswered, what this answer decides waits, as the `close` skill says.
-- **Leave it in Intake:** `intake`, so filing puts the ones that are decisions under this project's *Decisions*.
+- **Leave it in Intake:** `intake`, this project's own README.
 
-Save the chat's conclusions after they answer, so the conclusions carry the project the owner chose, and only on their yes to the list. One already in `raw/` from earlier in the chat stays as written; say so rather than saving it again. A learning waits for their yes, but not for this answer.
+Write the chat's decisions after they answer, so they land in the project the owner chose, and only on their yes to the list: in this project's README as `AGENTS.md` *For the curator* says, and in another's as a README change at close. The chat's entries wait for their yes, but not for this answer.
 
-A next step settled in the chat waits for the same answer, like the chat's conclusions, so it is written once, where it belongs: left in Intake, it goes under *Next* in this project's README; for any other project, existing or new, it goes as `AGENTS.md` *Next steps* says for another project.
+A next step settled in the chat waits for the same answer, like the chat's decisions, so it is written once, where it belongs: left in Intake, it goes under *Next* in this project's README; for any other project, existing or new, it goes as `AGENTS.md` *Next steps* says for another project.
 
 Anything else worth remembering waits for the owner's answer to the closing offer too. Left in Intake, it goes in this project's README then. What comes up after their answer goes there when `AGENTS.md` *For the curator* says.

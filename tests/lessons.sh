@@ -117,7 +117,7 @@ L="A lesson from the work"
 under "$S" "save writes a lesson only on a yes" "$L" "only if the owner says yes"
 under "$S" "a lesson goes into its skill's folder" "$L" 'lessons/<skill>/<slug>-<date>.md'
 under "$S" "a lesson carries no client, personal or project details" "$L" "No client, personal or project details"
-under "$S" "a lesson is not filed" "$L" "never filed"
+under "$S" "a lesson is not written into an entry" "$L" "never written into an entry"
 # A lesson is kept only in words the owner has seen and said yes to (#148).
 under "$S" "the owner sees a lesson's exact text before it is written" "$L" "show the owner its exact text"
 under "$S" "asking to keep one is not the yes to its words" "$L" "is not a yes to its words"
@@ -133,8 +133,6 @@ for f in "$REPO"/plugins/rethread/skills/*/SKILL.md "$REPO"/add-ons/*/skills/*/S
   under "$rel" "$name: a folded one is already in the skill" "Lessons" 'no `folded:` line'
   under "$rel" "$name says when it couldn't read them" "Lessons" "I may be missing recent lessons for this skill."
 done
-if grep -qF 'lessons waiting for `distill`' "$REPO/prompts/distill.md"; then pass "distilling follows its lessons, at close as by /distill"
-else fail "distilling follows its lessons, at close as by /distill" "not in prompts/distill.md"; fi
 under "$S" "with no reach, save's settled words make room for that line" "Reach" "*Lessons*"
 
 # --- every role's rules, in one place --------------------------------------------------
@@ -143,7 +141,7 @@ under $A "a session follows every lesson waiting for a skill it runs" "Lessons" 
 under $A "it holds for a skill the rethread folder doesn't own" "Lessons" "any skill"
 under $A "the lesson wins" "Lessons" "the lesson wins"
 under $A "with no reach, the session says so" "Lessons" "I may be missing recent lessons for this skill."
-under $A "a lesson is never filed in the wiki or under Decisions" "Lessons" "never filed"
+under $A "a lesson is never written into the wiki or under Decisions" "Lessons" "never written into an entry,** nor under"
 under $A "a lesson stays out of what git tracks" "Hard Rules" '`/lessons`'
 
 # --- a curator folds an owner's lessons for one skill, on request (#124) ----------------
@@ -155,8 +153,8 @@ fold "a curator folds only when the owner asks" "only when the owner asks"
 fold "a fold is for the one skill the owner names" "the one skill they name"
 fold "a fold reads every lesson waiting for that skill" 'scripts/lessons waiting <skill>'
 fold "a contradiction is the owner's to settle, before anything is written" "ask the owner which holds"
-fold "a fold takes filing's lock" 'scripts/filing lock'
-fold "a fold takes filing's backup" 'scripts/filing backup'
+fold "a fold takes the lock" 'scripts/filing lock'
+fold "a fold takes the backup" 'scripts/filing backup'
 fold "a fold writes one dated lesson that replaces those waiting" "one new lesson"
 fold "the owner's yes comes before the lock, which a wait could lose" "Ask before the lock, not while holding it"
 fold "under the lock, a fold checks nothing changed since it read them" "start again from step 1"
@@ -167,7 +165,7 @@ fold "a fold never changes a skill" "never changes a skill"
 fold "a fold releases the lock" 'scripts/filing unlock'
 fold "a fold never releases a lock it was refused" "A lock that refused you is someone else's"
 under $A "a lesson waits until either fold" "Lessons" "or by a curator"
-under $A "a fold takes the same lock as filing" "Filing" "folding a skill's lessons"
+under $A "a fold takes the same lock as writing entries" "Writing entries" "folding a skill's lessons"
 under CLAUDE.md "the maintainer lists what is waiting" "Maintainer" "scripts/lessons waiting"
 under CLAUDE.md "the maintainer folds when asked, never on its own" "Maintainer" "fold one only when they ask"
 under CLAUDE.md "a lesson is stamped only once sessions have the change" "Maintainer" "Leave the lesson waiting until the change is merged and the copies sessions run have it"
