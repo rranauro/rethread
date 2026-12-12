@@ -50,7 +50,7 @@ if [ "$(sed -n 1p <<<"$defn" | tr ' ' '\n' | sort | xargs)" = "$KEYS" ] &&
   pass "scripts/check-wiki checks the keys and atom kinds WIKI.md defines"
 else fail "scripts/check-wiki checks the keys and atom kinds WIKI.md defines" "WIKI.md: $KEYS / $KINDS
      check-wiki: $(echo $defn)"; fi
-for f in AGENTS.md README.md plugins/rethread/skills/close/SKILL.md plugins/rethread/skills/examine/SKILL.md; do
+for f in AGENTS.md README.md plugins/rethread/skills/close/SKILL.md plugins/rethread/skills/converse/SKILL.md; do
   if grep -qF "WIKI.md" "$REPO/$f"; then pass "$f points at WIKI.md"
   else fail "$f points at WIKI.md" "no mention of WIKI.md"; fi
 done

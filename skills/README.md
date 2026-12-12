@@ -22,7 +22,7 @@ A skill has one master. Every project that uses it declares the same home, and a
 
 ## The plugin
 
-`rethread` carries rethread's general skills (`save`, `discuss`, `close`, `examine`, `curate`, `read-first` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
+`rethread` carries rethread's general skills (`converse`, `close`, `curate`, `read-first` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
 
 **Installing it, once for the account** (found 2026-11-24, #58):
 
@@ -52,7 +52,7 @@ The release workflow publishes the zips, in its `publish` job, after its `releas
 
 **Telling whether what is installed is current:**
 
-- In any session, iPhone included, ask "which version of the save skill do you have?" and compare it with `plugin.json` on `main`.
+- In any session, iPhone included, ask "which version of rethread do you have?" and compare it with `plugin.json` on `main`.
 - Installed by upload, compare that version with the plugin's newest GitHub Release on the Releases page. The house rules' refusal in the check at the end of setting up names it too.
 - On the Mac, `bin/brain skills` compares the installed copies it finds with the master word for word. Run it in the main checkout, pulled up to date.
 
@@ -60,7 +60,7 @@ The release workflow publishes the zips, in its `publish` job, after its `releas
 
 **Its hooks** are the house rules, which refuse what a curator may not do to the rethread folder and say why (`plugins/rethread/hooks/README.md` says what they refuse, what they can't, and how to check them). They run in every session on the account, but act only on Cowork's tools for the Mac, in a Cowork session whose host is the Mac, and otherwise in Claude Code only in a session `curate` made a project's curator: never in the maintainer's, or in any other Code session. A second hook there, in a Cowork session whose host is the Mac only, turns a read of the cloud host's place for the shared rules, which only an earlier Instructions line names, into a message giving the owner the current line (#39).
 
-**Not installed, or not synced yet:** a session in the rethread folder with reach reads the master and follows it (`AGENTS.md`, *Saving*, *Discussing and closing* and *Examining*).
+**Not installed, or not synced yet:** a session in the rethread folder with reach reads the master and follows it (`AGENTS.md`, *Conversations*).
 
 ## Add-ons
 
@@ -101,6 +101,7 @@ A replaced skill's copy stays in the owner's account until they remove it, and a
 
 ## Decisions
 
+- **2026-12-12: one skill, `converse`, leads every conversation** (#55). Nine skills, each with its own trigger, made it impossible for the owner to predict which would fire, or when they would be asked to approve something. One skill reads what the owner brings, looks things up and uses the wiki as background, and close is the one ask. It takes over from `discuss`, `examine` and `save`.
 - **2026-12-12: what the work teaches about a skill is a next step for the `rethread` project** (#53). Lessons, kept in `lessons/<skill>/` and read before each run to win over the skill until folded, are retired with their script and their folds. A skill no longer corrects itself between releases: what a session learns reaches it when the maintainer makes the change and it is released.
 - **2026-11-29: `make-video` becomes an add-on, in this repository** (#5). Rethread's plugin holds its processes, and `make-video` is a task skill a project may use, so it is a plugin of its own an owner installs only if they want it, kept at `add-ons/make-video/` and listed in the same marketplace. This replaces the decision of the same day, on `rranauro/second-brain#146`, to move it to a repository of its own: one repository has one release pipeline and no window in which an install has the skill from two plugins. It borrows Rethread's rules rather than carrying a copy, which would drift whenever one plugin updates before the other, or finding Rethread's files in another program's folders. Each plugin has a version of its own, since one shared version would change the add-on's with every change to Rethread.
 - **2026-11-25: no project declares a skill the plugin carries** (#83). Each project listed four of them, so adding one that every project uses meant editing every project, which can't be done to a project a client made. The plugin's folder already says what it carries and where each is maintained. `make-video` was declared only by the project that makes videos; that project's purpose still names it.

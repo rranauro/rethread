@@ -5,7 +5,7 @@ description: Set up a folder on the owner's Mac as their rethread folder, their 
 
 # Setup
 
-How a folder on the owner's Mac becomes their rethread folder, the folder the `save` skill's *Reach* finds by its `RETHREAD.md`. It needs only this plugin.
+How a folder on the owner's Mac becomes their rethread folder, the folder the `converse` skill's *Reach* finds by its `RETHREAD.md`. It needs only this plugin.
 
 This is version 1.47.0.
 
@@ -39,7 +39,7 @@ By the folder's full path as this session sees it (`<folder>` below), in one com
 set -o noclobber; cat > <folder>/RETHREAD.md <<'EOF'
 # This folder is a rethread folder
 
-Written by the `rethread` plugin's `setup` skill on <today, YYYY-MM-DD>. A session takes the folder that holds this file for your rethread folder (the `save` skill, *Reach*), so keep it here: without it, no session will save or file in this folder. Don't copy it into another folder, which would be taken for this one too.
+Written by the `rethread` plugin's `setup` skill on <today, YYYY-MM-DD>. A session takes the folder that holds this file for your rethread folder (the `converse` skill, *Reach*), so keep it here: without it, no session will save or file in this folder. Don't copy it into another folder, which would be taken for this one too.
 EOF
 ```
 

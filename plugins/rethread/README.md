@@ -19,7 +19,7 @@ rethread uses whichever model you pick when you start a conversation; it can't s
 
 ## Which version you have
 
-Ask any session "which version of the save skill do you have?". The answer is the plugin's version.
+Ask any session "which version of rethread do you have?". The answer is the plugin's version.
 
 The newest version is the one marked Latest on the Releases page of the GitHub repository the zip came from.
 

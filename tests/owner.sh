@@ -51,7 +51,8 @@ says "$owner" "AGENTS.md, The owner" "a blank line in it says nothing" 'left `_n
 says "$owner" "AGENTS.md, The owner" "it asks early, once anything urgent is answered" 'Early in the conversation, once anything urgent they asked is answered'
 says "$owner" "AGENTS.md, The owner" "it asks who they are once, in plain words" "ask them once, in plain words, what to call them and how they'd like you to write"
 says "$owner" "AGENTS.md, The owner" "the question never names the file" 'without naming the file'
-says "$owner" "AGENTS.md, The owner" "it keeps the answer only on their yes" 'On their yes, keep it in `OWNER.md`'
+says "$owner" "AGENTS.md, The owner" "their answer is the request to keep it" 'Their answer is the request: keep what they answered in `OWNER.md`'
+lacks "$owner" "AGENTS.md, The owner" "it asks no second yes to keep the answer" 'On their yes, keep it in `OWNER.md`'
 says "$owner" "AGENTS.md, The owner" "a decline isn't asked again" "If they decline, don't ask again in that conversation"
 lacks "$owner" "AGENTS.md, The owner" "it no longer only offers to write the file" 'offer to write it with them'
 says "$owner" "AGENTS.md, The owner" "it writes it from the form" "\`$T\`"
@@ -106,13 +107,13 @@ for s in "${skills[@]}"; do
 done
 
 # --- what the owner said about a saved page is marked one way (#90) ------------------------
-# The save skill writes it; the others read it. Nothing checks the files themselves.
-for f in plugins/rethread/skills/save/SKILL.md SOURCES.md; do
+# The converse skill writes it; the others read it. Nothing checks the files themselves.
+for f in plugins/rethread/skills/converse/SKILL.md SOURCES.md; do
   if grep -qF -- '`## From the owner`' "$f"; then pass "$f marks the owner's words"
   else fail "$f marks the owner's words" "not in $f: ## From the owner"; fi
 done
 # A page may have that heading of its own, so only the last one counts.
-says "$(cat plugins/rethread/skills/save/SKILL.md)" "the save skill" "save ends a page that has that heading with its own" "only the last one is the owner's"
+says "$(cat plugins/rethread/skills/converse/SKILL.md)" "the converse skill" "converse ends a page that has that heading with its own" "only the last one is the owner's"
 for f in SOURCES.md; do
   says "$(cat "$f")" "$f" "$f reads only the last such heading" 'last `## From the owner`'
 done

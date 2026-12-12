@@ -7,7 +7,7 @@ description: Make a Claude Code session on the Mac the curator of one of the pro
 
 How a Claude Code session becomes the curator (`GLOSSARY.md`) of one of the rethread folder's projects. A Cowork project is sent to the rethread folder's `AGENTS.md` by its Instructions and told which project it is by the first folder in its Context. A Claude Code session has neither, so this skill stands in for both: the owner picks the project, and from then on the session's instructions send it to `AGENTS.md`, as a Cowork project's do.
 
-The rethread folder is the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below). Paths below are relative to it.
+The rethread folder is the folder on the owner's Mac that the `converse` skill's *Reach* finds ("the rethread folder" below). Paths below are relative to it.
 
 This is version 1.47.0.
 
@@ -24,7 +24,7 @@ This is version 1.47.0.
 
 ## Finding the rethread folder
 
-Find the rethread folder by the `save` skill's *Reach*, asking the owner for their rethread folder where this session has none. With no reach, tell the owner: "I can't reach your rethread folder from here, so I can't work on its projects." Then stop, and read or write nothing of the rethread folder's.
+Find the rethread folder by the `converse` skill's *Reach*, asking the owner for their rethread folder where this session has none. With no reach, tell the owner: "I can't reach your rethread folder from here, so I can't work on its projects." Then stop, and read or write nothing of the rethread folder's.
 
 ## Picking the project
 
@@ -54,7 +54,7 @@ Start from what the project has kept, and from nothing else: no transcript of a 
 
 ## From then on
 
-This session is that project's curator. Its instructions are `AGENTS.md` *For the curator* and the project's, boundaries included, and it follows them as a Cowork session in the project does. The plugin's other skills, `save`, `discuss`, `close` and `examine`, act in it as they do in a Cowork session of the project.
+This session is that project's curator. Its instructions are `AGENTS.md` *For the curator* and the project's, boundaries included, and it follows them as a Cowork session in the project does. The plugin's other skills, `converse` and `close`, act in it as they do in a Cowork session of the project.
 
 *For the curator* says three things this session most needs:
 

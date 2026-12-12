@@ -109,7 +109,7 @@ done < <(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")
 # Every Cowork project's Instructions line and CLAUDE.md both say to read
 # AGENTS.md first, so a pointer there reaches every role with no project edited.
 has AGENTS.md "AGENTS.md points at the glossary" "GLOSSARY.md"
-for f in README.md WIKI.md plugins/rethread/skills/examine/SKILL.md; do
+for f in README.md WIKI.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f points at the glossary" "GLOSSARY.md"
 done
 

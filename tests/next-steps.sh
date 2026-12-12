@@ -45,7 +45,7 @@ for part in 'projects/<name>/next/<opened YYYY-MM-DD>-<slug>.md' "status: open" 
             "Saying so is the request: there is no second yes" "it is never deleted or moved" \
             "right then runs \`python3 scripts/filing backup\`" "the backup asks for none" \
             "A thread never closes one because it looks finished" "*Tickets in other repos*" \
-            "Writing entries or examining never opens or closes a step" "dated as they say, never by a guess"; do
+            "Writing entries or looking back never opens or closes a step" "dated as they say, never by a guess"; do
   says "$section" "AGENTS.md, $rule" "the rule has: $part" "$part"
 done
 for gone in "next_step:" "Suggested by translate" "## Done or dropped\` holds" "under *Next* in its own project's README"; do
@@ -70,12 +70,12 @@ done
 has templates/project-README.md "the README template points to next/" "../next/"
 
 # --- nothing opens a step but close, and no conclusion carries one -------------------
-examine=plugins/rethread/skills/examine/SKILL.md
-has $examine "examine points at it" "*$rule*"
-has $examine "examine lists the project's open steps" "python3 scripts/next-steps open <name>"
-has $examine "a step examine suggests is the owner's to take up" "only if the owner commits to it"
+converse=plugins/rethread/skills/converse/SKILL.md
+has $converse "converse points at it" "*$rule*"
+has $converse "converse lists the project's open steps" "python3 scripts/next-steps open <name>"
+has $converse "a step converse suggests is the owner's to take up" "only if the owner commits to it"
 has plugins/rethread/skills/close/SKILL.md "close writes each step as a file in next/" "as a new file in the \`next/\` of the project they chose"
-for f in plugins/rethread/skills/save/SKILL.md plugins/rethread/skills/close/SKILL.md INTAKE.md AGENTS.md; do
+for f in plugins/rethread/skills/converse/SKILL.md plugins/rethread/skills/close/SKILL.md INTAKE.md AGENTS.md; do
   if grep -qF -- "next_step:" "$REPO/$f"; then fail "$f has no next_step: conclusion" "still in $f"
   else pass "$f has no next_step: conclusion"; fi
 done

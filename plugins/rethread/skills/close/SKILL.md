@@ -5,7 +5,7 @@ description: Close a conversation by gathering what it hasn't kept yet (the wiki
 
 # Close
 
-How what came of a conversation gets kept in the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below): one list, one yes, and what they keep is written then, with nothing left waiting. Paths below are relative to it. `GLOSSARY.md` there says what each kind of thing is.
+How what came of a conversation gets kept in the rethread folder, the folder on the owner's Mac that the `converse` skill's *Reach* finds ("the rethread folder" below): one list, one yes, and what they keep is written then, with nothing left waiting. Paths below are relative to it. `GLOSSARY.md` there says what each kind of thing is.
 
 This is version 1.47.0.
 
@@ -16,7 +16,7 @@ This is version 1.47.0.
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not.
-- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't close, and don't offer to. The owner can still have one thing saved there by naming the rethread folder or one of its projects, as the `save` skill's *Named from outside* says.
+- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't close, and don't offer to. The owner can still have one thing saved there by naming the rethread folder or one of its projects, as the `converse` skill's *Named from outside* says.
 
 ## When to close
 
@@ -29,16 +29,16 @@ Look back over the whole conversation, not only its end, and gather what it hasn
 Put everything in one numbered list, in one message, each item marked as what it is and worded as it would be kept:
 
 - entry: each wiki entry the conversation would create or change, with its proposed change (`GLOSSARY.md` *Proposed change*), worked out as `AGENTS.md` *Writing entries* step 1 says: the text added, rewritten or removed, with the earlier wording, word for word, beside the new. Each claim carries its tag, as `WIKI.md` *Tagging claims* says: `decided` for what the owner settled (a decision, a position, an answer), in their words, with the reason if they gave one; `per` its source for what they took from a source without settling it, with whose claim it is and when it was said, linking the source. Include only what they took up, not everything a source said.
-- source: each source the conversation read that isn't saved yet, with the reason the owner gave for it, so a claim that cites it can link it. A source only read while examining isn't one, unless the owner took it up.
+- source: each source the conversation read that isn't saved yet, with the reason the owner gave for it, so a claim that cites it can link it. A source the owner brings is saved as it is brought (the `converse` skill), so this is one that couldn't be saved then, with no reach, say. A page only looked up to answer a question, or read while looking back over what the owner has, isn't one, unless a claim on the list cites it.
 - next step for rethread: what doing the work in this conversation taught about how rethread or one of its skills should work, as a next step for the `rethread` project (`AGENTS.md` *Next steps*), which its maintainer takes up. Name the skill it is about by its own name, without a plugin's in front; where no skill covers that work, ask on the item which one it is for, which may be one not made yet, and where it is about rethread rather than one skill, say so. Word it with no client, personal or project details: where it can't be said without them, leave it out and say so. Show its heading and body as they will be written, with no more than the owner said or agreed to: anything you would add to it is its own item, a step of its own, for its own yes. Where the rethread folder has no `projects/rethread/INSTRUCTIONS.md`, say on the item that keeping it sets that project up (*The rethread project* below).
 - next step: an action the conversation raised that the owner hasn't turned down, as *Next step* (`GLOSSARY.md`) says, in their words, even one they never committed to. A summary's closing suggestion counts. Name the project it would go to: it becomes a step only on their yes, kept as a file of its own in the `next/` of the project they choose, or, where none fits, where `AGENTS.md` *Next steps* says. One they said is done or dropped isn't on the list: it was closed when they said so.
-- README change: for a project this conversation examined, the change to its README, as the `examine` skill (*A project*) words it; and, for a project other than this session's own, a decision the owner settled for it, or the record of a ticket filed for it (`AGENTS.md` *Tickets in other repos*), with the earlier wording beside the new where it rewrites any.
+- README change: for a project this conversation looked back over, the change to its README, as the `converse` skill (*A project*) words it; and, for a project other than this session's own, a decision the owner settled for it, or the record of a ticket filed for it (`AGENTS.md` *Tickets in other repos*), with the earlier wording beside the new where it rewrites any.
 
 **A decision for this session's own project** goes under its README's *Decisions* as it is settled (`AGENTS.md` *For the curator*), and on the list as a `decided` claim in the entry it bears on, if it bears on one. Say on the item that the README has it already.
 
 Where you can't run the scripts (`AGENTS.md` *Scripts*), show no entry's proposed change: say the entries can't be written in this session, and that what they would keep is still in this conversation.
 
-Say whether a claim is `decided` or `per` a source by what the owner did, not by how strong it sounds. Something they neither settled, nor took from a source, nor were taught by the work about how rethread runs is none of these, and is not on the list. Where you can't tell which it is, say so on that item, and go by their answer. Ask here, too, for anything the `save` skill would ask them while saving, such as a source's reason or date, or whose claim a `per` claim is. What they don't answer stays a visible gap, and a `per` claim with no source is left out; nothing else is asked after their yes, but a changed item's proposed change (*The owner's answer*).
+Say whether a claim is `decided` or `per` a source by what the owner did, not by how strong it sounds. Something they neither settled, nor took from a source, nor were taught by the work about how rethread runs is none of these, and is not on the list. Where you can't tell which it is, say so on that item, and go by their answer. Ask here, too, whose claim a `per` claim is, where you can't tell; a source's reason and date are taken as the `converse` skill's *Sources* says. What they don't answer stays a visible gap, and a `per` claim with no source is left out; nothing else is asked after their yes, but a changed item's proposed change (*The owner's answer*).
 
 A project's own instructions may add a choice for the owner to make at close, such as which project the conversation belongs to. Put it in the same message as the list, and only once in a conversation: a later close goes by the answer they gave. Where there is one and the list is empty, the choice is still shown. An answer may need more from them, such as what setting up a new project asks: that is the one thing to ask after their yes, before you write anything that depends on it. Where they leave it unanswered, say what waits on it, keep the rest, and list what waited at the next close.
 
@@ -53,7 +53,7 @@ End by asking once: is this right to keep, and is there anything to strike? If t
 
 ## With no reach
 
-Reach is as the `save` skill says, and you look the same way before you ask the owner for anything: with the tools for the Mac there but no rethread folder, ask for access to it first.
+Reach is as the `converse` skill says, and you look the same way before you ask the owner for anything: with the tools for the Mac there but no rethread folder, ask for access to it first.
 
 Show the list all the same, then: "None of this is saved. It is still in this conversation." Don't ask for a yes, and claim nothing else: not that it will be kept later, or is remembered anywhere. Write nothing, and put it nowhere else, such as Cowork's memory or an output file. When the owner asks again, look again from the start, and if reach is there, show the list afresh and ask.
 
@@ -69,13 +69,13 @@ Keep nothing without the owner's yes to the list. A yes from before they saw the
 
 In this order, in this session, with nothing for the owner to run. Work at the rethread folder's paths. Their yes is the request for these writes, and for nothing else.
 
-1. **Save** each source they kept by the `save` skill, first, so the entries can link it.
+1. **Save** each source they kept by the `converse` skill (*Sources*), first, so the entries can link it.
 2. **Write the entries** they said yes to, as `AGENTS.md` *Writing entries* says, from step 2: their yes to the list is the yes it asks, so don't ask again. It takes the lock and the backup, writes exactly what they saw, and nothing is left waiting.
 3. **Write** each next step as a new file in the `next/` of the project they chose, any project, opened today, as `AGENTS.md` *Next steps* says. A next step for rethread goes in `projects/rethread/next/`, once that project is there (*The rethread project* below).
-4. **Change** each README they kept a change to, in any project: a change from examining as the `examine` skill (*A project*) says, and a decision or a ticket's record for another project the same way. Take the lock and the backup once for all of them, as *Writing entries* does.
+4. **Change** each README they kept a change to, in any project: a change from looking back over a project as the `converse` skill (*A project*) says, and a decision or a ticket's record for another project the same way. Take the lock and the backup once for all of them, as *Writing entries* does.
 5. **Tell the owner**, item by item, what was kept and where it went. Say which couldn't be saved, written or changed, and why, and that it is still only in this conversation.
 
-Look before you say anything was kept, as the `save` skill says.
+Look before you say anything was kept, as the `converse` skill's *After writing* says.
 
 ## The rethread project
 

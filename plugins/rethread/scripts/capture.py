@@ -1,4 +1,4 @@
-"""The capture rules, as the save skill writes them: what a capture file in raw/ must hold.
+"""The capture rules, as the converse skill writes them: what a capture file in raw/ must hold.
 
 One copy of them, in the plugin's scripts/ (#14): the house rules check one file
 with them as a session saves it, and scripts/check-captures every file in a
@@ -9,7 +9,7 @@ import re
 
 # The plugin's scripts/slugify, beside this file, is the naming rule (#121).
 SLUGIFY = pathlib.Path(__file__).resolve().parent / "slugify"
-# Every kind of source the save skill has a template for, by its source: key,
+# Every kind of source the converse skill has a template for, by its source: key,
 # with the name prefix it writes and the keys it requires beyond title,
 # captured and why.
 SOURCE_KINDS = {
