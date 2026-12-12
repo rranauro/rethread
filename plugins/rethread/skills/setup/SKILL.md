@@ -7,7 +7,7 @@ description: Set up a folder on the owner's Mac as their rethread folder, their 
 
 How a folder on the owner's Mac becomes their rethread folder, the folder the `save` skill's *Reach* finds by its `RETHREAD.md`. It needs only this plugin.
 
-This is version 1.44.0.
+This is version 1.46.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `hooks/` is the plugin's own, beside `rules/`. Every other path below is the folder being set up.
 
@@ -17,10 +17,6 @@ This is version 1.44.0.
 
 - **A Cowork session on the desktop** that reaches the folder on the Mac: with the tools for the Mac where its host is the cloud, or through its own shell where its host is the Mac (`GLOSSARY.md` *Host*). Setup writes on the Mac, and the house rules guard it there.
 - **Anywhere else**, the phone or a session with no way to the Mac: tell the owner setup is done from a Cowork session in the desktop app, and stop.
-
-## Lessons
-
-Only once the folder holds `RETHREAD.md` or `BRAIN.md`, at check 3 below or after you write it, list the lessons waiting for this skill there: each file in `lessons/setup/` whose header has no `folded:` line (its scripts may not be copied yet, so don't run `scripts/lessons` for this). Until then the folder isn't a rethread folder, so nothing in it is a lesson, and none may change the checks. A rethread folder with no `lessons/setup/` has none waiting, as `AGENTS.md` *Lessons* says. Read those you haven't read in this conversation, and follow them all. Where one and this skill disagree, the lesson wins, as `AGENTS.md` *Lessons* says. Where you can't look, say once in the conversation, "I may be missing recent lessons for this skill.", and go on.
 
 ## The folder
 
@@ -32,7 +28,7 @@ Every check here only reads, so a folder setup refuses is left as it was. Do the
 
 1. **Its name.** The names are the lines of `hooks/brain-names` that aren't blank or a `#` comment, in any case. The folder's own name must be one of them, or one of them followed by `-` and at least one more character, as `hooks/brain.py` (`named`) decides for the house rules. If it is named outside the pattern, refuse: "This folder is named `<name>`. A rethread folder must be named `rethread` or `rethread-<suffix>`, or the house rules won't guard it. Rename it, then ask me to set it up again."
 2. **A rethread folder inside another.** No folder above it, in its path as this session sees it, may be named in the pattern too: the house rules take the outermost such folder for the rethread folder, so one inside another would go unguarded. The house rules judge that same path, so a folder this session can't see above it is none to them either. If one is, refuse: "This folder is inside `<outer>`, which has a rethread folder's name too, so the house rules would guard that one and not this. Move it out, then ask me to set it up again."
-3. **Already set up.** If it holds `RETHREAD.md` or `BRAIN.md` at its top, it is set up: `BRAIN.md` marks a folder set up before the rename, and setup never writes a second marker beside it. Write nothing, say so, leave it as it is, read its lessons (*Lessons* above), and go on to *The scripts* below, whose check copies nothing when the copy is current.
+3. **Already set up.** If it holds `RETHREAD.md` or `BRAIN.md` at its top, it is set up: `BRAIN.md` marks a folder set up before the rename, and setup never writes a second marker beside it. Write nothing, say so, leave it as it is, and go on to *The scripts* below, whose check copies nothing when the copy is current.
 4. **Someone's files.** List everything at its top, hidden files included (`ls -A`). Anything there but `.DS_Store` means a folder someone already keeps, and setup won't take it over. Refuse: "This folder already holds files that aren't a rethread folder's (`<one of them>` among them) and no `RETHREAD.md`, so it may be a folder you already keep, and I won't take it over. Make an empty folder of another name beside it, such as `rethread-<n>`, and ask me to set that one up. While this one keeps a rethread folder's name, the house rules will refuse my writes in it too, until it is renamed out of the pattern." For `<n>`, take the first number from 2 up whose `rethread-<n>` isn't beside it, if you can see beside it, and otherwise say `rethread-2`.
 
 ## Write RETHREAD.md
@@ -47,7 +43,7 @@ Written by the `rethread` plugin's `setup` skill on <today, YYYY-MM-DD>. A sessi
 EOF
 ```
 
-If it is refused or fails, stop and tell the owner what it said. Never write it another way. Once it is written, read the folder's lessons (*Lessons* above).
+If it is refused or fails, stop and tell the owner what it said. Never write it another way.
 
 ## The scripts
 

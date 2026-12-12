@@ -40,7 +40,8 @@ says "an existing project gets the decisions" "that project's folder name"
 says "a new project hands off to the project setup" "prompts/adding-a-project.md"
 says "leaving it writes them under intake" "**Leave it in Intake:** \`intake\`"
 says "a next step settled in the chat waits for the same answer" "next step settled in the chat waits for the same answer"
-says "a next step for another project lands as AGENTS.md says" "*Next steps* says for another project"
+says "a next step left in Intake goes to Intake's next/" "left in Intake, it goes to \`projects/intake/next/\`"
+says "a next step for another project goes to its next/, as AGENTS.md says" "to that project's \`next/\`, as \`AGENTS.md\` *Next steps* says"
 
 # --- what is worth keeping waits for the answer too (#7) -------------------------
 for f in "AGENTS.md|Only an Intake chat waits, for the owner's answer to its closing offer" \

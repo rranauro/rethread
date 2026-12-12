@@ -16,7 +16,7 @@ pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
 # --- the plugin carries every script a curator runs, and what they import -------
-for s in filing archive-file lessons next-steps slugify backup check-wiki check-sources check-captures frontmatter.py capture.py copy-scripts VERSION; do
+for s in filing archive-file next-steps slugify backup check-wiki check-sources check-captures frontmatter.py capture.py copy-scripts VERSION; do
   if [ -f "$SRC/$s" ]; then pass "the plugin carries scripts/$s"
   else fail "the plugin carries scripts/$s" "missing"; fi
 done
@@ -72,7 +72,7 @@ case "$out" in *"0.0.1"*) pass "it says which version it replaced" ;;
 
 # A copy that died before its stamp was written is copied again.
 rm "$B/scripts/VERSION"
-printf 'half\n' > "$B/scripts/lessons"
+printf 'half\n' > "$B/scripts/next-steps"
 run "$B"
 if [ "$status" -eq 0 ] && same; then pass "a copy with no stamp is copied again"
 else fail "a copy with no stamp is copied again" "exit $status: $out"; fi
@@ -80,14 +80,14 @@ else fail "a copy with no stamp is copied again" "exit $status: $out"; fi
 # The copy runs from the rethread folder, without an execute bit (a Cowork write
 # sets none), and takes that folder for the rethread folder.
 chmod -x "$B/scripts/"*
-mkdir -p "$B/raw" "$B/archive" "$B/lessons/save"
+mkdir -p "$B/raw" "$B/archive" "$B/projects/rethread/next"
 printf -- '---\ntitle: "x"\ndate: 2026-11-20\nsource: cowork-conversation\nproject: intake\n---\n\nbody\n' > "$B/raw/note-x-2026-11-20.md"
-printf -- '---\ndate: 2026-11-20\n---\n\nA lesson.\n' > "$B/lessons/save/a-lesson.md"
+printf -- '---\nstatus: open\nopened: 2026-11-20\nclosed:\n---\n# A step\n\nWhy.\n' > "$B/projects/rethread/next/2026-11-20-a-step.md"
 if [ "$(cd "$B" && python3 scripts/filing lock "a check" && python3 scripts/filing unlock "a check")" = "lock taken by a check
 lock released" ]; then pass "filing runs from the copy"
 else fail "filing runs from the copy" "$(cd "$B" && python3 scripts/filing lock "a check" 2>&1)"; fi
-if [ "$(cd "$B" && python3 scripts/lessons waiting)" = "lessons/save/a-lesson.md" ]; then pass "lessons runs from the copy"
-else fail "lessons runs from the copy" "$(cd "$B" && python3 scripts/lessons waiting 2>&1)"; fi
+if (cd "$B" && python3 scripts/next-steps open rethread) | grep -qF "A step"; then pass "next-steps runs from the copy"
+else fail "next-steps runs from the copy" "$(cd "$B" && python3 scripts/next-steps open rethread 2>&1)"; fi
 out="$(cd "$B" && bash scripts/archive-file raw/note-x-2026-11-20.md 2>&1)"
 if [ "$out" = "archive/note-x-2026-11-20.md" ] && [ -f "$B/archive/note-x-2026-11-20.md" ]; then pass "archive-file runs from the copy, and reaches slugify there"
 else fail "archive-file runs from the copy, and reaches slugify there" "$out"; fi
@@ -120,9 +120,9 @@ else fail "running the copy leaves nothing beside it" "scripts/__pycache__ was w
 # session is running is never seen half written, and nothing is left beside it.
 other="$S/other"; mkdir -p "$other/scripts"
 printf 'not mine\n' > "$B/scripts/VERSION"
-before="$(ls -i "$B/scripts/lessons" | cut -d' ' -f1)"
+before="$(ls -i "$B/scripts/next-steps" | cut -d' ' -f1)"
 run "$B"
-after="$(ls -i "$B/scripts/lessons" | cut -d' ' -f1)"
+after="$(ls -i "$B/scripts/next-steps" | cut -d' ' -f1)"
 files() { find "$1" -maxdepth 1 -type f | wc -l; }
 if [ "$before" != "$after" ] && same && [ "$(files "$B/scripts")" = "$(files "$SRC")" ]; then
   pass "a recopy renames whole files into place and leaves nothing beside them"

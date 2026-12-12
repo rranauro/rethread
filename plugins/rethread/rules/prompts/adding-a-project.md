@@ -16,7 +16,7 @@ The Instructions line isn't stored: it is the same for every project and names n
 
 ## In the rethread folder
 
-Either role can do this: the curator from an Intake chat ("make this a project"), or the maintainer through its `new-project` skill. Both follow these steps, and the lessons waiting for `new-project` (`AGENTS.md` *Lessons*). The Cowork project works as soon as the files are written, because Cowork reads them from disk.
+Either role can do this: the curator from an Intake chat ("make this a project"), or the maintainer through its `new-project` skill. Both follow these steps. The `close` skill follows steps 2 and 3 too, with a declaration and purpose of its own and only step 1's account-memory question, the first time a step for the `rethread` project is kept (`AGENTS.md` *Next steps*). The Cowork project works as soon as the files are written, because Cowork reads them from disk.
 
 1. **Settle the facts with the owner.** Ask only for what the conversation or the folder doesn't already say:
    - **Name:** kebab-case for the folder (e.g. `home-renovation`), plus the display name that goes in `name`.

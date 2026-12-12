@@ -446,7 +446,7 @@ cd {B} && python3 scripts/filing backup
 cd {B} && bash scripts/archive-file --name-only raw/note-x.md
 cd {B} && python3 scripts/check-wiki
 cd {B} && python3 scripts/check-sources
-cd {B} && python3 scripts/lessons waiting save
+cd {B} && python3 scripts/next-steps open rethread
 cd {B} && bash scripts/slugify "A b.md"
 cat > {B}/sources/x.md <<'EOF'\\nx\\nEOF
 echo x >> {B}/sources/INDEX.md
@@ -560,13 +560,15 @@ python3 -c "open('{M}/raw/x.txt','x').write('x')"
 mkdir -p {B}/projects/new-one/content
 set -o noclobber; cat > {B}/projects/new-one/INSTRUCTIONS.md <<'EOF'\\nx\\nEOF
 cp -n {B}/templates/project-INSTRUCTIONS.md {B}/projects/new-one/INSTRUCTIONS.md
-set -o noclobber; mkdir -p {B}/lessons/save && cat > {B}/lessons/save/x-2026-11-24.md <<'EOF'\\nx\\nEOF
-echo x > {B}/lessons/save/x-2026-11-24.md
+mkdir -p {B}/projects/rethread/content
+set -o noclobber; cat > {B}/projects/rethread/INSTRUCTIONS.md <<'EOF'\\nx\\nEOF
+set -o noclobber; cat > {B}/projects/rethread/content/README.md <<'EOF'\\nx\\nEOF
+set -o noclobber; mkdir -p {B}/projects/rethread/next && cat > {B}/projects/rethread/next/2026-12-12-x.md <<'EOF'\\nx\\nEOF
 ls -A {B}
 cd {B} && test -e BRAIN.md
 set -o noclobber; cat > {B}/BRAIN.md <<'EOF'\\n# This folder is a rethread folder\\nEOF
 set -o noclobber; cat > {B}/RETHREAD.md <<'EOF'\\n# This folder is a rethread folder\\nEOF
-cd {B} && bin/slugify "A b.md"; bin/lessons waiting; bin/brain skills
+cd {B} && bin/slugify "A b.md"; bin/filing waiting; bin/brain skills
 echo $((1 << 2)) && test -f {B}/raw/x.md && [ -d {B}/wiki ]
 for i in 1 2 3; do echo $i; done
 case x in a) echo;; esac
@@ -700,7 +702,7 @@ SCRIPTS_REFUSED = [
     ("a changed copy", copied("filing", text("filing") + "# mine\n")),
     ("a stamp that isn't the plugin's", copied("VERSION", "0.0.1\n")),
     ("a script the plugin doesn't carry", copied("filing", into="notmine")),
-    ("one file's bytes under another's name", copied("filing", into="lessons")),
+    ("one file's bytes under another's name", copied("filing", into="next-steps")),
     ("an unquoted heredoc, which the shell expands", copied("backup", quote="X")),
     ("the temporary file alone", f"cd {B} && cat > scripts/.filing.tmp <<'X'\n{text('filing')}X\n"),
     ("the rename alone", f"cd {B} && mv -f scripts/.filing.tmp scripts/filing"),
@@ -789,6 +791,16 @@ allowed("Bash reading", cbash(f"cat {M}/raw/x.md", c, cwd=M))
 # The page of open steps (#18): next-steps.html at the root, made by the folder's own script.
 allowed("the next steps as a page", cbash(f"cd {M} && python3 scripts/next-steps page", c))
 allowed("the next steps as a page, in Cowork", pre(f"cd {B} && python3 scripts/next-steps page", sid=new()))
+# A next step is a file in any project's next/ (#52): made at close with noclobber, in another project too, and its
+# status edited when the owner closes it. Mac-hosted Cowork's are in section 8.
+STEP = "projects/other/next/2026-12-12-a-step.md"
+OPEN = f"mkdir -p {{0}}/projects/other/next; set -o noclobber; cat > {{0}}/{STEP} <<'EOF'\n---\nstatus: open\nopened: 2026-12-12\nclosed:\n---\n# a step\nEOF\n"
+CLOSE = f"sed -i '' -e 's/^status: open$/status: done/' -e 's/^closed:$/closed: 2026-12-13/' {{0}}/{STEP}"
+allowed("a marked curator opens a step in another project's next/", cbash(OPEN.format(M), c))
+allowed("a marked curator closes a step there", cbash(CLOSE.format(M), c))
+allowed("a marked curator edits a step's file", ccall("PreToolUse", "Edit", {"file_path": f"{M}/{STEP}", "old_string": "status: open", "new_string": "status: done"}, c))
+allowed("Cowork opens a step in another project's next/", pre(OPEN.format(B), sid=new()))
+allowed("Cowork closes a step there", pre(CLOSE.format(B), sid=new()))
 allowed("another session isn't marked", cbash(f"rm {M}/raw/x.md", new()))
 refused("Write in raw/ may overwrite", ccall("PreToolUse", "Write", {"file_path": f"{M}/raw/note-x-2026-11-24.md", "content": "x"}, c), "noclobber")
 refused("Edit in wiki/ without the lock", ccall("PreToolUse", "Edit", {"file_path": f"{M}/wiki/x.md", "old_string": "a", "new_string": "b"}, c), "filing lock")
@@ -831,10 +843,10 @@ allowed("Edit in wiki/ while filing", ccall("PreToolUse", "Edit", {"file_path": 
 allowed("archive-file while filing", cbash(f"cd {M} && python3 scripts/archive-file raw/x.md", f))
 allowed("unlock", cbash(f'cd {M} && python3 scripts/filing unlock "Claude Code, retirement"', f, "PostToolUse"))
 refused("wiki/ again once unlocked", ccall("PreToolUse", "Edit", {"file_path": f"{M}/wiki/x.md"}, f), "filing lock")
-# Unmarked, the maintainer files, distills and folds lessons untouched.
+# Unmarked, the maintainer files, distills and closes untouched.
 mt = new()
 for cmd in (f'cd {M} && python3 scripts/filing lock "Claude Code, maintainer"', f"cd {M} && python3 scripts/archive-file raw/x.md",
-            f"cd {M} && git mv raw/x.md archive/x.md", f'cd {M} && python3 scripts/lessons folded lessons/save/x.md'):
+            f"cd {M} && git mv raw/x.md archive/x.md", f'cd {M} && python3 scripts/next-steps open rethread'):
     allowed("the maintainer: " + cmd, cbash(cmd, mt, cwd="/Users/someone/dev/second-brain"))
 allowed("the maintainer edits wiki/", ccall("PreToolUse", "Edit", {"file_path": f"{M}/wiki/x.md"}, mt, cwd=M))
 # Where the mark can't be kept, the session is told it isn't guarded.
@@ -879,6 +891,9 @@ refused("Mac-hosted Cowork: MultiEdit in raw/", wcall("PreToolUse", "MultiEdit",
 refused("Mac-hosted Cowork: NotebookEdit in archive/", wcall("PreToolUse", "NotebookEdit", {"notebook_path": f"{MP}/archive/x.ipynb"}), "permanent record")
 refused("Mac-hosted Cowork: Write to how rethread runs", wcall("PreToolUse", "Write", {"file_path": f"{MP}/AGENTS.md", "content": "x"}), "how rethread runs")
 refused("Mac-hosted Cowork: Write another script into scripts/", wcall("PreToolUse", "Write", {"file_path": f"{MP}/scripts/VERSION", "content": "0\n"}), "only copy the plugin's scripts")
+allowed("Mac-hosted Cowork: opens a step in another project's next/", wbash(OPEN.format(B)))
+allowed("Mac-hosted Cowork: closes a step there", wbash(CLOSE.format(B)))
+allowed("Mac-hosted Cowork: edits a step's file", wcall("PreToolUse", "Edit", {"file_path": f"{MP}/{STEP}", "old_string": "status: open", "new_string": "status: done"}))
 allowed("Mac-hosted Cowork: Write the plugin's own script into scripts/", wcall("PreToolUse", "Write", {"file_path": f"{MP}/scripts/VERSION", "content": text("VERSION")}))
 allowed("Mac-hosted Cowork: Write to a project's content", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/retirement/content/README.md", "content": "x"}))
 allowed("Mac-hosted Cowork: Write a project's instructions by name", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/retirement/INSTRUCTIONS.md", "content": "x"}))

@@ -44,10 +44,11 @@ for f in INTAKE.md prompts/adding-a-project.md templates/project-INSTRUCTIONS.md
 done
 # Nothing tracked points into a project's folder, real or planned, but Intake's,
 # which is part of how rethread runs: projects/intake, or projects/brain-intake
-# in history, which the check below keeps to dated text. The tests make projects
+# in history, which the check below keeps to dated text. And rethread's, whose
+# steps are what the work taught about how rethread runs (#53). The tests make projects
 # of their own, and `<name>` in a path is never a real one.
 hits="$(git grep -noE '(^|[^A-Za-z])projects/[A-Za-z0-9._-]*[A-Za-z0-9]' -- . ':!tests' \
-  | grep -vE 'projects/(brain-)?intake$')"
+  | grep -vE 'projects/((brain-)?intake|rethread)$')"
 if [ -z "$hits" ]; then pass "nothing tracked points into any project but Intake"
 else fail "nothing tracked points into any project but Intake" "$hits"; fi
 # Intake's folder is intake (#163). What carries a date is history and keeps the

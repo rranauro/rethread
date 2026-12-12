@@ -22,9 +22,6 @@ _Avoid_: note, takeaway, learning (that is kept without being settled)
 **Learning**: Something the owner took from a source and agreed to keep, without settling what they think or will do about it. It is kept as a claim tagged with its source and the date the source said it, in the entry it bears on. The owner settling it later adds a claim tagged as decided beside it. One kept before 2026-12-12 may be a `learning-` file, or a claim labelled as learned.
 _Avoid_: takeaway, conclusion, lesson
 
-**Lesson**: Something doing the work taught about how to do it better, that the owner agreed to keep. It belongs to the skill for that work, and carries no client or project details. It is the owner's content, an overlay on the plugin's skill that keeps winning over it across plugin updates until the owner retires it.
-_Avoid_: learning (that comes from a source), conclusion
-
 **Source**: Material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner saved for a reason, kept in `raw/` as they gave it. Its claims are dated when the source said them, and they go stale.
 _Avoid_: note, raw (`raw/` is where it is kept, not what it is)
 
@@ -37,7 +34,7 @@ _Avoid_: preview, diff
 **Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position or an answer goes into the entry it bears on, tagged as decided, as a decision does.
 _Avoid_: using "decision" for any conclusion
 
-**Next step**: Something the owner said they want to do or look into inside the rethread folder, with no date to do it by. It stays open, under *Next* in the README of the project it's for, until they say it is done or dropped.
+**Next step**: Something the owner wants to do or look into, kept at close as one file in its project's `next/` folder. It stays open until they say it is done or dropped, and its file stays as the record.
 _Avoid_: to-do, action item, task, commitment
 
 **Cowork session**: A conversation in Cowork. Its host is Anthropic's cloud, or, in some desktop apps, the Mac; the client app it was opened from doesn't say which.

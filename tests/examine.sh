@@ -57,12 +57,12 @@ under "$E" "a replaced entry is not called stale" "What comes back" "superseded_
 under "$E" "sources are read for stale claims" "What comes back" "sources/"
 
 # --- a project, cold -----------------------------------------------------------------
-for part in "**What this is**" "**Current state**" "**Decisions**" "**Open questions / blocked on**" "*Done or dropped*"; do
+for part in "**What this is**" "**Current state**" "**Decisions**" "**Open questions / blocked on**" "python3 scripts/next-steps open <name>"; do
   under "$E" "a project gives: $part" "A project" "$part"
 done
 for part in "Read the README first and merge" "_nothing yet_" "Unresolved:" \
             "\`GLOSSARY.md\` *Decision*" "so the list stays one list" \
-            "*Next* and *Done or dropped* aren't part of it"; do
+            "The project's \`next/\` isn't part of it"; do
   under "$E" "a README change follows: $part" "A project" "$part"
 done
 

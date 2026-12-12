@@ -37,15 +37,15 @@ finds() { # finds <label> <fixed string>
 }
 finds "the roles" 'id="the-roles"'
 finds "the kinds of kept knowledge" 'id="what-is-kept"'
-finds "how a lesson accrues and is folded" 'id="lessons"'
+finds "how what the work teaches reaches a skill" 'id="what-the-work-teaches"'
 finds "what a project and its declaration are" 'id="projects"'
 finds "every skill and what each responds to" 'id="skills"'
-for kind in conclusion learning lesson source; do
+for kind in conclusion learning source; do
   finds "the lifecycle of a $kind" "class=\"lane\" id=\"lane-$kind\""
 done
 for col in "Who says yes" "Dated" "Kept in" "Written by" "Ends up" "Replaced by"; do
   n="$(grep -oF -- ">$col</" <<<"$html" | wc -l | tr -d ' ')"
-  if [ "$n" = 4 ]; then pass "each kind says: $col"; else fail "each kind says: $col" "found it for $n of 4"; fi
+  if [ "$n" = 3 ]; then pass "each kind says: $col"; else fail "each kind says: $col" "found it for $n of 3"; fi
 done
 # Every skill the repository holds, outside the tests' fixtures, with its own triggers.
 # Each as <SKILL.md>, its name and its description as HTML shows it, one per line.
@@ -110,7 +110,7 @@ fresh; rm -r "$TMP/r/plugins/rethread/skills/setup"
 refuses "a page listing a skill that is gone fails the check" "$PAGE" --check
 fresh; sed -i.bak 's/^description: .*/description: Something else entirely./' "$TMP/r/plugins/rethread/skills/save/SKILL.md"
 refuses "a page giving a skill triggers other than its own fails the check" "$PAGE" --check
-fresh; sed -i.bak 's/^\*\*Lesson\*\*: Something doing/**Lesson**: Anything doing/' "$TMP/r/GLOSSARY.md"
+fresh; sed -i.bak 's/^\*\*Learning\*\*: Something the owner/**Learning**: Anything the owner/' "$TMP/r/GLOSSARY.md"
 refuses "a page whose definitions are not the glossary's fails the check" "$PAGE" --check
 fresh; printf '<!-- a change to the design -->\n' >> "$TMP/r/docs/how-rethread-works.template.html"
 refuses "a page that no longer matches its template fails the check" "$PAGE" --check

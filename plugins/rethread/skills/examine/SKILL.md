@@ -7,7 +7,7 @@ description: Look back over what the owner's rethread folder, their second brain
 
 How the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below), is looked back over: a topic across everything in it, or one project. Paths below are relative to it. `GLOSSARY.md` there says what each kind of thing is.
 
-This is version 1.44.0.
+This is version 1.46.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
@@ -18,10 +18,6 @@ This is version 1.44.0.
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not. Any project will do: what is examined need not be the one you are in.
 - **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't use this, and read nothing of the rethread folder's.
 
-## Lessons
-
-With reach, before you use this skill, list the lessons waiting for it (`python3 scripts/lessons waiting examine`, or each file in `lessons/examine/` whose header has no `folded:` line), read those you haven't read in this conversation, and follow them all. Where one and this skill disagree, the lesson wins, as `AGENTS.md` *Lessons* says. Where you can't look, say once in the conversation, "I may be missing recent lessons for this skill.", and go on.
-
 ## When
 
 When the owner asks, and at no other time. Don't offer it, and start nothing on a schedule. A question with one answer is answered as `AGENTS.md` *Answer questions* says; examining is looking back over all of it.
@@ -30,7 +26,7 @@ When the owner asks, and at no other time. Don't offer it, and start nothing on 
 
 Reach is as the `save` skill says, and you look the same way before you ask the owner for anything: with the tools for the Mac there but no rethread folder, ask for access to it first.
 
-With no reach, say: "I can't examine: I can't reach the rethread folder from here." Then stop. But for the line *Lessons* above asks for, give nothing in the rethread folder's place: not what Cowork's memory, an earlier part of the conversation or your own knowledge holds on the topic. When the owner asks again, look again from the start.
+With no reach, say: "I can't examine: I can't reach the rethread folder from here." Then stop. Give nothing in the rethread folder's place: not what Cowork's memory, an earlier part of the conversation or your own knowledge holds on the topic. When the owner asks again, look again from the start.
 
 If only part of it can be read, examine what you can, and begin by saying what you couldn't read.
 
@@ -79,7 +75,7 @@ Read `projects/<name>/INSTRUCTIONS.md`, its `content/README.md`, the rest of its
 2. **Current state** — where it actually stands now, not the plan.
 3. **Decisions** — what was decided and why: only a decision as `GLOSSARY.md` *Decision* says, newest first.
 4. **Open questions / blocked on** — including who or what it waits on.
-5. **Next** and *Done or dropped* — the steps as the owner left them.
+5. **Next** — the project's open next steps, as `python3 scripts/next-steps open <name>` lists them, each with its opened date.
 
 Then what it shows, as *What comes back* above says: what went quiet in it, and what may be stale. A step you would suggest is said here, as a suggestion. It becomes one only if the owner commits to it.
 
@@ -87,7 +83,7 @@ Then what it shows, as *What comes back* above says: what went quiet in it, and 
 
 - **Writing it, at close:** take the lock and the backup, and release the lock, as `AGENTS.md` *Writing entries* says. Where that has you stop, or you can't run the scripts (`AGENTS.md` *Scripts*), change nothing and say so.
 - Read the README first and merge. Never replace it whole, and change only what the owner was shown. Where the part a change was shown against has since changed, leave that part and say so. Nothing else in the project changes.
-- *Next* and *Done or dropped* aren't part of it, and neither is a suggestion block at the end of *Next*: they are the owner's (`AGENTS.md` *Next steps*).
+- The project's `next/` isn't part of it, and neither is any *Next* or *Done or dropped* section left in the README from before: next steps are the owner's (`AGENTS.md` *Next steps*).
 - Link to entries rather than repeating them. A `per` claim, or an older learned one, is repeated only as `WIKI.md` *Tagging claims* says, and never as a decision.
 - A decision the README lacks goes under its *Decisions*, only if it is a decision (`GLOSSARY.md` *Decision*). Where that decision is already in the list, merge into that item anything it lacks, such as a reason or a correction, and leave its date and its place as they are. Otherwise add it as one more item at the top of the list, dated, with its reason, and with no blank line before or after it, so the list stays one list. The same goes for a decision for another project that the owner keeps at close.
 - A section with nothing real in it says `_nothing yet_`.
@@ -96,6 +92,6 @@ Then what it shows, as *What comes back* above says: what went quiet in it, and 
 
 ## Writing nothing
 
-Examining changes nothing in the rethread folder: no file in `raw/`, `wiki/`, `sources/`, `archive/`, `lessons/` or any project, and nothing in Cowork's memory or an output file in its place. Don't offer to keep things as they come up. What the owner keeps of it goes through the `close` skill, like any other conversation. An entry that should change, or be marked as replaced, changes only by writing entries at close (`AGENTS.md` *Writing entries*), on their yes.
+Examining changes nothing in the rethread folder: no file in `raw/`, `wiki/`, `sources/`, `archive/` or any project, and nothing in Cowork's memory or an output file in its place. Don't offer to keep things as they come up. What the owner keeps of it goes through the `close` skill, like any other conversation. An entry that should change, or be marked as replaced, changes only by writing entries at close (`AGENTS.md` *Writing entries*), on their yes.
 
 What examining finds out about a project, the one you are in included, is not written to its README as it is found: it waits for close. What isn't examining goes on as it does in any session, as the `discuss` skill's *Writing nothing* says.

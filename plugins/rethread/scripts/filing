@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The lock and backup that writing entries (AGENTS.md, Writing entries), a
-README change at close, and folding a skill's lessons (AGENTS.md, Lessons) share.
-The script keeps its name, and these three commands, because the house rules
-know the lock by them.
+"""The lock and backup that writing entries (AGENTS.md, Writing entries) and a
+README change at close share; closing a next step (AGENTS.md, Next steps) takes
+the backup alone. The script keeps its name, and these three commands, because
+the house rules know the lock by them.
 
   python3 scripts/filing lock "<who>"   take the lock, or refuse and say who holds it
                                         and since when. A lock older than 30 minutes was

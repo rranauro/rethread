@@ -55,12 +55,12 @@ under "$K" "stopped, it reads and writes nothing more" "The boundaries" "read no
 under "$K" "it reads as AGENTS.md For the curator says" "Reading in" "\`AGENTS.md\` *For the curator*"
 under "$K" "it starts from the project's README" "Reading in" "\`projects/<name>/content/README.md\`"
 under "$K" "it starts from the wiki's index" "Reading in" "\`wiki/INDEX.md\`"
-under "$K" "it checks the scripts' copy before the first one" "Lessons" "copy-scripts"
+under "$K" "it checks the scripts' copy before the first one" "The scripts' copy" "copy-scripts"
 # Nothing of the rethread folder's but projects/ and the instructions is read, and nothing is
-# written, before the boundaries are checked: the scripts' copy and the lessons wait.
-order="$(grep -nE '^## (The boundaries|Lessons|Reading in)$|copy-scripts|scripts/lessons waiting' "$REPO/$K" | cut -d: -f1 | tr '\n' ' ')"
+# written, before the boundaries are checked: the scripts' copy waits.
+order="$(grep -nE "^## (The boundaries|The scripts' copy|Reading in)$|copy-scripts" "$REPO/$K" | cut -d: -f1 | tr '\n' ' ')"
 b_line="$(grep -n '^## The boundaries$' "$REPO/$K" | cut -d: -f1)"
-first_after="$(grep -nE 'copy-scripts|scripts/lessons waiting|scripts/filing' "$REPO/$K" | head -1 | cut -d: -f1)"
+first_after="$(grep -nE 'copy-scripts|scripts/filing' "$REPO/$K" | head -1 | cut -d: -f1)"
 if [ -n "$b_line" ] && [ -n "$first_after" ] && [ "$first_after" -gt "$b_line" ]; then pass "no script runs before the boundaries are checked"
 else fail "no script runs before the boundaries are checked" "lines: $order"; fi
 lacks "$K" "reading in reports nothing waiting" "scripts/filing waiting"
@@ -98,8 +98,8 @@ for s in save discuss close examine; do
   lacks "$f" "$s no longer puts every Code session in another repository outside" "(a Code session in another repository,"
 done
 
-# close keeps a curator's next steps in its own project's README, in either app
-has "$SKILLS/close/SKILL.md" "close writes next steps for this session's own project" "for this session's own project into its README"
+# close keeps each next step as a file in the next/ of the project the owner chose, in either app (#52)
+has "$SKILLS/close/SKILL.md" "close writes each next step as a file in the chosen project's next/" "as a new file in the \`next/\` of the project they chose"
 lacks "$SKILLS/close/SKILL.md" "close no longer says a Code session has no project" "from a Code session, which has none of its own"
 
 # --- AGENTS.md's curator rules no longer assume Cowork -------------------------------
