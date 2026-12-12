@@ -5,7 +5,7 @@ description: Make a video of any kind on any topic (an explainer or a tutorial, 
 
 # Make a video
 
-Takes one video from an idea to a published cut. This is the method, learned by making videos and kept in the rethread folder, the folder on the owner's Mac that the `save` skill's *Reach* finds ("the rethread folder" below). The project a video is for supplies its audience, brand and facts. Paths below are relative to the rethread folder.
+Takes one video from an idea to a published cut. This is the method, learned by making videos and kept in the rethread folder, the folder on the owner's Mac that the `converse` skill's *Reach* finds ("the rethread folder" below). The project a video is for supplies its audience, brand and facts. Paths below are relative to the rethread folder.
 
 This is version 1.2.0.
 
@@ -20,11 +20,11 @@ This skill needs Rethread, the `rethread` plugin, installed beside it. Before an
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not. Any project will do. Where the session has no project of its own, ask the owner which one the video is for.
-- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't use this, and don't offer to, unless the owner names the rethread folder. When they do, take the audience, the brand and the facts from them and from what they point to. Read nothing of the rethread folder's, and write nothing to it but what they ask for by the `save` skill.
+- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't use this, and don't offer to, unless the owner names the rethread folder. When they do, take the audience, the brand and the facts from them and from what they point to. Read nothing of the rethread folder's, and write nothing to it but what they ask for by the `converse` skill.
 
 ## Reach
 
-Reach is as the `save` skill says, and you look the same way before you ask the owner for anything: with the tools for the Mac there but no rethread folder, ask for access to it first.
+Reach is as the `converse` skill says, and you look the same way before you ask the owner for anything: with the tools for the Mac there but no rethread folder, ask for access to it first.
 
 With no reach, the method here still holds. Say what you are without before you start: "I couldn't read the project's README, so this is without it." Then ask the owner for what it would have said. Put nothing in its place, such as Cowork's memory or your own knowledge. What you make stays in the conversation: say that it isn't saved, and put it in the project when reach is back.
 

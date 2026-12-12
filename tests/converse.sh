@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Checks that one skill, converse, leads every conversation (#55): the plugin carries
+# converse and close in place of discuss, examine and save; converse reads what the
+# owner brings at once and keeps it without asking, looks outside facts up with their
+# dates, uses the wiki as background, writes nothing when looking back, hands a task to
+# an installed add-on, and asks nothing to be kept, since close is the one ask. And
+# that no shared rule or plugin skill still asks the owner's yes along the way.
+#
+#   tests/converse.sh
+set -uo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SKILLS=plugins/rethread/skills
+CV=$SKILLS/converse/SKILL.md
+fails=0
+pass() { printf 'ok   %s\n' "$1"; }
+fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
+has() { # has <file> <label> <fixed string>
+  if grep -qF -- "$3" "$REPO/$1" 2>/dev/null; then pass "$2"; else fail "$2" "not in $1: $3"; fi
+}
+lacks() { # lacks <file> <label> <fixed string>
+  if grep -qF -- "$3" "$REPO/$1" 2>/dev/null; then fail "$2" "still in $1: $3"; else pass "$2"; fi
+}
+under() { # under <file> <label> <heading> <fixed string>: in that ## section, its ### ones included
+  if grep -qF -- "$4" <<<"$(awk -v h="## $3" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/$1" 2>/dev/null)"; then pass "$2"
+  else fail "$2" "not under '## $3' in $1: $4"; fi
+}
+
+# --- the plugin carries converse and close, and none of the skills it replaces ---------
+for s in discuss examine save; do
+  if [ -z "$(git -C "$REPO" ls-files -- "$SKILLS/$s")" ] && [ ! -e "$REPO/$SKILLS/$s" ]; then pass "the plugin ships no $s skill"
+  else fail "the plugin ships no $s skill" "$SKILLS/$s is still there"; fi
+done
+for s in converse close; do
+  has "$SKILLS/$s/SKILL.md" "the plugin ships the $s skill" "name: $s"
+done
+
+# --- it is for every conversation ---------------------------------------------------
+desc="$(sed -n 's/^description: //p' "$REPO/$CV" 2>/dev/null | head -1)"
+for w in "Lead every conversation" "Use in every conversation in a session of the rethread folder"; do
+  case "$desc" in *"$w"*) pass "converse's description says: $w" ;;
+    *) fail "converse's description says: $w" "$desc" ;; esac
+done
+
+# --- a source the owner brings is read at once, and kept without asking ---------------
+S="A source the owner brings"
+under "$CV" "a source brought is read at once" "$S" "read it at once"
+under "$CV" "a source brought is saved without asking" "$S" "without asking whether to"
+under "$CV" "the owner's reason is never asked for" "Sources" "Don't ask for it"
+
+# --- outside facts are looked up, cited and dated -------------------------------------
+O="Outside facts"
+under "$CV" "a looked-up claim cites its link" "$O" "its link"
+under "$CV" "a looked-up claim gives its date" "$O" "and its date"
+under "$CV" "what wasn't looked up is marked from memory" "$O" "from memory"
+under "$CV" "a page is only read" "$O" "fill in no form"
+
+# --- the wiki is background, cited by entry and date ----------------------------------
+under "$CV" "the wiki is read before answering" "The wiki as background" "\`wiki/INDEX.md\`"
+under "$CV" "a wiki claim is cited by its entry and date" "The wiki as background" "the entry, linked, and the date its claim carries"
+
+# --- looking back writes nothing --------------------------------------------------------
+under "$CV" "looking back writes nothing" "What the owner has" "writing nothing"
+under "$CV" "looking back changes nothing in the rethread folder" "What the owner has" "Looking back changes nothing in the rethread folder"
+
+# --- a task an add-on covers goes to that add-on --------------------------------------
+under "$CV" "a task an installed add-on covers is handed to it" "Doing something together" "an installed add-on's skill covers"
+under "$CV" "the add-on's skill is used" "Doing something together" "hand it to that skill"
+
+# --- it asks nothing to be kept: close is the one ask ----------------------------------
+L="Leading"
+under "$CV" "it asks nothing to be kept" "$L" "Ask nothing to be kept"
+under "$CV" "asking to keep something now is a close" "$L" "When the owner asks to keep something now, that is a close"
+under "$CV" "it asks at most one question a turn" "$L" "at most one question a turn"
+under "$CV" "close is the one place the owner approves what is kept" "$L" "the one place the owner is asked to approve what is kept"
+
+# --- no shared rule or plugin skill still asks along the way ---------------------------
+rules=(AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md INTAKE.md)
+while IFS= read -r f; do rules+=("$f"); done < <(git -C "$REPO" ls-files -- prompts templates "$SKILLS/*/SKILL.md")
+for phrase in "ask once whether to save" "Ask them why they're saving it" "On their yes, keep it in \`OWNER.md\`" "with their OK, add it"; do
+  hits=""
+  for f in "${rules[@]}"; do grep -qiF -- "$phrase" "$REPO/$f" 2>/dev/null && hits="$hits $f"; done
+  if [ -z "$hits" ]; then pass "no shared rule or plugin skill says: $phrase"
+  else fail "no shared rule or plugin skill says: $phrase" "in:$hits"; fi
+done
+
+# --- nothing still sends a session to the save skill ----------------------------------
+# Older lines under a dated *Decisions* heading stay as history, and tests/release.sh's
+# fixtures are throwaway names.
+stale="$(git -C "$REPO" grep -nE -- '`save\\?` skill' -- . ':!tests/release.sh' ':!tests/converse.sh' | grep -vE ':- \*\*[0-9]{4}-[0-9]{2}-[0-9]{2}:')"
+if [ -z "$stale" ]; then pass "no tracked file says the \`save\` skill"
+else fail "no tracked file says the \`save\` skill" "$(cut -d: -f1,2 <<<"$stale" | tr '\n' ' ')"; fi
+
+# --- AGENTS.md: one section for conversations, and looking things up is allowed --------
+for m in "$CV" "$SKILLS/close/SKILL.md"; do
+  under AGENTS.md "AGENTS.md *Conversations* names $m" "Conversations" "$m"
+done
+for gone in "## Saving" "## Discussing and closing" "## Examining"; do
+  if grep -qx -- "$gone" "$REPO/AGENTS.md"; then fail "AGENTS.md no longer has $gone" "still there"
+  else pass "AGENTS.md no longer has $gone"; fi
+done
+under AGENTS.md "Out of Scope still bars accounts, payments and auth" "Out of Scope" "Anything touching accounts, payments, or auth"
+under AGENTS.md "Out of Scope allows looking outside facts up" "Out of Scope" "Looking things up to answer a question that turns on outside facts is allowed"
+lacks AGENTS.md "Out of Scope no longer bars the web unless asked" "Web browsing unless the owner explicitly asks"
+
+echo
+[ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

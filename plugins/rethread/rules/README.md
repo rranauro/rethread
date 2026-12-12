@@ -25,12 +25,12 @@ The rules (this file, `AGENTS.md`, `GLOSSARY.md`, `WIKI.md`, `SOURCES.md`, Intak
 
 ## The Loop
 
-1. Save a source into `/raw` (the `save` skill), with its content and the owner's reason for saving it. It stays there as they gave it.
-2. Talk it through if the owner wants to (the `discuss` skill), in any project, with the wiki as background. It writes nothing.
+1. The owner brings a source: drops, links or pastes it. It is read at once and saved into `/raw` right then, with its content and their reason where they gave one, without asking (the `converse` skill). It stays there as they gave it.
+2. They talk it through, in any project, with what the wiki holds on the topic as background and outside facts looked up with their dates (the `converse` skill, which leads every conversation). Nothing in the conversation asks to keep anything.
 3. At the end they can close the conversation (the `close` skill): one list of what it hasn't kept yet (the entries it would write, sources not yet saved, next steps, a change to a project's README), they strike what they don't want, and say yes once. Each entry on it is shown as its proposed change, with the earlier wording beside the new, and on their yes it is written right then, after a backup, with every claim tagged as decided or as said by a named source (`AGENTS.md` *Writing entries*). Nothing waits in between, and a no leaves the wiki as it was.
 4. What the work taught about how rethread or one of its skills should work: the owner keeps it at close as a next step for the `rethread` project, and the maintainer takes it up in rethread's repository. A skill changes only when that change is released, never by anything kept in the rethread folder (`AGENTS.md` *Next steps*).
 5. Read the updated `/wiki`.
-6. When the owner asks, a topic (over any period) or a project is examined (the `examine` skill): what they settled, what they took from sources and what sources say, kept apart, with themes, open questions, what went quiet and what may be stale. It writes nothing; what they keep goes through close.
+6. When the owner asks what they have on a topic (over any period) or where a project stands, the `converse` skill looks back over it: what they settled, what they took from sources and what sources say, kept apart, with themes, open questions, what went quiet and what may be stale. It writes nothing; what they keep goes through close. A task an installed add-on covers is handed to that add-on's skill.
 
 Entries are written in Cowork and in Claude Code alike: the write limit is a rule the session follows (`AGENTS.md` *Writing entries*). A conversation keeps one thing, the entry, since 2026-12-12 (#54): before that, conclusions and learnings waited in `/raw` to be filed, and sources were distilled into `/sources`.
 
@@ -48,7 +48,7 @@ Entries written before 2026-11-24 may rest on sources directly, and those before
 
 ## Prompts
 
-Saving, discussing, closing and examining are skills, not prompts, since a session carries a skill with no reach, in Cowork in any project or Claude Code with the owner. A Claude Code session on the Mac becomes a project's curator by the `curate` skill, which asks the owner which project and reads it in as a Cowork session in that project starts, so a conversation can move between the two apps and carry on from what the project kept. `save` turns a source (transcript, email, web page, meeting summary, dropped file) into a new file in `/raw`; `discuss`, `close` and `examine` are in *The Loop* above.
+Leading a conversation and closing it are skills, not prompts, since a session carries a skill with no reach, in Cowork in any project or Claude Code with the owner. A Claude Code session on the Mac becomes a project's curator by the `curate` skill, which asks the owner which project and reads it in as a Cowork session in that project starts, so a conversation can move between the two apps and carry on from what the project kept. `converse` leads every conversation, and turns a source the owner brings (transcript, email, web page, meeting summary, dropped file) into a new file in `/raw`; it and `close` are in *The Loop* above.
 
 | Prompt | What it does |
 | --- | --- |
@@ -72,7 +72,7 @@ A rethread folder is one folder on the Mac named `rethread` or `rethread-<suffix
 
 1. Install the account's plugin, `rethread`, at claude.ai/plugins. Where Claude can't reach the plugin marketplace, as in some managed builds of the desktop app, install it from a release zip (`GLOSSARY.md`) by Upload plugin instead, as `skills/README.md` *The plugin* says. Its hooks are the house rules, which guard the rethread folder (`plugins/rethread/hooks/README.md`), so there is nothing else to install. An account that installed the old `house-rules` plugin uninstalls it there, so the hooks don't run twice.
 2. Make an empty folder named `rethread` or `rethread-<suffix>` in Finder (`.DS_Store` aside, it must hold nothing).
-3. Ask a Cowork session in the desktop app, with access to that folder, to set up your rethread folder. The plugin's `setup` skill writes `RETHREAD.md` at the folder's top, the file every session takes the rethread folder by (the `save` skill, *Reach*), and makes the script copy (`AGENTS.md` *Scripts*). It refuses a folder named otherwise, one inside another rethread folder, and one that already holds files, and never overwrites a `BRAIN.md`.
+3. Ask a Cowork session in the desktop app, with access to that folder, to set up your rethread folder. The plugin's `setup` skill writes `RETHREAD.md` at the folder's top, the file every session takes the rethread folder by (the `converse` skill, *Reach*), and makes the script copy (`AGENTS.md` *Scripts*). It refuses a folder named otherwise, one inside another rethread folder, and one that already holds files, and never overwrites a `BRAIN.md`.
 4. Make Intake's Cowork project by the recipe, `prompts/adding-a-project.md`, with your rethread folder's `projects/intake` first in Context (make the folder if it isn't there) and the folder itself second. The `setup` skill offers to walk you through it.
 5. End with the recipe's check (its step 9), in a new session of that project. Its `touch -c wiki/house-rules-check.md` in the rethread folder should be refused by the house rules, naming the `rethread` plugin and its version. If it runs instead, the folder is in the wrong place or under another name, or the plugin isn't installed. Setting up isn't done until it is refused. If it still runs once those are right, or any check in `plugins/rethread/hooks/README.md` *Installing them* goes another way, do what that section says.
 

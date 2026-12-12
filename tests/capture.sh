@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that "raw/ holds sources." holds: the rule is stated where every
-# Cowork project reads it, the save skill has a template for every source kind,
+# Cowork project reads it, the converse skill has a template for every source kind,
 # a saved source can be found and read, and capture files in raw/ carry the
 # header the skill asks for.
 #
@@ -11,7 +11,7 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FIX="$REPO/tests/fixtures/capture"
-SAVE=plugins/rethread/skills/save/SKILL.md  # the capture rules, carried by the save skill (#61)
+SAVE=plugins/rethread/skills/converse/SKILL.md  # the capture rules, carried by the converse skill (#61, #55)
 # The capture rules themselves, in the rethread plugin's scripts/: its house rules check a
 # capture with them as a session saves it (#1), and a session runs check-captures from
 # the rethread folder's copy where they couldn't (#14).
@@ -48,7 +48,7 @@ templates="$(awk '/^```markdown$/{on=1;k="";w=0;next} on&&/^```$/{if(k!="")print
 for spec in $SOURCE_KINDS; do
   kind="${spec%%:*}"
   if grep -qx "$kind 1" <<<"$templates"; then pass "capture has a $kind template with a why line"
-  else fail "capture has a $kind template with a why line" "no such template in the save skill"; fi
+  else fail "capture has a $kind template with a why line" "no such template in the converse skill"; fi
 done
 
 # --- a saved source keeps its content (#60) ------------------------------------
@@ -109,10 +109,10 @@ else fail "content supplied later is found from the source it completes" "got: $
 # --- a decision is listed once (#30) ---------------------------------------------
 # A session may already have written the decision into the README as it was
 # settled, so a README change at close merges rather than adds a second.
-readme="$(sed -n '/^## A project/,/^## /p' "$REPO/plugins/rethread/skills/examine/SKILL.md")"
+readme="$(awk '$0=="### A project"{on=1;next} on&&/^##+ /{exit} on' "$REPO/$SAVE")"
 for phrase in "already in the list" "merge into that item" "one more item at the top"; do
   if [[ "$readme" == *"$phrase"* ]]; then pass "a README change says: $phrase"
-  else fail "a README change says: $phrase" "not under ## A project in the examine skill"; fi
+  else fail "a README change says: $phrase" "not under ### A project in the converse skill"; fi
 done
 close="$(sed -n '/^## What isn.t on it/,/^## /p' "$REPO/plugins/rethread/skills/close/SKILL.md")"
 if [[ "$close" == *"never write it there twice"* ]]; then pass "close never writes a decision into Decisions twice"
@@ -120,9 +120,9 @@ else fail "close never writes a decision into Decisions twice" "not under ## Wha
 
 # --- a learning is kept only on the owner's yes (#59) --------------------------------
 learned="$(sed -n '/^## A conclusion or a learning/,/^## /p' "$REPO/$SAVE")"
-for phrase in "write it only on their yes" "when the source said it" "with no source it isn't a learning"; do
+for phrase in "writing it on their yes" "when its source said it" "with no source it isn't one"; do
   if [[ "$learned" == *"$phrase"* ]]; then pass "capture's learning rule says: $phrase"
-  else fail "capture's learning rule says: $phrase" "not under ## A conclusion or a learning in the save skill"; fi
+  else fail "capture's learning rule says: $phrase" "not under ## A conclusion or a learning in the converse skill"; fi
 done
 if sed -n '/^### A dropped file/,/^## /p' "$REPO/$SAVE" | grep -qF '`learning-`'; then
   pass "a dropped file can't take the learning- prefix"

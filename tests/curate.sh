@@ -90,7 +90,7 @@ then pass "the mark it makes is the one the house rules know"
 else fail "the mark it makes is the one the house rules know" "${mark:-no mark in the skill}"; fi
 
 # --- the other skills admit it (tests/plugin-rules.sh pins their In the rethread folder line) ---
-for s in save discuss close examine; do
+for s in converse close; do
   f=$SKILLS/$s/SKILL.md
   d="$(sed -n 's/^description: //p' "$REPO/$f" | head -1)"
   case "$d" in *"curate skill's in Claude Code"*) pass "$s's description admits it too" ;;
@@ -110,8 +110,8 @@ under AGENTS.md "in Claude Code a backup stands in for the house rules" "For the
 under AGENTS.md "a session in the development repository is still the maintainer" "Two roles" "A session in rethread's development repository is the maintainer"
 
 # --- the plugin's list of skills names it ------------------------------------------
-has skills/README.md "skills/README.md lists curate" "\`examine\`, \`curate\`, \`read-first\` and \`setup\`"
-has DEVELOPING.md "DEVELOPING.md lists curate" "\`examine\`, \`curate\`, \`read-first\` and \`setup\`"
+has skills/README.md "skills/README.md lists curate" "\`close\`, \`curate\`, \`read-first\` and \`setup\`"
+has DEVELOPING.md "DEVELOPING.md lists curate" "\`close\`, \`curate\`, \`read-first\` and \`setup\`"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

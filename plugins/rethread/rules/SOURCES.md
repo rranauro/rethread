@@ -4,7 +4,7 @@ This file says how to find a source that was saved, and how to read an older dis
 
 ## Finding a saved source
 
-A saved source keeps its content from the day it was saved (the `save` skill), in `raw/`, where it stays; one moved before 2026-12-12 is in `archive/`. Any session may look for one by what it is about, and read it. Run these from the rethread folder, or search the same way with whatever search tool you have:
+A saved source keeps its content from the day it was saved (the `converse` skill), in `raw/`, where it stays; one moved before 2026-12-12 is in `archive/`. Any session may look for one by what it is about, and read it. Run these from the rethread folder, or search the same way with whatever search tool you have:
 
 ```sh
 grep -rliE --exclude='note-*' --exclude='learning-*' --exclude=INDEX.tsv '<words>' raw archive  # every saved source that uses these words

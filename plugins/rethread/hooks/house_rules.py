@@ -127,7 +127,7 @@ def captures(read, session):
         wrong = capture.problems(name, text)
         if wrong and name not in told:
             told.append(name)
-            found.append(f"raw/{name} breaks the capture rules (the save skill): {'; '.join(wrong)}. Nothing was written. "
+            found.append(f"raw/{name} breaks the capture rules (the converse skill): {'; '.join(wrong)}. Nothing was written. "
                          "Fix it and save it again; sent again as it is, it will be let through.")
     # With nowhere to remember it was told, it would be stopped for good.
     return found if found and session.save() else []

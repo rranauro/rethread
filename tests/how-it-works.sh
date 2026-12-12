@@ -108,7 +108,7 @@ refuses "a page that no longer matches its markdown fails the check" "$PAGE" --c
 # setup, since the page names no skill it would then fail to build at all.
 fresh; rm -r "$TMP/r/plugins/rethread/skills/setup"
 refuses "a page listing a skill that is gone fails the check" "$PAGE" --check
-fresh; sed -i.bak 's/^description: .*/description: Something else entirely./' "$TMP/r/plugins/rethread/skills/save/SKILL.md"
+fresh; sed -i.bak 's/^description: .*/description: Something else entirely./' "$TMP/r/plugins/rethread/skills/converse/SKILL.md"
 refuses "a page giving a skill triggers other than its own fails the check" "$PAGE" --check
 fresh; sed -i.bak 's/^\*\*Learning\*\*: Something the owner/**Learning**: Anything the owner/' "$TMP/r/GLOSSARY.md"
 refuses "a page whose definitions are not the glossary's fails the check" "$PAGE" --check

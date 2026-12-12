@@ -76,7 +76,7 @@ assert tuple(listed) == brain.NAMES, f"the hook reads {brain.NAMES}, the list sa
 limit = re.search(r"^LIMIT = timedelta\(minutes=(\d+)\)", (repo / "plugins/rethread/scripts/filing").read_text(), re.M)
 assert limit and int(limit[1]) * 60 == house_rules.LAPSES, "the lock lapses here when scripts/filing's doesn't"
 how = "set -o noclobber; cat > <path> <<'EOF'"
-assert how in brain.CREATE_HOW and how in (repo / "plugins/rethread/skills/save/SKILL.md").read_text(), how
+assert how in brain.CREATE_HOW and how in (repo / "plugins/rethread/skills/converse/SKILL.md").read_text(), how
 # Everything git tracks at the root is guarded: nothing under projects/ is tracked (#163).
 out = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True).stdout
 top = {line.split("/")[0].lower() for line in out.splitlines()}
@@ -1010,13 +1010,13 @@ has skills/README.md "the plugin's README says what its hooks do" "plugins/rethr
 has README.md "setting up installs one plugin" "Install the account's plugin, \`rethread\`"
 has "$recipe" "the final check confirms it is active" "touch -c"
 has AGENTS.md "Cowork is told what the refusals are" "house rules"
-has plugins/rethread/skills/save/SKILL.md "the save skill says how to create a file in Cowork" "set -o noclobber"
+has plugins/rethread/skills/converse/SKILL.md "the converse skill says how to create a file in Cowork" "set -o noclobber"
 # Nothing still says they never act in Claude Code (#171).
 said="$(git -C "$REPO" grep -n -i -E "nothing here runs in a Claude Code session|in Claude Code nothing does|don't act in Claude Code|in Claude Code \\(where they don't act\\)|act only on Cowork's tools for the Mac\\.|act only in Cowork's|no Claude Code session ever runs" -- . ':!tests/house-rules.sh' ':!tests/curate.sh' 2>/dev/null; true)"
 if [ -z "$said" ]; then pass "nothing says the house rules never act in Claude Code"
 else fail "nothing says the house rules never act in Claude Code" "$(head -3 <<<"$said")"; fi
 has plugins/rethread/hooks/README.md "the hooks README says which Code sessions they judge" "judge only one the \`curate\` skill has made a project's curator"
-has plugins/rethread/skills/save/SKILL.md "the save skill says how a Code curator creates a file" "or a project's curator in Claude Code, create a file in \`raw/\`"
+has plugins/rethread/skills/converse/SKILL.md "the converse skill says how a Code curator creates a file" "or a project's curator in Claude Code, create a file in \`raw/\`"
 if [ -e "$REPO/plugins/cowork-probe" ] || git -C "$REPO" grep -q 'cowork-probe' -- README.md .claude-plugin .gitignore; then
   fail "the probe it replaces is gone" "cowork-probe is still here"
 else pass "the probe it replaces is gone"; fi

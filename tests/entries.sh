@@ -22,7 +22,7 @@ section() { # section <file> <heading>: the lines under it, to the next heading 
 
 AGENTS="$(section AGENTS.md '## Writing entries')"
 CLOSE=plugins/rethread/skills/close/SKILL.md
-SAVE=plugins/rethread/skills/save/SKILL.md
+SAVE=plugins/rethread/skills/converse/SKILL.md
 
 # --- the retired prompts, skill and commands are gone ------------------------------
 for f in prompts/translate.md prompts/distill.md plugins/rethread/rules/prompts/translate.md \
@@ -121,8 +121,8 @@ says "close writes the entries by Writing entries" "$keep" '**Write the entries*
 says "close saves sources before the entries that link them" "$keep" "1. **Save** each source"
 answer="$(section "$CLOSE" "## The owner's answer")"
 says "a no to the list leaves nothing waiting" "$answer" "Nothing is left waiting, and nothing is offered at the start of a later session."
-says "save keeps a conclusion or a learning only by Writing entries" "$(section "$SAVE" '## A conclusion or a learning')" \
-  'keep it as `AGENTS.md` *Writing entries* says: show its proposed change, and write it only on their yes to that'
+says "converse keeps a conclusion or a learning only by Writing entries" "$(section "$SAVE" '## A conclusion or a learning')" \
+  'keep it as `AGENTS.md` *Writing entries* says, showing its proposed change and writing it on their yes to that'
 says "the maintainer keeps one only on the owner's yes to its change" \
   "$(grep -F '**Keeping a conclusion or a learning:**' "$REPO/CLAUDE.md")" "only on their yes to its proposed change"
 
@@ -140,7 +140,7 @@ case "$answer" in *'tagged `decided` is the owner'*'tagged `per` is someone else
   *) fail "answering tells a decided claim from a source's" "not in AGENTS.md's Answer questions line" ;; esac
 
 # --- a source is kept as the owner gave it, and stays (tests/sources.sh has the rest) --
-says "save keeps a source where it is saved" "$(section "$SAVE" '## Sources')" "it stays where it is saved, as it is"
+says "converse keeps a source where it is saved" "$(section "$SAVE" '## Sources')" "it stays where it is saved, as it is"
 
 # --- the terms ---------------------------------------------------------------------
 for term in "**Entry**:" "**Conclusion**:" "**Learning**:" "**Source**:" "**Proposed change**:"; do

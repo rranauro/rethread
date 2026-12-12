@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Checks that the owner can talk a saved source through and then keep what came of it
-# with one list and one yes (#62): discuss and close are carried by the plugin
-# beside save, discussing writes nothing, close keeps nothing without a yes, and
-# close and /distill distill by the same prompt. tests/save-skill.sh checks the
-# plugin itself, and tests/intake-offer.sh Intake's project choice.
+# Checks that the owner can talk a source through and then keep what came of it
+# with one list and one yes (#62): converse (#55) and close are carried by the plugin,
+# talking writes nothing but the source brought, and close keeps nothing without a yes.
+# tests/save-skill.sh checks the plugin itself, tests/converse.sh how converse leads,
+# and tests/intake-offer.sh Intake's project choice.
 #
 #   tests/discuss-close.sh
 set -uo pipefail
@@ -28,29 +28,29 @@ under() { # under <file> <label> <heading> <fixed string>
 }
 description() { sed -n 's/^description: //p' "$REPO/$SKILLS/$1/SKILL.md" 2>/dev/null | head -1; }
 
-# --- carried as save is, and kept out of sessions outside the rethread folder ---------------
-for s in discuss close; do
+# --- carried by the plugin, and kept out of sessions outside the rethread folder ---------------
+for s in converse close; do
   has "$SKILLS/$s/SKILL.md" "$s is a skill the plugin carries" "name: $s"
   case "$(description "$s")" in
-    *"Use only in a session of the rethread folder"*) pass "$s's description keeps it out of sessions outside the rethread folder" ;;
-    *) fail "$s's description keeps it out of sessions outside the rethread folder" "$(description "$s")" ;;
+    *"in a session of the rethread folder"*) pass "$s's description keeps it to sessions of the rethread folder" ;;
+    *) fail "$s's description keeps it to sessions of the rethread folder" "$(description "$s")" ;;
   esac
   under "$SKILLS/$s/SKILL.md" "$s does nothing outside the rethread folder" "Where this applies" "Anywhere else"
-  under AGENTS.md "AGENTS.md sends a session without $s to its master" "Discussing and closing" "$SKILLS/$s/SKILL.md"
+  under AGENTS.md "AGENTS.md sends a session without $s to its master" "Conversations" "$SKILLS/$s/SKILL.md"
 done
 
-# --- discuss: the wiki as background, and nothing written --------------------------
-D=$SKILLS/discuss/SKILL.md
-under "$D" "discuss finds the source as SOURCES.md says" "Read first" "*Finding a saved source*"
-under "$D" "discuss reads what the wiki says on the topic" "Read first" "\`wiki/INDEX.md\`"
-under "$D" "discuss says so when it couldn't read the wiki" "What you couldn't read" "I couldn't read the wiki"
-under "$D" "discuss changes nothing in the rethread folder" "Writing nothing" "Discussing changes nothing in the rethread folder"
-under "$D" "discuss makes no offer to keep anything" "Writing nothing" "Don't offer to keep"
+# --- converse: the wiki as background, and nothing asked to be kept --------------------------
+D=$SKILLS/converse/SKILL.md
+under "$D" "converse finds a saved source as SOURCES.md says" "A source the owner brings" "*Finding a saved source*"
+under "$D" "converse reads what the wiki says on the topic" "The wiki as background" "\`wiki/INDEX.md\`"
+under "$D" "converse says so when it couldn't read the wiki" "What you couldn't read" "I couldn't read the wiki"
+under "$D" "converse asks nothing to be kept" "Leading" "Never ask whether to save, keep or file anything"
+under "$D" "converse makes no offer to keep anything" "Leading" "don't offer to as things come up"
 
 # --- close: one list, one yes ------------------------------------------------------
 C=$SKILLS/close/SKILL.md
 # Where close says how a save is made outside, it says what save does (#10).
-under "$C" "close says a save outside is named as save says" "Where this applies" "or one of its projects, as the \`save\` skill's *Named from outside* says"
+under "$C" "close says a save outside is named as converse says" "Where this applies" "or one of its projects, as the \`converse\` skill's *Named from outside* says"
 under "$C" "an unasked offer is made at most once" "When to close" "at most once in a conversation"
 under "$C" "no hook starts it" "When to close" "Nothing else starts it"
 for kind in "entry" "source" "next step for rethread" "next step" "README change"; do
@@ -103,7 +103,7 @@ under "$C" "a list nobody answered closed nothing" "What isn't on it" "closed no
 under "$C" "with no reach it shows the list and writes nothing" "With no reach" "Show the list"
 under "$C" "with no reach it says so in settled words" "With no reach" "None of this is saved. It is still in this conversation."
 under "$C" "with no reach it asks for no yes" "With no reach" "Don't ask for a yes"
-under "$C" "it saves by the save skill" "Keeping it" "\`save\` skill"
+under "$C" "it saves by the converse skill" "Keeping it" "\`converse\` skill (*Sources*)"
 under "$C" "it writes the entries in this session" "Keeping it" "*Writing entries*"
 under "$C" "what can't be written is reported as only in this conversation" "Keeping it" "still only in this conversation"
 under "$C" "a project may add its own choice" "The list" "project's own instructions"
@@ -125,12 +125,12 @@ for cmd in 'scripts/filing lock' 'scripts/filing backup' 'scripts/filing unlock'
 done
 lacks AGENTS.md "the curator no longer sends every source to a Code session" "When a source is waiting, tell"
 
-# --- save no longer asks about each thing as it comes up ---------------------------
-S=$SKILLS/save/SKILL.md
-lacks "$S" "save doesn't offer each conclusion as it comes up" "Save this as a conclusion?"
-lacks "$S" "save doesn't offer each learning as it comes up" "Keep this as a learning?"
-under "$S" "save leaves what came up to close" "A conclusion or a learning" "\`close\`"
-under "$S" "save writes a conclusion only on a yes" "A conclusion or a learning" "write it only on their yes"
+# --- converse doesn't ask about each thing as it comes up ---------------------------
+S=$SKILLS/converse/SKILL.md
+lacks "$S" "converse doesn't offer each conclusion as it comes up" "Save this as a conclusion?"
+lacks "$S" "converse doesn't offer each learning as it comes up" "Keep this as a learning?"
+under "$S" "converse leaves what came up to close" "A conclusion or a learning" "\`close\`"
+under "$S" "from outside, converse writes a conclusion only on a yes" "A conclusion or a learning" "writing it on their yes"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

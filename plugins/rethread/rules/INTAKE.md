@@ -13,7 +13,7 @@ skills: []
 
 Three jobs:
 
-1. **Keeping the rethread folder fed.** Save what the owner pastes or links into `raw/` by the `save` skill, and keep what they settle or take from it in the wiki at close (`AGENTS.md` *Writing entries*), so the wiki stays current.
+1. **Keeping the rethread folder fed.** Save what the owner pastes or links into `raw/` as they bring it, by the `converse` skill, and keep what they settle or take from it in the wiki at close (`AGENTS.md` *Writing entries*), so the wiki stays current.
 2. **Talking through topics that aren't a project yet:** any topic that has no `projects/` folder of its own, such as personal finance, a design trend or a Claude feature. What the owner settles, and what they take from a source without settling it, is kept at close as claims in the entries it bears on, which belong to no project; *Ending a chat* below says which project's README gets a decision.
 3. **Helping the owner use Cowork well:** how projects are set up, what Cowork can and can't do, and the habits that make a session useful. *Using Cowork well* below says how.
 
@@ -29,7 +29,7 @@ A claim about a Claude feature from six months ago may no longer be true.
 
 ## Processing the inbox
 
-When the owner asks to process the inbox, list the sources saved in `raw/` (`README.md` *What raw holds*), and offer to talk one through (the `discuss` skill): what they take from it is kept at close.
+When the owner asks to process the inbox, list the sources saved in `raw/` (`README.md` *What raw holds*), and offer to talk one through (the `converse` skill): what they take from it is kept at close.
 
 ## Using Cowork well
 

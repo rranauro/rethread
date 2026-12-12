@@ -28,7 +28,7 @@ says "to install it by uploading the zip" "Upload plugin"
 says "not to unzip it before uploading" "Don't unzip"
 says "to make an empty folder named rethread in Finder" 'empty folder named `rethread` in Finder'
 says "to ask a Cowork session with access to it to set it up" "set up my rethread folder"
-says "how to tell which version is installed" "which version of the save skill"
+says "how to tell which version is installed" "which version of rethread"
 says "where the newest version is" "Releases page"
 says "how a newer version is installed" "upload it the same way"
 says "what to do if Claude then shows two, or refuses it" "remove the installed one"

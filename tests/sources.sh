@@ -42,7 +42,7 @@ has SOURCES.md "SOURCES.md says no distilled file is made" "No separate distille
 has SOURCES.md "SOURCES.md says nothing writes a distilled source now" "Nothing writes one now"
 has GLOSSARY.md "GLOSSARY.md defines a distilled source" '**Distilled source**:'
 if [ -f "$REPO/SOURCES.md" ]; then pass "SOURCES.md exists"; else fail "SOURCES.md exists" "missing"; fi
-for f in AGENTS.md README.md plugins/rethread/skills/examine/SKILL.md; do
+for f in AGENTS.md README.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f points at SOURCES.md" 'SOURCES.md'
 done
 for f in prompts/distill.md plugins/rethread/rules/prompts/distill.md .claude/skills/distill/SKILL.md; do

@@ -17,7 +17,7 @@ info() { printf '\033[36m==>\033[0m %s\n' "$*"; }
 # being one. It is set once per clone, in the clone's own git config
 # (brain.folder), which every worktree of the clone shares, so each finds the
 # same folder wherever on the Mac it is. It is named only while it holds a
-# marker, the file a session takes the folder by (the save skill, Reach):
+# marker, the file a session takes the folder by (the converse skill, Reach):
 # RETHREAD.md, which setup writes, or BRAIN.md, which a folder set up before the
 # rename holds (#6).
 MARKER_FILES=(RETHREAD.md BRAIN.md)
@@ -73,7 +73,7 @@ cmd_backup() {
 }
 
 # Marks this folder as a rethread folder (#93): RETHREAD.md at its top (or BRAIN.md, in a folder set up before #6) is what a session takes
-# the rethread folder by (the save skill, Reach). Only in a clone, never a worktree or a
+# the rethread folder by (the converse skill, Reach). Only in a clone, never a worktree or a
 # copy, and only under a name the house rules guard
 # (a name plugins/rethread/hooks/brain-names lists, or that name followed by
 # -<suffix>, #126), since a folder named otherwise has no guard. Never in a folder
@@ -120,7 +120,7 @@ print(brain.INTAKE)' "$ROOT/plugins/rethread/hooks" "$ROOT")
     (set -o noclobber; cat > "$ROOT/RETHREAD.md" <<EOF
 # This folder is a rethread folder
 
-Written by \`bin/brain setup\` on $(date +%Y-%m-%d). A session takes the folder that holds this file for your rethread folder (the \`save\` skill, *Reach*), so keep it here: without it, no session will save or file in this folder. Don't copy it into another folder, which would be taken for this one too.
+Written by \`bin/brain setup\` on $(date +%Y-%m-%d). A session takes the folder that holds this file for your rethread folder (the \`converse\` skill, *Reach*), so keep it here: without it, no session will save or file in this folder. Don't copy it into another folder, which would be taken for this one too.
 EOF
     )
     info "wrote $ROOT/RETHREAD.md: sessions now take this folder for your rethread folder"
@@ -211,7 +211,7 @@ USAGE
 
 case "${1:-help}" in
   translate|distill) retired "$1" "a conversation's close writes what the owner keeps into wiki entries, on their yes, as AGENTS.md *Writing entries* says, and a source stays in raw/ as it was saved" ;;
-  synthesis|digest) retired "$1" "ask a session of the rethread folder to examine a topic or a project, as AGENTS.md *Examining* says" ;;
+  synthesis|digest) retired "$1" "ask a session of the rethread folder what you have on a topic or where a project stands, as the converse skill says (AGENTS.md *Conversations*)" ;;
   setup)     cmd_setup ;;
   where)     shift; cmd_where "$@" ;;
   backup)    cmd_backup ;;

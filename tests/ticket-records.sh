@@ -38,11 +38,9 @@ case "$curator" in
 esac
 has WIKI.md "writing an entry points at it" "*$rule*"
 has WIKI.md "writing an entry never writes a ticket's status" "never its status"
-examine=plugins/rethread/skills/examine/SKILL.md
-has $examine "examine points at it" "*$rule*"
-has $examine "examine drops a status a wiki claim states" "even where a wiki entry states its status"
+has plugins/rethread/skills/converse/SKILL.md "converse drops a status a wiki claim states" "even where a wiki entry states its status"
 has CLAUDE.md "the maintainer records a ticket it files" "*$rule*"
-has plugins/rethread/skills/save/SKILL.md "save sends a ticket's record to the rule" "*$rule*"
+has plugins/rethread/skills/converse/SKILL.md "converse sends a ticket's record to the rule" "*$rule*"
 has plugins/rethread/skills/close/SKILL.md "close lists a ticket's record for another project" "the record of a ticket filed for it"
 
 echo

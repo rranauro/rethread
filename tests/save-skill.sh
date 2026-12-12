@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that saving is a carried skill (#61): the rethread plugin in the
+# Checks that saving is a carried skill (#61; the converse skill's since #55): the rethread plugin in the
 # brain's marketplace holds it, it is the one master of the capture rules, it
 # names no project, it says which version it is, and the instructions that used
 # to name a prompt send every session to it. tests/capture.sh checks the capture
@@ -10,7 +10,7 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLUGIN=plugins/rethread
-SKILL=$PLUGIN/skills/save/SKILL.md
+SKILL=$PLUGIN/skills/converse/SKILL.md
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -91,7 +91,7 @@ if [ -z "$hits" ]; then pass "the plugin holds no address"; else fail "the plugi
 # --- where it applies, and what it does with no reach ------------------------------
 desc="$(fields description "$REPO/$SKILL")"
 case "$desc" in
-  *"only when the owner names the rethread folder"*) pass "the description keeps it out of sessions outside the rethread folder" ;;
+  *"only to save something there when the owner names the rethread folder"*) pass "the description keeps it out of sessions outside the rethread folder" ;;
   *) fail "the description keeps it out of sessions outside the rethread folder" "$desc" ;;
 esac
 case "$desc" in
@@ -100,7 +100,7 @@ case "$desc" in
 esac
 under "outside the rethread folder it saves only on the owner's word" "Where this applies" "unless the owner names the rethread folder"
 under "outside the rethread folder, a bare request to save isn't the owner's word" "Where this applies" "is not them saying so"
-under "outside the rethread folder it reads only the entries a conclusion touches" "Where this applies" "reading only \`wiki/INDEX.md\` and the entries the change touches"
+under "outside the rethread folder it reads only the entries a conclusion touches" "A conclusion or a learning" "reading only \`wiki/INDEX.md\` and the entries the change touches"
 # Outside the rethread folder's sessions, a save is named by the folder's name or
 # one of its projects' (#10), and the rule has a subsection of its own.
 case "$desc" in
@@ -139,16 +139,12 @@ case "$order" in
   *"**Ask first.**"*) pass "the request for the folder comes before the no-reach answer" ;;
   *) fail "the request for the folder comes before the no-reach answer" "first in Reach: ${order:-neither}" ;;
 esac
-case "$desc" in
-  *"still can't reach the rethread folder after asking for its folder"*) pass "the description offers not saved only after asking" ;;
-  *) fail "the description offers not saved only after asking" "$desc" ;;
-esac
 # Which folder is the rethread folder (#93): the marker setup writes, not a path or AGENTS.md.
 under "the rethread folder is the folder holding RETHREAD.md or BRAIN.md" "Reach" "the one that holds \`RETHREAD.md\` or \`BRAIN.md\` at its top"
 under "its name or AGENTS.md doesn't make a folder the rethread folder" "Reach" "Its name, \`AGENTS.md\` or \`raw/\` don't make a folder the rethread folder"
 under "with no rethread folder, it asks for the owner's" "Reach" "ask the owner for their rethread folder"
 under "with two, it asks which" "Reach" "ask the owner which"
-under "with two, it never touches the other" "Reach" "Never read, save or file in the other"
+under "with two, it never touches the other" "Reach" "Never read, save or write in the other"
 under "a named folder with no marker is said" "Reach" "isn't set up"
 under "the names are the one list" "Reach" "plugins/rethread/hooks/brain-names"
 # There, CLAUDE.md names it with bin/brain where (tests/filing.sh checks the rule).
@@ -166,15 +162,15 @@ under "saved is said only of a file that was seen" "After writing" "before you s
 stale="$(git -C "$REPO" grep -nF "prompts/capture.md" -- . ':!tests/save-skill.sh')"
 if [ -z "$stale" ] && [ ! -e "$REPO/prompts/capture.md" ]; then pass "no second copy: prompts/capture.md is gone, and nothing names it"
 else fail "no second copy: prompts/capture.md is gone, and nothing names it" "$(cut -d: -f1,2 <<<"$stale" | tr '\n' ' ')"; fi
-copies="$(git -C "$REPO" ls-files -- '*/save/SKILL.md' 'skills/save' '.claude/skills/save')"
-if [ "$copies" = "$SKILL" ]; then pass "the save skill has one master"
-else fail "the save skill has one master" "tracked: $(echo $copies)"; fi
+copies="$(git -C "$REPO" ls-files -- '*/converse/SKILL.md' 'skills/converse' '.claude/skills/converse')"
+if [ "$copies" = "$SKILL" ]; then pass "the converse skill has one master"
+else fail "the converse skill has one master" "tracked: $(echo $copies)"; fi
 # Both roles save, so the fallback is in a section both read, not Cowork's alone.
-if sed -n '/^## Saving/,/^## /p' "$REPO/AGENTS.md" | grep -qF "$SKILL"; then pass "AGENTS.md sends a session without the skill to the master"
-else fail "AGENTS.md sends a session without the skill to the master" "not under ## Saving"; fi
-if sed -n '/^## Saving/,/^## /p' "$REPO/AGENTS.md" | grep -qF "*Writing entries*"; then pass "AGENTS.md says a conclusion is kept in an entry, not saved"
-else fail "AGENTS.md says a conclusion is kept in an entry, not saved" "not under ## Saving"; fi
-for f in AGENTS.md CLAUDE.md README.md; do has "$f" "$f names the save skill" "\`save\` skill"; done
+if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/AGENTS.md" | grep -qF "$SKILL"; then pass "AGENTS.md sends a session without the skill to the master"
+else fail "AGENTS.md sends a session without the skill to the master" "not under ## Conversations"; fi
+if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/AGENTS.md" | grep -qF "*Writing entries*"; then pass "AGENTS.md says a conclusion is kept in an entry, not saved"
+else fail "AGENTS.md says a conclusion is kept in an entry, not saved" "not under ## Conversations"; fi
+for f in AGENTS.md CLAUDE.md README.md; do has "$f" "$f names the converse skill" "\`converse\` skill"; done
 
 # --- setup says how it gets to every project -----------------------------------------
 recipe=prompts/adding-a-project.md
@@ -183,12 +179,12 @@ case "$step" in
   *rethread*skills/README.md*) pass "setup tells the owner how the plugin's skills get there" ;;
   *) fail "setup tells the owner how the plugin's skills get there" "step 7 of $recipe: $step" ;;
 esac
-if grep -E '^9\. ' "$REPO/$recipe" | grep -qF "version of the save skill"; then pass "setup's final check asks for the skill's version"
+if grep -E '^9\. ' "$REPO/$recipe" | grep -qF "which version of rethread"; then pass "setup's final check asks for the skill's version"
 else fail "setup's final check asks for the skill's version" "not in step 9 of $recipe"; fi
 
 # --- one place says how it is installed, updated and checked --------------------------
 delivery="$(awk '/^## The plugin/{on=1;next} on&&/^## /{exit} on' "$REPO/skills/README.md")"
-for phrase in "Sync automatically" "bin/brain skills" "version of the save skill" "release workflow" "leaves the version alone"; do
+for phrase in "Sync automatically" "bin/brain skills" "which version of rethread" "release workflow" "leaves the version alone"; do
   if grep -qF -- "$phrase" <<<"$delivery"; then pass "skills/README.md, The plugin, says: $phrase"
   else fail "skills/README.md, The plugin, says: $phrase" "not under '## The plugin'"; fi
 done
