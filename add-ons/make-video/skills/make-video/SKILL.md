@@ -7,7 +7,7 @@ description: Make a video of any kind on any topic (an explainer or a tutorial, 
 
 Takes one video from an idea to a published cut. This is the method, learned by making videos and kept in the rethread folder, the folder on the owner's Mac that the `converse` skill's *Reach* finds ("the rethread folder" below). The project a video is for supplies its audience, brand and facts. Paths below are relative to the rethread folder.
 
-This is version 1.2.0.
+This is version 1.3.0.
 
 **Where its rules are read from.** This skill is an add-on (`GLOSSARY.md`), a plugin of its own beside Rethread: it carries no rules, and borrows Rethread's, which this session has already read. The shared rules it names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in the `rules/` beside the `skills/` folder that holds the `rethread` plugin's `read-first` skill, in Cowork on either host and in Claude Code alike: where `read-first` read them at the start of a Cowork session, or `curate` when it made this Claude Code session a project's curator. The scripts it names are the rethread folder's, as for any skill, and Rethread's house rules guard the rethread folder in this session as in any other. Every other path below is the rethread folder's.
 
