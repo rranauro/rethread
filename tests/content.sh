@@ -19,7 +19,7 @@ fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 tracked_content=""
 while IFS= read -r f; do
   case "$f" in
-    OWNER.md|BRAIN.md|RETHREAD.md|raw/*|wiki/*|archive/*|sources/*|lessons/*|site/*|projects/*|"Claude outputs"/*) tracked_content+="$f"$'\n' ;;
+    OWNER.md|BRAIN.md|RETHREAD.md|next-steps.html|raw/*|wiki/*|archive/*|sources/*|lessons/*|site/*|projects/*|"Claude outputs"/*) tracked_content+="$f"$'\n' ;;
   esac
 done < <(git ls-files)
 if [ -z "$tracked_content" ]; then pass "git tracks no content, and nothing under projects/"
@@ -28,7 +28,7 @@ $(printf '%s' "$tracked_content" | sed 's/^/       /')"; fi
 
 # --- new content would be ignored -------------------------------------------
 # Paths that don't need to exist: check-ignore judges the rule, not the file.
-for p in OWNER.md BRAIN.md RETHREAD.md raw/x.md wiki/x.md archive/x.md sources/x.md lessons/save/x.md site/index.html \
+for p in OWNER.md BRAIN.md RETHREAD.md next-steps.html raw/x.md wiki/x.md archive/x.md sources/x.md lessons/save/x.md site/index.html \
          projects/.gitkeep projects/x.md projects/example/INSTRUCTIONS.md projects/example/content/README.md \
          projects/example/stray-output.md projects/intake/INSTRUCTIONS.md projects/intake/content/README.md \
          .filing.lock.1 .filing.lock.1.released backups/x.tgz "Claude outputs/x.png" \

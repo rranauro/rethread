@@ -22,6 +22,8 @@ backups
 # on disk. Intake's instructions and the recipe for a project are shared rules
 # (INTAKE.md, prompts/adding-a-project.md), so nothing in projects/ is tracked (#163).
 /projects/
+# The page of open next steps, made on request (scripts/next-steps page); it may hold personal details.
+/next-steps.html
 # Where a Cowork session saves a file it attaches for the owner (seen in #2's runs).
 /Claude outputs/
 # What Python compiles when a helper imports another (a Cowork session leaves

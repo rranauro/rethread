@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
 """The owner's open next steps, across every project (AGENTS.md, Next steps). A step
 is one item under ## Next in projects/<name>/content/README.md, in the shape
-`- **Opened YYYY-MM-DD** — <the step>`. It writes nothing.
+`- **Opened YYYY-MM-DD** — <the step>`. It changes no step.
 
   python3 scripts/next-steps open   every open step: its opened date, its project and
                                     the step, oldest first. Then each line under Next
                                     that can't be read as a step, with its project and
                                     where it is, so none is left out unseen. A suggestion
-                                    translate left is neither: it is not a step.
+                                    translate left is neither: it is not a step. It
+                                    writes nothing.
+  python3 scripts/next-steps page   the same, as one page to open in a browser:
+                                    next-steps.html at the top of the rethread folder,
+                                    replacing an earlier one, and the only file it
+                                    writes. It works offline, can be narrowed by project
+                                    and by opened date, and says when it was made. Where
+                                    there is no projects/ it writes none.
 """
+import html
 import os
 import re
 import sys
+from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 PROJECTS = os.path.join(ROOT, "projects")
+PAGE = os.path.join(ROOT, "next-steps.html")
 
 STEP = re.compile(r"- \*\*Opened (\d{4}-\d{2}-\d{2})\*\* [—–-] (.+)")
 SUGGESTION = "> **Suggested by translate "
@@ -83,18 +93,29 @@ def read(project):
     return steps, unread
 
 
-def open_steps():
+def collect():
+    """Every open step, as [day, project, step], oldest first, and every item under a
+    Next that isn't one, as [project, where, text]; None where there is no projects/.
+    open and page both list this, so they show the same."""
     if not os.path.isdir(PROJECTS):
         print("next-steps: no projects/ here. No project has been set up yet, or this isn't the "
               "rethread folder.", file=sys.stderr)
-        return
+        return None
     steps, unread = [], []
     for name in sorted(os.listdir(PROJECTS)):
         s, u = read(name)
         steps += s
         unread += u
     # The sort is stable, so one day's steps in one project keep their order in its README.
-    for day, project, text in sorted(steps, key=lambda s: s[:2]):
+    return sorted(steps, key=lambda s: s[:2]), unread
+
+
+def open_steps():
+    found = collect()
+    if found is None:
+        return
+    steps, unread = found
+    for day, project, text in steps:
         print(f"{day}  {project}  {text}")
     if unread:
         if steps:
@@ -104,10 +125,132 @@ def open_steps():
             print(f"{project}  {where}  {text}")
 
 
+STYLE = """
+:root { color-scheme: light dark; --fg: #1d1d1f; --bg: #fff; --muted: #6e6e73; --line: #d2d2d7; --warn: #fff4e5; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #f5f5f7; --bg: #1d1d1f; --muted: #a1a1a6; --line: #424245; --warn: #3a2e1a; }
+}
+body { font: 15px/1.5 -apple-system, system-ui, sans-serif; color: var(--fg); background: var(--bg);
+       max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.5rem; margin-bottom: 0.2rem; }
+h2 { font-size: 1.1rem; margin-top: 2rem; }
+.made, .note, .count { color: var(--muted); }
+fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 0.8rem; }
+fieldset label { margin-right: 1rem; white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--line); }
+td.day, td.project, td.where { white-space: nowrap; }
+tr.unread td { background: var(--warn); }
+"""
+
+SCRIPT = """
+(function () {
+  var form = document.getElementById("filters");
+  form.hidden = false;
+  var boxes = form.querySelectorAll("input[name=project]");
+  var after = document.getElementById("after"), before = document.getElementById("before");
+  var steps = document.querySelectorAll("tr.step"), unread = document.querySelectorAll("tr.unread");
+  function apply() {
+    var on = {};
+    boxes.forEach(function (b) { on[b.value] = b.checked; });
+    var shown = 0;
+    steps.forEach(function (r) {
+      var d = r.dataset.day;
+      var show = on[r.dataset.project] && (!after.value || d >= after.value) && (!before.value || d <= before.value);
+      r.hidden = !show;
+      if (show) shown++;
+    });
+    // An item not readable as a step has no date, so only the project filter applies to it.
+    unread.forEach(function (r) { r.hidden = !on[r.dataset.project]; });
+    document.getElementById("count").textContent = "Showing " + shown + " of " + steps.length + " open steps.";
+  }
+  form.addEventListener("input", apply);
+  form.addEventListener("change", apply);
+  document.getElementById("all").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = true; }); apply();
+  });
+  document.getElementById("none").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = false; }); apply();
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    boxes.forEach(function (b) { b.checked = true; }); after.value = ""; before.value = ""; apply();
+  });
+  apply();
+})();
+"""
+
+
+def render(steps, unread, made):
+    e = lambda t: html.escape(t, quote=True)
+    projects = sorted({s[1] for s in steps} | {u[0] for u in unread})
+    out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
+           # Nothing outside this file is ever loaded.
+           "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; "
+           "style-src 'unsafe-inline'; script-src 'unsafe-inline'\">",
+           '<meta name="viewport" content="width=device-width, initial-scale=1">',
+           '<title>Open next steps</title>', f'<style>{STYLE}</style>', '</head>', '<body>',
+           '<h1>Open next steps</h1>',
+           f'<p class="made">Made {e(made)}, from each project\'s README as it was then. '
+           'Ask for the page again for what is open now. It only shows the steps: '
+           'a step is opened or closed in a thread, when you say so.</p>']
+    out += ['<form id="filters" hidden>',
+            '<fieldset><legend>Projects</legend>']
+    for p in projects:
+        out.append(f'<label><input type="checkbox" name="project" value="{e(p)}" checked> {e(p)}</label>')
+    out += ['<button type="button" id="all">All</button> <button type="button" id="none">None</button>',
+            '</fieldset>',
+            '<fieldset><legend>Opened</legend>',
+            '<label>on or after <input type="date" id="after"></label>',
+            '<label>on or before <input type="date" id="before"></label>',
+            '</fieldset>',
+            '<button type="button" id="reset">Show everything</button>',
+            '</form>',
+            f'<p class="count" id="count">{len(steps)} open steps.</p>']
+    if steps:
+        out += ['<table>', '<thead><tr><th>Opened</th><th>Project</th><th>Step</th></tr></thead>', '<tbody>']
+        for day, project, text in steps:
+            out.append(f'<tr class="step" data-day="{e(day)}" data-project="{e(project)}">'
+                       f'<td class="day">{e(day)}</td><td class="project">{e(project)}</td><td>{e(text)}</td></tr>')
+        out += ['</tbody>', '</table>']
+    else:
+        out.append('<p>No open steps.</p>')
+    if unread:
+        out += ['<h2>Under Next but not readable as a step</h2>',
+                '<p class="note">These are not in the shape of a step, so they are not listed above and have no '
+                'opened date. The project filter applies to them, the date filter does not. A thread can rewrite '
+                'one as a step, on your yes and dated as you say.</p>',
+                '<table>', '<thead><tr><th>Project</th><th>Where</th><th>What it says</th></tr></thead>', '<tbody>']
+        for project, where, text in unread:
+            out.append(f'<tr class="unread" data-project="{e(project)}"><td class="project">{e(project)}</td>'
+                       f'<td class="where">{e(where)}</td><td>{e(text)}</td></tr>')
+        out += ['</tbody>', '</table>']
+    out += [f'<script>{SCRIPT}</script>', '</body>', '</html>', '']
+    return "\n".join(out)
+
+
+def page():
+    found = collect()
+    if found is None:
+        return
+    steps, unread = found
+    made = datetime.now().astimezone().strftime("%Y-%m-%d at %H:%M %Z")
+    html = render(steps, unread, made)  # whole before the last page is touched
+    with open(PAGE, "w", encoding="utf-8") as f:
+        f.write(html)
+    projects = len({s[1] for s in steps} | {u[0] for u in unread})
+    n = lambda k, one, many: f"{k} {one if k == 1 else many}"
+    print(PAGE)
+    print(f"next-steps.html, at the top of the rethread folder: {n(len(steps), 'open step', 'open steps')} "
+          f"from {n(projects, 'project', 'projects')}, and {n(len(unread), 'item', 'items')} not readable as a step, "
+          f"as of {made}. Open it in a browser; it changes nothing.")
+
+
 def main(argv):
     cmd, args = (argv[1] if len(argv) > 1 else "help"), argv[2:]
     if cmd == "open" and not args:
         open_steps()
+    elif cmd == "page" and not args:
+        page()
     elif cmd in ("help", "-h", "--help"):
         print(__doc__.strip())
     else:
