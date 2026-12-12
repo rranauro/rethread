@@ -56,6 +56,16 @@ REFUSED = [("a Read of the cloud host's rules", "Read", {"file_path": AGENTS}),
            ("a Glob there", "Glob", {"pattern": "*.md", "path": "/mnt/skills/plugin-files/rethread/rules"}),
            ("the folder, then &&", "mcp__workspace__bash", {"command": "ls /mnt/skills/plugin-files/rethread/rules && cat x"}),
            ("the folder in quotes", "mcp__workspace__bash", {"command": 'cat "/mnt/skills/plugin-files/rethread/rules"/AGENTS.md'})]
+# What would open the folder, however the command gets there: a file searched, a Grep's path, a redirect, another
+# shell, a cd, a command substitution, a Glob's absolute pattern.
+RULES = "/mnt/skills/plugin-files/rethread/rules"
+REFUSED += [(f"shell {c!r}", "mcp__workspace__bash", {"command": c}) for c in (
+    f"grep -n x {AGENTS}", f"cat < {AGENTS}", f"bash -c 'cat {AGENTS}'", f"cd {RULES} && cat AGENTS.md",
+    f"cat $(ls {RULES})", f"echo $(cat {AGENTS})", f"grep -f {AGENTS} x.md", f"grep -e x -- {AGENTS}",
+    f"FOO=1 timeout 5 cat {AGENTS}", f"git -C {RULES} log", f"R={RULES}; cat $R/AGENTS.md", f'R={AGENTS} cat "$R"',
+    f"rg --files {RULES}", f"bash <<'EOF'\ncat {AGENTS}\nEOF", f'bash <<< "cat {AGENTS}"')]
+REFUSED += [("a Grep whose path is there", "Grep", {"pattern": "x", "path": RULES}),
+            ("a Glob whose pattern is there", "Glob", {"pattern": f"{RULES}/*.md"})]
 # Either way the reason goes: an earlier Instructions line, or a project's own INSTRUCTIONS.md made from the
 # template before #27; the session sees which.
 SAYS = ("out of date", "read-first", "rethread plugin {version}", "{line}", "don't say the rethread plugin isn't installed",
@@ -77,6 +87,15 @@ LET = [("Mac-hosted Cowork, an ordinary Read", "Read", {"file_path": "/Users/x/n
        ("the CLI", "Read", {"file_path": AGENTS}, {"CLAUDE_CODE_ENTRYPOINT": "cli", "CLAUDE_CODE_IS_COWORK": "1"}),
        ("local-agent, not Cowork", "Read", {"file_path": AGENTS}, {"CLAUDE_CODE_ENTRYPOINT": "local-agent", "CLAUDE_CODE_IS_COWORK": ""}),
        ("no environment at all", "Read", {"file_path": AGENTS}, {})]
+# The path only named, as text to search for, print or commit, opens nothing there; nor does a command the shell
+# couldn't read either.
+LET += [("Mac-hosted Cowork, a Grep for the path", "Grep", {"pattern": RULES, "path": "projects"}, MAC)]
+LET += [(f"Mac-hosted Cowork, shell {c!r}", "mcp__workspace__bash", {"command": c}, MAC) for c in (
+    f"grep -rn {RULES} projects/", f"grep -e {RULES} -n x.md", f"grep -e{RULES} x.md", f"grep --regexp={RULES} x.md",
+    f"grep -nA3 {RULES} x.md", f"grep -m 2 {RULES} x.md", f"rg '{RULES}' .", f"rg -g '*.md' -t md {RULES} .",
+    f"git grep -n {RULES}", f"echo {RULES}", f"printf '%s\\n' {RULES}", f"cat <<'EOF'\n{AGENTS}\nEOF",
+    f"cat <<< {AGENTS}", f'git commit -m "{RULES}"', f'git commit -am "{RULES}"', f"bash -c 'grep -n {RULES} x.md'",
+    f"cat '{AGENTS}")]
 for label, tool, given, env in LET:
     if (got := run(tool, given, env)) != (0, "", ""): bad(f"{label}: let through, saying nothing", got)
 for label, data in (("malformed JSON", "{not json"), ("no tool_input", '{"tool_name": "Read"}'), ("a list", "[]")):

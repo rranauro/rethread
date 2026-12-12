@@ -6,13 +6,16 @@ change it, so a release never updates it. The line before #27 read the shared
 rules at /mnt/skills/plugin-files/rethread/rules/, a path only a cloud host has.
 In a Cowork session whose host is the Mac, the read fails, and the session would
 say the plugin isn't installed. hooks.json runs this before Read, Glob, Grep and
-that session's shell, with the call's JSON on stdin. Where a call names that
-path, it refuses it with exit 2 and a reason on stderr that says the plugin is
-installed and gives the owner the current line to paste. Everywhere else, and on
-any crash, it lets the call go ahead, saying nothing.
+that session's shell, with the call's JSON on stdin. Where a call would open
+that path, it refuses it with exit 2 and a reason on stderr that says the plugin
+is installed and gives the owner the current line to paste. A call that only
+names it, as a pattern to search for or text to print or commit, opens nothing
+there and goes ahead. Everywhere else, on a command the shell couldn't read
+either, and on any crash, it lets the call go ahead, saying nothing.
 """
 import json
 import os
+import posixpath
 import re
 import sys
 
@@ -62,17 +65,150 @@ def reason(path):
             "Then use the rethread plugin's `read-first` skill now, follow it, and answer the owner's request.")
 
 
+# What each tool would open: a Glob's pattern may be an absolute path, a Grep's pattern is only text to find.
+OPENS = {"Read": ("file_path",), "Glob": ("path", "pattern"), "Grep": ("path",)}
+SHELL = "mcp__workspace__bash"
+DATA = {"echo", "printf", ":"}  # what they are given is text, not a file
+HEREDOCS = ("<<", "<<-", "<<<")
+GREPS = {"grep", "egrep", "fgrep", "zgrep", "rg"}
+# For each search program, its options that take a value: short letters, and long names.
+_GREP_LONG = {"--regexp", "--file", "--max-count", "--after-context", "--before-context", "--context"}
+VALUED = {
+    "grep": ("efmABCdD", _GREP_LONG | {"--directories", "--devices", "--include", "--exclude", "--exclude-dir",
+                                       "--exclude-from", "--label", "--binary-files", "--group-separator"}),
+    "rg": ("efmABCgtTEjMdr", _GREP_LONG | {"--glob", "--iglob", "--type", "--type-not", "--type-add", "--type-clear",
+                                           "--encoding", "--threads", "--max-columns", "--max-depth", "--max-filesize",
+                                           "--replace", "--pre", "--pre-glob", "--sort", "--sortr", "--colors",
+                                           "--path-separator", "--context-separator", "--field-match-separator",
+                                           "--engine", "--ignore-file", "--dfa-size-limit", "--regex-size-limit"}),
+    "git grep": ("efmABC", _GREP_LONG | {"--max-depth", "--threads"}),
+}
+GIT_VALUED = ("-C", "-c", "--git-dir", "--work-tree")
+# git's verbs that take a message, and their short options that take a value.
+MESSAGES = {"commit": "mCcFt", "tag": "mFu", "merge": "mFsX", "notes": "mFCc", "stash": "m"}
+
+
+def patterns(args, short, long):
+    """Where a search program's patterns are in its args: each -e value, or, with no -e or -f, its first operand."""
+    given, files, first, n = [], False, None, 0
+    while n < len(args):
+        a = args[n]
+        if a == "--":
+            first = n + 1 if first is None and n + 1 < len(args) else first
+            break
+        if a.startswith("--"):
+            name, eq, _ = a.partition("=")
+            apart = name in long and not eq
+            if name == "--regexp":
+                given.append(n + 1 if apart else n)
+            files = files or name == "--file"
+            n += 2 if apart else 1
+        elif a.startswith("-") and a != "-":
+            n += 1
+            for i, c in enumerate(a[1:], 1):
+                if c in short:
+                    if c == "e":
+                        given.append(n - 1 if i < len(a) - 1 else n)
+                    files = files or c == "f"
+                    n += 0 if i < len(a) - 1 else 1  # its value is the rest of this arg, or the next one
+                    break
+        else:
+            first = n if first is None else first
+            n += 1
+    return set(given) if given else set() if files or first is None else {first}
+
+
+def messages(args, short):
+    """Where a git verb's -m/--message values are in its args."""
+    out, n = set(), 0
+    while n < len(args):
+        a = args[n]
+        if a == "--":
+            break
+        n += 1
+        if a == "--message":
+            out.add(n)
+            n += 1
+        elif a.startswith("--message="):
+            out.add(n - 1)
+        elif a.startswith("-") and not a.startswith("--"):
+            for i, c in enumerate(a[1:], 1):
+                if c in short:
+                    if c == "m":
+                        out.add(n - 1 if i < len(a) - 1 else n)
+                    n += 0 if i < len(a) - 1 else 1
+                    break
+    return out
+
+
+def opened(cmds, shell, reading, out):
+    """Add to out the text of each word a shell command may open: the arguments and redirects that aren't data."""
+    for cmd in cmds:
+        for w in cmd.words + [w for _, w in cmd.redirects if w is not None]:
+            for kind, value in w.parts:
+                if kind == "sub":
+                    opened(value, shell, reading, out)
+        if cmd.mark:
+            continue
+        out += [w.text for op, w in cmd.redirects if w is not None and op not in HEREDOCS]
+        words = [w.text for w in cmd.words]
+        while words and re.match(r"[A-Za-z_]\w*\+?=", words[0]):
+            out.append(words.pop(0).partition("=")[2])  # a value set here may be opened later, as $NAME
+        while words and posixpath.basename(words[0]) in reading.WRAPPERS:
+            words = reading.unwrap(words)
+        if not words:
+            continue
+        name, args = posixpath.basename(words[0]), words[1:]
+        data = set()
+        if name in DATA:
+            data = set(range(len(args)))
+        elif name in GREPS and not (name == "rg" and "--files" in args):  # rg --files searches for no pattern
+            data = patterns(args, *VALUED["rg" if name == "rg" else "grep"])
+        elif name == "git":
+            rest = reading.skip(args, GIT_VALUED)
+            at = len(args) - len(rest)
+            if rest[:1] == ["grep"]:
+                data = {at + 1 + i for i in patterns(rest[1:], *VALUED["git grep"])}
+            elif rest and rest[0] in MESSAGES:
+                data = {at + 1 + i for i in messages(rest[1:], MESSAGES[rest[0]])}
+        elif name in reading.SHELLS:
+            for op, w in cmd.redirects:  # a script given on its input
+                if op in HEREDOCS and w is not None:
+                    opened(shell.commands(w.text), shell, reading, out)
+            for i, a in enumerate(args):
+                if re.fullmatch(r"-[a-zA-Z]*c", a):
+                    if i + 1 < len(args):
+                        opened(shell.commands(args[i + 1]), shell, reading, out)
+                        data = {i + 1}
+                    break
+        out += [words[0]] + [a for i, a in enumerate(args) if i not in data]
+    return out
+
+
 def main(call):
-    # Imported here, so a broken house_rules.py lets the call go ahead too; its judging modules load only when it judges.
-    from house_rules import hosted, strings
+    # Imported here, so a broken module lets the call go ahead too; its judging modules load only when it judges.
+    from house_rules import hosted
     if not hosted():
         return 0
     call = json.loads(call)
     given = call.get("tool_input") if isinstance(call, dict) else None
     if not isinstance(given, dict):
         return 0
-    for s in strings(given):
-        found = EARLIER.search(s)
+    tool = call.get("tool_name")
+    if tool == SHELL:
+        import reading
+        import shell
+        command = given.get("command")
+        if not isinstance(command, str):
+            return 0
+        try:
+            texts = opened(shell.commands(command), shell, reading, [])
+        except shell.Unreadable:
+            return 0  # a command the shell couldn't run either opens nothing
+    else:
+        texts = [given.get(k) for k in OPENS.get(tool, ())]
+    for s in texts:
+        found = EARLIER.search(s) if isinstance(s, str) else None
         if found:
             print(reason(found.group(0)), file=sys.stderr)
             return 2
