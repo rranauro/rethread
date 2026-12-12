@@ -40,7 +40,7 @@ finds "the kinds of kept knowledge" 'id="what-is-kept"'
 finds "how what the work teaches reaches a skill" 'id="what-the-work-teaches"'
 finds "what a project and its declaration are" 'id="projects"'
 finds "every skill and what each responds to" 'id="skills"'
-for kind in conclusion learning source; do
+for kind in entry source next-step; do
   finds "the lifecycle of a $kind" "class=\"lane\" id=\"lane-$kind\""
 done
 for col in "Who says yes" "Dated" "Kept in" "Written by" "Ends up" "Replaced by"; do
@@ -110,7 +110,7 @@ fresh; rm -r "$TMP/r/plugins/rethread/skills/setup"
 refuses "a page listing a skill that is gone fails the check" "$PAGE" --check
 fresh; sed -i.bak 's/^description: .*/description: Something else entirely./' "$TMP/r/plugins/rethread/skills/converse/SKILL.md"
 refuses "a page giving a skill triggers other than its own fails the check" "$PAGE" --check
-fresh; sed -i.bak 's/^\*\*Learning\*\*: Something the owner/**Learning**: Anything the owner/' "$TMP/r/GLOSSARY.md"
+fresh; sed -i.bak 's/^\*\*Entry\*\*: One file/**Entry**: Any file/' "$TMP/r/GLOSSARY.md"
 refuses "a page whose definitions are not the glossary's fails the check" "$PAGE" --check
 fresh; printf '<!-- a change to the design -->\n' >> "$TMP/r/docs/how-rethread-works.template.html"
 refuses "a page that no longer matches its template fails the check" "$PAGE" --check

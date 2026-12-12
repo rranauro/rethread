@@ -112,11 +112,11 @@ under "$C" "nothing is asked after their yes" "The list" "nothing else is asked 
 under "$C" "a choice a project adds is enough to offer close" "When to close" "a choice a project adds"
 under "$C" "a source already saved is not listed again" "What isn't on it" "a source already saved"
 
-# --- the list shows how the entries would change (#4, #54) ---------------------------
-under "$C" "each entry shows its proposed change" "The list" "with its proposed change (\`GLOSSARY.md\` *Proposed change*)"
-under "$C" "one yes covers each entry's proposed change" "The owner's answer" "each entry's proposed change included"
+# --- the list shows how the entries would change (#4, #54, #56) ----------------------
+under "$C" "each entry shows what it would write" "The list" "with what it would write there, worked out as"
+under "$C" "one yes covers what each entry would get" "The owner's answer" "what each entry would get included"
 under "$C" "a no strikes everything and leaves nothing waiting" "The owner's answer" "Nothing is left waiting"
-under "$C" "a changed item is shown its new proposed change before it is written" "The owner's answer" "show its new proposed change"
+under "$C" "a changed item is shown what it would write now before it is written" "The owner's answer" "show what it would write now"
 under "$C" "writing at close asks no second yes" "Keeping it" "don't ask again"
 
 # --- close takes the lock and backup only by Writing entries --------------------------
@@ -129,8 +129,8 @@ lacks AGENTS.md "the curator no longer sends every source to a Code session" "Wh
 S=$SKILLS/converse/SKILL.md
 lacks "$S" "converse doesn't offer each conclusion as it comes up" "Save this as a conclusion?"
 lacks "$S" "converse doesn't offer each learning as it comes up" "Keep this as a learning?"
-under "$S" "converse leaves what came up to close" "A conclusion or a learning" "\`close\`"
-under "$S" "from outside, converse writes a conclusion only on a yes" "A conclusion or a learning" "writing it on their yes"
+under "$S" "converse leaves what came up to close" "What the owner settles or takes from a source" "\`close\`"
+under "$S" "from outside, converse writes what was settled only on a yes" "What the owner settles or takes from a source" "writing it on their yes"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

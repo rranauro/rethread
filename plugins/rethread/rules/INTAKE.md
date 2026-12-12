@@ -45,7 +45,7 @@ A topic talked through here can grow into a project without anyone saying so. So
 - a new project;
 - or leave it in Intake, which is what a yes to the list alone means; say so.
 
-Their answer says which project's README gets the chat's decisions, under its *Decisions* (`GLOSSARY.md` *Decision*). The entries the chat keeps are the same whatever they answer.
+Their answer says which project's README gets the chat's decisions, under its *Decisions* (`WIKI.md` *Tagging claims*). The entries the chat keeps are the same whatever they answer.
 
 - **An existing project:** that project's folder name. Suggest they carry on there next time.
 - **A new project:** set it up by following *In the rethread folder* in `prompts/adding-a-project.md`, then use the new folder name. What that asks them is asked then; where they leave it unanswered, what this answer decides waits, as the `close` skill says.

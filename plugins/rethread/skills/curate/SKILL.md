@@ -5,7 +5,7 @@ description: Make a Claude Code session on the Mac the curator of one of the pro
 
 # Curate
 
-How a Claude Code session becomes the curator (`GLOSSARY.md`) of one of the rethread folder's projects. A Cowork project is sent to the rethread folder's `AGENTS.md` by its Instructions and told which project it is by the first folder in its Context. A Claude Code session has neither, so this skill stands in for both: the owner picks the project, and from then on the session's instructions send it to `AGENTS.md`, as a Cowork project's do.
+How a Claude Code session becomes the curator (`AGENTS.md` *Two roles*) of one of the rethread folder's projects. A Cowork project is sent to the rethread folder's `AGENTS.md` by its Instructions and told which project it is by the first folder in its Context. A Claude Code session has neither, so this skill stands in for both: the owner picks the project, and from then on the session's instructions send it to `AGENTS.md`, as a Cowork project's do.
 
 The rethread folder is the folder on the owner's Mac that the `converse` skill's *Reach* finds ("the rethread folder" below). Paths below are relative to it.
 

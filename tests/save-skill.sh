@@ -100,7 +100,7 @@ case "$desc" in
 esac
 under "outside the rethread folder it saves only on the owner's word" "Where this applies" "unless the owner names the rethread folder"
 under "outside the rethread folder, a bare request to save isn't the owner's word" "Where this applies" "is not them saying so"
-under "outside the rethread folder it reads only the entries a conclusion touches" "A conclusion or a learning" "reading only \`wiki/INDEX.md\` and the entries the change touches"
+under "outside the rethread folder it reads only the entries a change touches" "What the owner settles or takes from a source" "reading only \`wiki/INDEX.md\` and the entries the change touches"
 # Outside the rethread folder's sessions, a save is named by the folder's name or
 # one of its projects' (#10), and the rule has a subsection of its own.
 case "$desc" in

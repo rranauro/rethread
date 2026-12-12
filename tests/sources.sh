@@ -40,7 +40,7 @@ if [[ "$terms" == *'`captured:`'* ]]; then pass "README keeps a source with the 
 else fail "README keeps a source with the day it was saved" "no captured: under '## What raw holds' in README.md"; fi
 has SOURCES.md "SOURCES.md says no distilled file is made" "No separate distilled file is made."
 has SOURCES.md "SOURCES.md says nothing writes a distilled source now" "Nothing writes one now"
-has GLOSSARY.md "GLOSSARY.md defines a distilled source" '**Distilled source**:'
+has SOURCES.md "SOURCES.md defines a distilled source" '`sources/` holds distilled sources, made before 2026-12-12: each is one source cut down around the owner'"'"'s reason for saving it, never an entry'
 if [ -f "$REPO/SOURCES.md" ]; then pass "SOURCES.md exists"; else fail "SOURCES.md exists" "missing"; fi
 for f in AGENTS.md README.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f points at SOURCES.md" 'SOURCES.md'

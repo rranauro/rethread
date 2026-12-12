@@ -17,7 +17,7 @@ has() {
   else fail "$2" "not found in $1: $3"; fi
 }
 
-# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5), 2026-11-30 (#16, #17, #22) and 2026-12-12 (#54)
+# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5), 2026-11-30 (#16, #17, #22) and 2026-12-12 (#54, #56)
 G="$REPO/GLOSSARY.md"
 if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "missing"; G=/dev/null; fi
 # The wording was settled, so every entry is checked as written: changing or adding
@@ -26,74 +26,28 @@ if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "
 IFS= read -r -d '' pinned <<'TERMS' || true
 # Glossary
 
-The words every role uses for the rethread folder's things. Each one means what it says here and nothing else.
+The seven words every role uses for what the rethread folder keeps. Each one means what it says here and nothing else. The two roles are in `AGENTS.md` *Two roles*, and the words for where a session runs and what it can reach in `README.md` *Where a session runs*.
 
 **Owner**: The one person a rethread folder serves: whose thinking it keeps, and whose yes its rules ask for. Whoever speaks in one of its sessions is taken to be its owner.
 _Avoid_: user (whoever is typing, in any session), client (the owner's customers), the owner's name
 
-**Curator**: A session working on the owner's content for one of the rethread folder's projects, in Cowork or Claude Code.
-
-**Maintainer**: A session changing how rethread runs, in rethread's development repository.
-_Avoid_: "Cowork" or "Claude Code" as names for either role.
-
-**Entry**: One file in `wiki/`, covering one topic, written on the owner's yes to its proposed change and never by hand. Each claim in it is tagged as decided by the owner or as said by a named source (`WIKI.md` *Tagging claims*).
-_Avoid_: note, page, article
-
-**Raw file**: Anything saved into `raw/`, whatever its kind: something typed, a link, a transcript. One moved to `archive/` before 2026-12-12 is an **archived raw file**. `note-` and `yt-` are filename prefixes, not kinds of thing.
-_Avoid_: note, item, capture (capture is the act, not the thing)
-
-**Conclusion**: Something the owner settled in conversation (a decision, a position, or an answer to an open question). It is kept as a claim tagged as decided, in the entry it bears on. One kept before 2026-12-12 may be a `note-` file in `raw/` or `archive/`.
-_Avoid_: note, takeaway, learning (that is kept without being settled)
-
-**Learning**: Something the owner took from a source and agreed to keep, without settling what they think or will do about it. It is kept as a claim tagged with its source and the date the source said it, in the entry it bears on. The owner settling it later adds a claim tagged as decided beside it. One kept before 2026-12-12 may be a `learning-` file, or a claim labelled as learned.
-_Avoid_: takeaway, conclusion, lesson
-
-**Source**: Material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner saved for a reason, kept in `raw/` as they gave it. Its claims are dated when the source said them, and they go stale.
-_Avoid_: note, raw (`raw/` is where it is kept, not what it is)
-
-**Distilled source**: One file in `sources/`, made before 2026-12-12 by cutting one source down around the owner's reason for saving it. No session makes one now. Someone else's claims, never part of the wiki (`SOURCES.md`).
-_Avoid_: note, entry (an entry is in `wiki/` and holds what the owner settled or learned)
-
-**Proposed change**: What would be written to the wiki, shown to the owner before anything is: for each entry it would create or change, the text added, rewritten or removed, tags included, with the earlier wording beside the new. Its bookkeeping (frontmatter and index line) follows from it and isn't shown. Nothing reaches the wiki without the owner's yes to it (`AGENTS.md` *Writing entries*).
-_Avoid_: preview, diff
-
-**Decision**: A choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position or an answer goes into the entry it bears on, tagged as decided, as a decision does.
-_Avoid_: using "decision" for any conclusion
-
-**Next step**: Something the owner wants to do or look into, kept at close as one file in its project's `next/` folder. It stays open until they say it is done or dropped, and its file stays as the record.
-_Avoid_: to-do, action item, task, commitment
-
-**Cowork session**: A conversation in Cowork. Its host is Anthropic's cloud, or, in some desktop apps, the Mac; the client app it was opened from doesn't say which.
-_Avoid_: chat session, local session
-
-**Code session**: A Claude Code session, from the Code tab or the terminal. A **Mac Code session** runs on the Mac; a **cloud Code session** runs in Anthropic's cloud, which holds no content.
-_Avoid_: Cowork code session
-
-**Client app**: The app and device the owner types into. It never defines a kind of session.
-_Avoid_: client (the owner's customers), surface, platform
-
-**Desktop**: The Claude desktop app, as a client app, on the Mac that holds the rethread folder.
-_Avoid_: local (say which host instead)
-
-**Host**: Where a session's hooks and its own tools run: the Mac, or Anthropic's cloud.
-_Avoid_: environment, "cloud" as the opposite of desktop
-
-**Reach**: Whether a session can use the rethread folder's content on the Mac: **direct** (it runs there), **bridged** (through the open desktop app, to what the owner has allowed) or **none**.
-_Avoid_: access, online, connected
-
-**Carried**: Arrives with the session, reach or not, such as an account skill, a plugin with the shared rules in its `rules/` (`AGENTS.md` *Where the rules are read from*), or a project's Instructions line.
-
-**Reached**: Read from the rethread folder, so it needs reach, such as the owner's content, the rethread folder's `scripts/`, or a project's `INSTRUCTIONS.md`.
-
 **Rethread folder**: The folder on the owner's Mac that holds their rethread content. It is named `rethread` or `rethread-<suffix>` (`rethread-studio`, say), or, set up before the rename, `second-brain` or `second-brain-<suffix>`. The owner chooses the name, and may change it within those patterns. It may be anywhere, and it is known by the `RETHREAD.md` or `BRAIN.md` at its top, which setup writes, not by its name or its `AGENTS.md`.
 _Avoid_: the brain, brain folder, second brain (positioning only, never the folder's name)
 
-**Release**: The commit on `main` that sets the next version of each plugin the marketplace lists that changed since its own last release, after the change merged. Only the release workflow makes one; a PR never sets a version.
+**Project**: One line of the owner's work, kept in the rethread folder as `projects/<name>/`: its `INSTRUCTIONS.md` says what it is for, what it reads and its boundaries, its `content/` holds its README (its memory) and what is made for it, and its `next/` holds its next steps. The Cowork project is that folder registered in the app. Intake is the project for whatever has no project of its own.
+_Avoid_: workspace, space, the Cowork project (when the folder is meant)
 
-**Release zip**: One plugin at one version, as a zip an owner downloads from the repository's GitHub Releases page and uploads to Claude where the marketplace can't be reached. Each version has one, published after it is set and never replaced.
-_Avoid_: release (the commit that sets a version), package, bundle
+**Conversation**: What the owner and one session say to each other, from the first message until the owner stops typing, led by the `converse` skill. A source they bring is saved at once, and what it settles for its own project's README is written as it is settled; entries and next steps are kept only at close, on their yes, and it may be closed more than once.
+_Avoid_: thread
 
-**Add-on**: A task skill a project may use, as a plugin of its own beside Rethread in the same marketplace, which an owner installs only if they want it. Rethread's own plugin holds its processes and names no add-on. An add-on that reads the rethread folder says it needs Rethread when Rethread isn't there.
+**Source**: Material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner brings for a reason, saved in `raw/` as they gave it, one file each. Its claims are dated when the source said them, and they go stale. Older ones may be in `archive/`, or cut down in `sources/` (`SOURCES.md`).
+_Avoid_: note, raw file, raw (`raw/` is where it is kept, not what it is)
+
+**Entry**: One file in `wiki/`, covering one topic. Each claim in it is tagged as decided by the owner or as said by a named source (`WIKI.md` *Tagging claims*). What a conversation settles, and what the owner takes from a source, are kept only this way, as claims in the entries they bear on, written at close on the owner's yes to the words shown and never by hand (`AGENTS.md` *Writing entries*).
+_Avoid_: note, page, article; conclusion, learning or lesson as a kind of thing (say a claim tagged as decided, or one tagged with its source); filing or distilling as a step
+
+**Next step**: Something the owner wants to do or look into, kept at close as one file in its project's `next/` folder. It stays open until they say it is done or dropped, and its file stays as the record.
+_Avoid_: to-do, action item, task, commitment
 TERMS
 drift="$(diff <(grep . <<<"$pinned") <(grep . "$G"))"
 if [ -z "$drift" ]; then pass "every glossary entry says what was settled"
@@ -104,6 +58,36 @@ while IFS= read -r term; do
   if [ -z "$elsewhere" ]; then pass "only GLOSSARY.md defines $term"
   else fail "only GLOSSARY.md defines $term" "also in: $(echo $elsewhere)"; fi
 done < <(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")
+# It defines the seven words every role uses, and only those, in this order (#56).
+terms="$(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G" | paste -sd '|' -)"
+want='Owner|Rethread folder|Project|Conversation|Source|Entry|Next step'
+if [ "$terms" = "$want" ]; then pass "GLOSSARY.md defines exactly the seven terms, in order"
+else fail "GLOSSARY.md defines exactly the seven terms, in order" "defines: $terms"; fi
+
+# --- what moved out of it is defined where it is used (#56) ------------------------
+# Where a session runs and what it reaches: README.md, beside Setting up.
+runs="$(sed -n '/^## Where a session runs$/,/^## /p' "$REPO/README.md")"
+for w in '**Cowork session**:' '**Code session**:' 'A **Mac Code session**' 'a **cloud Code session**' \
+         '**Client app**:' '**Desktop**:' '**Host**:' '**Reach**:' "The \`converse\` skill's *Reach*" '**Carried**:' '**Reached**:'; do
+  case "$runs" in *"$w"*) pass "README.md's Where a session runs defines: $w" ;;
+    *) fail "README.md's Where a session runs defines: $w" "not under ## Where a session runs" ;; esac
+done
+if [ "$(grep -n '^## Where a session runs$' "$REPO/README.md" | cut -d: -f1)" -lt "$(grep -n '^## Setting up$' "$REPO/README.md" | cut -d: -f1)" ] 2>/dev/null
+then pass "Where a session runs comes before Setting up"
+else fail "Where a session runs comes before Setting up" "missing or out of place in README.md"; fi
+has skills/README.md "skills/README.md defines a release" 'A **release** is the commit on `main` that sets the next version'
+has skills/README.md "skills/README.md defines a release zip" 'A **release zip** is one plugin at one version'
+has README.md "README.md's Add-ons defines an add-on" 'An **add-on** is a task skill a project may use'
+has AGENTS.md "Two roles says neither role is named for an app" 'neither is ever called "Cowork" or "Claude Code"'
+# No shared rule, skill or page cites the glossary for a word it no longer defines.
+defined="$(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")"
+stale=""
+while IFS= read -r hit; do
+  term="$(sed -nE 's/.*`GLOSSARY\.md` \*([^*]+)\*.*/\1/p' <<<"$hit")"
+  grep -qxF -- "$term" <<<"$defined" || stale+="$hit"$'\n'
+done < <(git -C "$REPO" grep -noE '`GLOSSARY\.md` \*[^*]+\*' -- . ':!tests' ':!plugins/rethread/rules')
+if [ -z "$stale" ]; then pass "every \`GLOSSARY.md\` *Term* citation names a term it defines"
+else fail "every \`GLOSSARY.md\` *Term* citation names a term it defines" "$stale"; fi
 
 # --- every role reaches it ---------------------------------------------------------
 # Every Cowork project's Instructions line and CLAUDE.md both say to read
@@ -155,9 +139,10 @@ session_names() {
     # a comment or a quote repeats on its next line. A blank line ends the phrase.
     BEGIN { $sep = qr/(?:[ \t*`]+|[ \t]*\n[ \t]*(?:[#>]+[ \t]+)?)/ }
     # What the glossary says to avoid names them only to avoid them: its _Avoid_
-    # lines, and the same lines on the page built from it (#37). Each is one line,
-    # so taking it out leaves every other line where it was.
-    s/^_Avoid_:[^\n]*//mg; s/<p class="avoid">[^\n]*?<\/p>//g;
+    # lines, the same advice at the end of a line under Where a session runs in
+    # README.md (#56), and the page built from it (#37). Each runs to the end of its
+    # line, so taking it out leaves every other line where it was.
+    s/_Avoid_:[^\n]*//g; s/<p class="avoid">[^\n]*?<\/p>//g;
     while (/\b((?:chat|local|desktop|platform|online|connected)$sep
                  (?:(?:claude|cowork|mac|code)$sep)*sessions?
              | cloud$sep(?:(?:claude|cowork)$sep)?sessions?
@@ -182,6 +167,7 @@ An Intake chat. Who can access sessions. A client session. The hook carries it, 
 ## Sessions
 The local-agent-mode-sessions folder.
 _Avoid_: chat session, local session
+- **Cowork session**: a conversation in Cowork. _Avoid_: chat session, local session.
 <dd>A Cowork session.<p class="avoid"><span>Avoid</span> chat session, local session</p></dd>'
 found="$(session_names - <<<"$avoided" | wc -l | tr -d ' ')"
 if [ "$found" = 12 ]; then pass "the check finds each avoided name for a session"
@@ -248,7 +234,11 @@ if [ -z "$hits" ]; then pass "no shared rule or carried skill says a Cowork sess
 else fail "no shared rule or carried skill says a Cowork session runs only in the cloud" "$hits"; fi
 
 # --- only a decision goes into a decision: atom or under *Decisions* --------------
-has WIKI.md "an entry's decision: atom is only for a decision" 'A `decision:` atom is only for a `decided` claim that is a decision (`GLOSSARY.md` *Decision*)'
+has WIKI.md "an entry's decision: atom is only for a decision" 'A `decision:` atom is only for a `decided` claim that is a decision (*Tagging claims* above)'
+has WIKI.md "WIKI.md defines a decision" '**A decision** is a choice the owner made between options, with the reason for it.'
+for f in INTAKE.md plugins/rethread/skills/converse/SKILL.md; do
+  has "$f" "$f takes what a decision is from WIKI.md" '(`WIKI.md` *Tagging claims*)'
+done
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

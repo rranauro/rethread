@@ -10,7 +10,7 @@ These are Cowork's skills, and the ones Cowork and Claude Code share. Claude Cod
 
 A skill every project uses is in the plugin: its master is `plugins/rethread/skills/<name>/`, and the plugin carries it (*The plugin* below). It is tracked, and goes to every session on the account, so it holds no private details. This is where a new general skill goes, and adding it there is all it takes: that folder is the list, so no project declares what is in it.
 
-A task skill a project may use, rather than a process every project runs, is an add-on (`GLOSSARY.md`): its master is `add-ons/<name>/skills/<skill>/`, in a plugin of its own (*Add-ons* below), and an owner installs it only if they want it. No project declares it either.
+A task skill a project may use, rather than a process every project runs, is an add-on (`README.md` *Add-ons*): its master is `add-ons/<name>/skills/<skill>/`, in a plugin of its own (*Add-ons* below), and an owner installs it only if they want it. No project declares it either.
 
 Each project's declaration lists the skills it uses beyond those as `<name>: <home>` (`prompts/adding-a-project.md`, *The declaration*):
 
@@ -24,6 +24,8 @@ A skill has one master. Every project that uses it declares the same home, and a
 
 `rethread` carries rethread's general skills (`converse`, `close`, `curate`, `read-first` and `setup`) to Cowork sessions, iPhone included, and to Claude Code sessions on the Mac, and the house rules, its hooks (*Its hooks* below). This is the one place that says how it is installed, updated and checked.
 
+Two words for how it ships. A **release** is the commit on `main` that sets the next version of each plugin the marketplace lists that changed since its own last release, after the change merged: only the release workflow makes one, and a PR never sets a version (*Its version is set after the merge* below). A **release zip** is one plugin at one version, as a zip an owner downloads from the repository's GitHub Releases page and uploads to Claude where the marketplace can't be reached: each version has one, published after it is set and never replaced. Don't call a release zip a release, a package or a bundle.
+
 **Installing it, once for the account** (found 2026-11-24, #58):
 
 1. The Claude GitHub App needs access to rethread's private repository, `rranauro/rethread`. Without it, adding the marketplace says "Repository not found."
@@ -32,7 +34,7 @@ A skill has one master. Every project that uses it declares the same home, and a
 
 **Updating it** takes a merge to `main` and nothing else. A changed plugin reached the account about 4 seconds after its merge. A new Cowork session then has it; on the Mac, Claude Code syncs in the background as a session starts, so the first session after a change may still have the old one and the next has the new one. An open session updating was not tested.
 
-**Installing it where Claude can't reach the marketplace** (#22). A managed build of the Claude desktop app may block the plugin marketplace and offer only Customize > Add > Upload plugin. For those, each version of each plugin, Rethread's and each add-on's, from the one current when the zips began (#22) on, has a release zip (`GLOSSARY.md`), `<name>-<version>.zip`, on the repository's Releases page on GitHub, in the GitHub Release `<name>-v<version>`; Rethread's newest is the one marked Latest. The zips stay behind the repository's access, so the owner signs in to GitHub on that machine to download one.
+**Installing it where Claude can't reach the marketplace** (#22). A managed build of the Claude desktop app may block the plugin marketplace and offer only Customize > Add > Upload plugin. For those, each version of each plugin, Rethread's and each add-on's, from the one current when the zips began (#22) on, has a release zip (above), `<name>-<version>.zip`, on the repository's Releases page on GitHub, in the GitHub Release `<name>-v<version>`; Rethread's newest is the one marked Latest. The zips stay behind the repository's access, so the owner signs in to GitHub on that machine to download one.
 
 1. On the Releases page, download the plugin's newest zip: `rethread-<version>.zip` first, then the zip of each add-on wanted.
 2. In Claude, Customize > Add > Upload plugin, and choose the zip as it was downloaded. Don't unzip it: it holds the plugin under one folder named for it, which is what the upload takes, and nothing else. Safari unzips a download by itself while its "Open 'safe' files after downloading" setting is on: turn that off in Safari's settings and download it again, or download it with another browser.
@@ -67,7 +69,7 @@ The release workflow publishes the zips, in its `publish` job, after its `releas
 An add-on is a plugin of its own at `add-ons/<name>/`, beside `rethread` in the same marketplace (decided 2026-11-29, #5). `make-video` is the first. Adding one is its folder and its line in `.claude-plugin/marketplace.json`, and nothing else: everything that acts on a plugin reads the listing (`bin/listing.py`).
 
 - **What it holds:** its `.claude-plugin/plugin.json`, named as its line in the listing is, and its skills in `skills/<skill>/`. No hooks and no copy of the rules: it borrows Rethread's, which its session has already read (in Cowork where the `read-first` skill read them, in Claude Code where `curate` did), and Rethread's house rules guard the rethread folder in its sessions too. Where Rethread isn't installed, each of its skills says it needs Rethread and does nothing else.
-- **What `rethread` says of it:** nothing. Rethread's folder, its copy of the shared rules included, names no add-on, and `tests/add-ons.sh` fails a change that names one there. A shared rule that needs to say something of add-ons says it of all of them, as `GLOSSARY.md` and `README.md` *Add-ons* do.
+- **What `rethread` says of it:** nothing. Rethread's folder, its copy of the shared rules included, names no add-on, and `tests/add-ons.sh` fails a change that names one there. A shared rule that needs to say something of add-ons says it of all of them, as `README.md` *Add-ons* does.
 - **Installing it:** as `rethread` (*The plugin* above), from the same marketplace, by an owner who wants it.
 - **Its version is its own.** `bin/release` releases each listed plugin that changed since that plugin's own last release, found in its own `plugin.json`'s history, and leaves the rest as they were; a release of several is one commit naming each. An add-on's first `plugin.json` is its first release, at 1.0.0, and `bin/release --check` fails a new one at any other. `scripts/VERSION` is Rethread's alone.
 - **What ships is checked** for each listed plugin as for Rethread's (*The plugin* above, *What ships holds nothing of its developer's*), and `bin/brain skills` checks an add-on's skills against the copies installed in that add-on.

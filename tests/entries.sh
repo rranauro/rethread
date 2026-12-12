@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that a conversation keeps one thing, the entry (#54): at close the owner
-# sees each entry's proposed change, earlier wording beside the new, and on their
+# sees what each entry would get, earlier wording beside the new, and on their
 # yes it is written then, after a backup, with nothing left waiting; a no is final;
 # every claim is tagged as decided or as said by a named source; a source stays as
 # it was saved. And that filing, translating and distilling are gone: no rule,
@@ -64,7 +64,7 @@ while IFS= read -r f; do read_by_sessions+=("$f"); done < <(git -C "$REPO" ls-fi
   '*/SKILL.md' CLAUDE.md DEVELOPING.md skills/README.md .claude plugins/rethread/README.md \
   plugins/rethread/hooks/README.md docs/how-rethread-works.md ':!tests/')
 steps() {
-  perl -ne 'print "$ARGV:$.: $1\n" while /(translat\w*|\bdistill(?!ed)\w*|(?<![\/.`])\bfiling\b(?! a ticket)|what is waiting|\bwaiting (?:in|to be)\b[^.]*|\bfiled? what\b|scripts\/filing (?:waiting|filed))/gi' "$@"
+  perl -ne 'next if /^_Avoid_:/; print "$ARGV:$.: $1\n" while /(translat\w*|\bdistill(?!ed)\w*|(?<![\/.`])\bfiling\b(?! a ticket)|what is waiting|\bwaiting (?:in|to be)\b[^.]*|\bfiled? what\b|scripts\/filing (?:waiting|filed))/gi' "$@"
 }
 hits="$(cd "$REPO" && for f in "${read_by_sessions[@]}"; do [ -f "$f" ] && steps "$f"; done)"
 if [ -z "$hits" ]; then pass "no rule, prompt or skill describes filing, translating or distilling as a step"
@@ -85,13 +85,13 @@ if [ -z "$hits" ]; then pass "no session starts by reporting conclusions or lear
 else fail "no session starts by reporting conclusions or learnings waiting" "$hits"; fi
 
 # --- the owner sees the change, earlier wording beside the new, before it is written (#4)
-for w in "Nothing reaches the wiki until the owner says yes to its proposed change" 'nothing waits in between' \
+for w in "Nothing reaches the wiki until the owner says yes to what it would write" 'nothing waits in between' \
          'Propose, before the lock.' 'the text added, rewritten or removed, tags included' \
          'with the earlier wording, word for word, beside the new' 'Ask their yes once for all of it' \
          "at close, their yes to the list is that yes" 'Check, then write.' 'still there word for word' \
-         'an entry shown as new still doesn'"'"'t exist' 'write nothing to that entry, show its new proposed change' \
+         'an entry shown as new still doesn'"'"'t exist' 'write nothing to that entry, show what it would write now' \
          'write exactly what was shown' 'Write only `wiki/`' 'python3 scripts/check-wiki' \
-         'show no proposed change and write nothing'; do
+         'show nothing it would write and write nothing'; do
   says "Writing entries says: $w" "$AGENTS" "$w"
 done
 # The backup comes before the write, and is its undo (tests/filing.sh restores one).
@@ -107,9 +107,9 @@ says "a no writes nothing, and is final" "$AGENTS" "**No yes, no write; a no is 
 says "a no is not offered at the start of a later session" "$AGENTS" "at the start of a later one: nothing waits"
 says "a refused lock keeps nothing, and says so" "$AGENTS" "tell them nothing was kept"
 
-# Close lists each entry with its proposed change, and writes it on the one yes.
+# Close lists each entry with what it would write, and writes it on the one yes.
 list="$(section "$CLOSE" '## The list')"
-says "close lists each entry with its proposed change" "$list" "- entry: each wiki entry the conversation would create or change, with its proposed change"
+says "close lists each entry with what it would write" "$list" "- entry: each wiki entry the conversation would create or change, with what it would write there"
 says "close shows the earlier wording beside the new" "$list" "with the earlier wording, word for word, beside the new"
 says "close tags each claim" "$list" '`WIKI.md` *Tagging claims*'
 says "close lists a source not yet saved" "$list" "- source: each source the conversation read that isn't saved yet"
@@ -121,10 +121,10 @@ says "close writes the entries by Writing entries" "$keep" '**Write the entries*
 says "close saves sources before the entries that link them" "$keep" "1. **Save** each source"
 answer="$(section "$CLOSE" "## The owner's answer")"
 says "a no to the list leaves nothing waiting" "$answer" "Nothing is left waiting, and nothing is offered at the start of a later session."
-says "converse keeps a conclusion or a learning only by Writing entries" "$(section "$SAVE" '## A conclusion or a learning')" \
-  'keep it as `AGENTS.md` *Writing entries* says, showing its proposed change and writing it on their yes to that'
+says "converse keeps what the owner settles or takes from a source only by Writing entries" "$(section "$SAVE" '## What the owner settles or takes from a source')" \
+  'keep it as `AGENTS.md` *Writing entries* says, showing what it would write and writing it on their yes to that'
 says "the maintainer keeps one only on the owner's yes to its change" \
-  "$(grep -F '**Keeping a conclusion or a learning:**' "$REPO/CLAUDE.md")" "only on their yes to its proposed change"
+  "$(grep -F '**Keeping what you settle or learn:**' "$REPO/CLAUDE.md")" "only on their yes to the words shown"
 
 # --- every claim says where it came from and when (WIKI.md, *Tagging claims*) --------
 tagging="$(section WIKI.md '## Tagging claims')"
@@ -143,11 +143,13 @@ case "$answer" in *'tagged `decided` is the owner'*'tagged `per` is someone else
 says "converse keeps a source where it is saved" "$(section "$SAVE" '## Sources')" "it stays where it is saved, as it is"
 
 # --- the terms ---------------------------------------------------------------------
-for term in "**Entry**:" "**Conclusion**:" "**Learning**:" "**Source**:" "**Proposed change**:"; do
+for term in "**Entry**:" "**Source**:"; do
   if grep -qF -- "$term" "$REPO/GLOSSARY.md"; then pass "GLOSSARY.md defines ${term%:}"
   else fail "GLOSSARY.md defines ${term%:}" "not in GLOSSARY.md"; fi
 done
-for term in "**Filing**:" "**Distilling**:"; do
+# None of these is a kind of thing or a step any more (#56): the entry says what to
+# avoid saying for each.
+for term in "**Filing**:" "**Distilling**:" "**Conclusion**:" "**Learning**:" "**Lesson**:" "**Proposed change**:"; do
   if grep -qF -- "$term" "$REPO/GLOSSARY.md"; then fail "GLOSSARY.md no longer defines ${term%:}" "still there"
   else pass "GLOSSARY.md no longer defines ${term%:}"; fi
 done

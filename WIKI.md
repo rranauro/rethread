@@ -1,6 +1,6 @@
 # What a wiki entry is
 
-This file is the definition of a wiki entry and of `wiki/INDEX.md`: what a finished entry looks like, however it was made. Every role reads it here. A session writes entries to it at close (`AGENTS.md` *Writing entries*), `python3 scripts/check-wiki` checks them against it, `scripts/frontmatter.py` reads the block it defines, and anyone searching the wiki finds things by it. When an entry is written, and on whose yes, is `AGENTS.md`'s business, not this file's.
+This file is the definition of a wiki entry (`GLOSSARY.md` *Entry*) and of `wiki/INDEX.md`: what a finished entry looks like, however it was made. Every role reads it here. A session writes entries to it at close (`AGENTS.md` *Writing entries*), `python3 scripts/check-wiki` checks them against it, `scripts/frontmatter.py` reads the block it defines, and anyone searching the wiki finds things by it. When an entry is written, and on whose yes, is `AGENTS.md`'s business, not this file's.
 
 The wiki is background for the curator, and every claim is dated (`README.md` says why).
 
@@ -27,12 +27,14 @@ A claim is each paragraph, and each list item. Every claim a session writes ends
 - A claim whose date or source can't be recovered is marked `> **Unresolved:**` rather than given a guessed one.
 - A `per` claim is never an atom, and never a `decision:` atom.
 
+**A decision** is a choice the owner made between options, with the reason for it. Only a decision goes under a project README's *Decisions* or into a `decision:` atom. A position or an answer is a `decided` claim in the entry it bears on, as a decision is too, and is never called a decision.
+
 ## Writing an entry
 
 `AGENTS.md` *Writing entries* says when an entry is written and on whose yes. Whatever writes one:
 
 - **Merge into an entry, never overwrite it blindly.** Read it first, and change only what the owner was shown.
-- **Refresh its frontmatter in the same write:** add questions and atoms for what was added, rewrite the summary if what the entry says changed, and bring `date` up to date (*Frontmatter* below). A `decision:` atom is only for a `decided` claim that is a decision (`GLOSSARY.md` *Decision*).
+- **Refresh its frontmatter in the same write:** add questions and atoms for what was added, rewrite the summary if what the entry says changed, and bring `date` up to date (*Frontmatter* below). A `decision:` atom is only for a `decided` claim that is a decision (*Tagging claims* above).
 - **Add or refresh its index line** in the same write (*The index* below): rewrite the clause if what the entry says changed, and set `updated` to today.
 - **The same claim from the same source is in the wiki once,** however it is worded.
 - **Write as the owner wants:** read `OWNER.md` first, and write in its voice preference, leaving out what it says to keep out of the wiki. With no such file, or nothing filled in, write all the same. `OWNER.md` never overrides a rule (`AGENTS.md` *Hard Rules* 7). Tell the owner what you left out, and any line of `OWNER.md` you didn't follow.
@@ -89,7 +91,7 @@ supersedes:
   - `error` — an exact error message, quoted as it appeared
   - `fix` — what resolved a problem
   - `command` — a working command or setting, copied exactly
-  - `decision` — a decision as `GLOSSARY.md` defines it, with the reason in the same line
+  - `decision` — a decision as *Tagging claims* above defines it, with the reason in the same line
 
   Every atom carries the date it was true, like every other claim. An atom is only worth recording if someone would search for that exact string or need that exact reason later; a general claim belongs in the body, not here. An entry with nothing that qualifies has `atoms: []`.
 - **`supersedes` / `superseded_by`** — only when one entry replaces another, the other entry's filename. Both sides are always set: the newer entry `supersedes` the older, and the older has `superseded_by` pointing back, plus a line under its title saying what replaced it and when. The older entry's claims stay as they are. This is how the wiki marks stale material, instead of trusting whichever entry is newer: a newer entry isn't always more correct, and a settled decision shouldn't fade just because it's old. Both keys are absent when nothing is replaced.

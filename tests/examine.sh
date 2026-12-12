@@ -66,7 +66,7 @@ for part in "**What this is**" "**Current state**" "**Decisions**" "**Open quest
   sub "$E" "a project gives: $part" "A project" "$part"
 done
 for part in "Read the README first and merge" "_nothing yet_" "Unresolved:" \
-            "\`GLOSSARY.md\` *Decision*" "so the list stays one list" \
+            "\`WIKI.md\` *Tagging claims*" "so the list stays one list" \
             "The project's \`next/\` isn't part of it"; do
   sub "$E" "a README change follows: $part" "A project" "$part"
 done

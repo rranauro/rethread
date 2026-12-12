@@ -5,7 +5,7 @@ description: Start a session of a Cowork project in the owner's rethread folder,
 
 # Read first
 
-How a session of a Cowork project starts, on either host. A project's Instructions line sends the session here before anything else (`prompts/adding-a-project.md`), because the rules every project shares are in the `rethread` plugin, which is somewhere else on each host (`GLOSSARY.md` *Host*), and the folder a skill was loaded from is the one place every host names.
+How a session of a Cowork project starts, on either host. A project's Instructions line sends the session here before anything else (`prompts/adding-a-project.md`), because the rules every project shares are in the `rethread` plugin, which is somewhere else on each host (`README.md` *Where a session runs*), and the folder a skill was loaded from is the one place every host names.
 
 This is version 1.48.0.
 
