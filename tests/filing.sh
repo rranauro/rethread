@@ -240,8 +240,11 @@ n="$(ls "$B/backups" | wc -l | tr -d ' ')"
 
 # Restoring the backup taken before entries are written undoes what was written.
 printf 'as it was\n' > "$B/wiki/pricing.md"
+# The snapshot this backup made, by what it added: names taken in the same second
+# differ only by a suffix, and how sort orders it depends on the locale.
+had="$(ls "$B/backups")"
 "$F" backup >/dev/null 2>&1
-before="$(ls "$B/backups" | sort | tail -1)"
+before="$(ls "$B/backups" | grep -vxF "$had")"
 printf 'as it was\nwritten after the backup *(decided 2026-12-12)*\n' > "$B/wiki/pricing.md"
 printf 'a new entry\n' > "$B/wiki/new-entry.md"
 mkdir "$S/undo"; tar -xzf "$B/backups/$before" -C "$S/undo"
