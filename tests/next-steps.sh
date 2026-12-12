@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Checks that a next step the owner settles stays open until they close it (#34): the
-# rule is stated once in AGENTS.md, with both item formats and the marked
-# suggestion block, and each role that writes a README points at it. And that it
-# has one definition, in GLOSSARY.md, close offers what the owner only wants to look
-# into, and scripts/next-steps lists every open step across the projects (#17).
+# Checks that a next step is one file in its project's next/ folder (#52), opened only
+# at close and closed when the owner says, with the rule stated once in AGENTS.md and
+# each role that touches steps pointing at it. And that it has one definition, in
+# GLOSSARY.md, close offers what the owner only wants to look into (#17), and
+# scripts/next-steps lists the open steps across the projects (#17), the closed
+# ones, and makes the page of open steps (#18).
 # Intake's closing offer is checked in tests/intake-offer.sh.
 #
 #   tests/next-steps.sh
@@ -37,26 +38,51 @@ says() {
 n="$(grep -c "^## $rule" <<<"$agents")"
 [ "$n" -eq 1 ] && pass "AGENTS.md states the rule once" \
   || fail "AGENTS.md states the rule once" "found $n \"## $rule\" sections"
-for part in "- **Opened YYYY-MM-DD** —" "- **Opened YYYY-MM-DD, done YYYY-MM-DD** —" \
-            "## Done or dropped" "not settled by the owner:**" "next_step:" "*Tickets in other repos*"; do
+for part in 'projects/<name>/next/<opened YYYY-MM-DD>-<slug>.md' "status: open" "opened: YYYY-MM-DD" "closed:" \
+            '`open`, `done` or `dropped`' "never overwrite a file there" '`projects/intake/next/`' \
+            "set -o noclobber; cat > projects/<name>/next/<file>" "A step is opened only at close" \
+            "any project, not only the session's own" "in any conversation, that it is done or dropped" \
+            "Saying so is the request: there is no second yes" "it is never deleted or moved" \
+            "right then runs \`python3 scripts/filing backup\`" "the backup asks for none" \
+            "A thread never closes one because it looks finished" "*Tickets in other repos*" \
+            "Filing or examining never opens or closes a step" "dated as they say, never by a guess"; do
   says "$section" "AGENTS.md, $rule" "the rule has: $part" "$part"
 done
+for gone in "next_step:" "Suggested by translate" "## Done or dropped\` holds" "under *Next* in its own project's README"; do
+  case "$section" in *"$gone"*) fail "the rule no longer has: $gone" "still in AGENTS.md, $rule" ;;
+    *) pass "the rule no longer has: $gone" ;; esac
+done
 says "$curator" "AGENTS.md, For the curator" "the curator's README rule points at it" "*$rule*"
+says "$curator" "AGENTS.md, For the curator" "a project's next/ holds only its next steps" '`next/` holds only its next steps'
+roles="$(sed -n '/^## Two roles/,/^## /p' <<<"$agents")"
+n="$(grep -cF "a new next step's file in any project's \`next/\` at close, and a step's status when the owner closes one" <<<"$roles")"
+[ "$n" -eq 2 ] && pass "the curator and the maintainer may each open a step in any project at close, and close one" \
+  || fail "the curator and the maintainer may each open a step in any project at close, and close one" "found in $n rows of AGENTS.md, Two roles"
+tickets="$(sed -n '/^## Tickets in other repos/,/^## /p' <<<"$agents")"
+says "$tickets" "AGENTS.md, Tickets in other repos" "no ticket's status in a step's file" "not in a next step's file"
 
-# --- the README every project starts from has both sections -------------------
-has templates/project-README.md "the README template has Next" "## Next"
-has templates/project-README.md "the README template has Done or dropped" "## Done or dropped"
+# --- the README every project starts from has no steps in it -------------------
+for gone in "## Next" "## Done or dropped"; do
+  if grep -qxF -- "$gone" "$REPO/templates/project-README.md"; then
+    fail "the README template has no $gone section" "templates/project-README.md still has it"
+  else pass "the README template has no $gone section"; fi
+done
+has templates/project-README.md "the README template points to next/" "../next/"
 
-# --- examining points at it, and leaves the steps to the owner ----------------------
+# --- nothing opens a step but close, and no conclusion carries one -------------------
 examine=plugins/rethread/skills/examine/SKILL.md
 has $examine "examine points at it" "*$rule*"
+has $examine "examine lists the project's open steps" "python3 scripts/next-steps open <name>"
 has $examine "a step examine suggests is the owner's to take up" "only if the owner commits to it"
 has prompts/translate.md "translate points at it" "*$rule*"
-has prompts/translate.md "translate files a next_step conclusion" "next_step:"
-has plugins/rethread/skills/save/SKILL.md "capture documents the next_step line" "next_step:"
+has prompts/translate.md "translate never writes a step" 'never write in a project'"'"'s `next/`'
+for f in prompts/translate.md plugins/rethread/skills/save/SKILL.md plugins/rethread/skills/close/SKILL.md INTAKE.md AGENTS.md; do
+  if grep -qF -- "next_step:" "$REPO/$f"; then fail "$f has no next_step: conclusion" "still in $f"
+  else pass "$f has no next_step: conclusion"; fi
+done
 
-# --- one definition, in the glossary (#17) ----------------------------------------
-has GLOSSARY.md "the glossary defines a next step" "**Next step**: Something the owner said they want to do or look into"
+# --- one definition, in the glossary (#17, #52) ------------------------------------
+has GLOSSARY.md "the glossary defines a next step" "**Next step**: Something the owner wants to do or look into, kept at close as one file in its project's \`next/\` folder. It stays open until they say it is done or dropped, and its file stays as the record."
 says "$section" "AGENTS.md, $rule" "the rule takes its definition from the glossary" '*Next step* (`GLOSSARY.md`)'
 case "$section" in
   *"committed the owner to do"*) fail "the rule defines no second next step" "AGENTS.md, $rule still says: committed the owner to do" ;;
@@ -64,15 +90,20 @@ case "$section" in
 esac
 says "$section" "AGENTS.md, $rule" "work in another repo stays a ticket" "Work in another repo is a ticket there"
 
-# --- close offers what the owner only wants to look into (#17) ---------------------
+# --- close offers what the owner only wants to look into, and writes it as a file -----
 close=plugins/rethread/skills/close/SKILL.md
 has $close "close offers an action the owner hasn't turned down" "an action the conversation raised that the owner hasn't turned down"
 has $close "close offers one they never committed to" "never committed to"
 has $close "a summary's closing suggestion counts" "closing suggestion"
 has $close "it becomes a step only on their yes, in the project they choose" "the project they choose"
+has $close "it is kept as a file in that project's next/, or where the rule says if none fits" "in the \`next/\` of the project they choose, or, where none fits, where \`AGENTS.md\` *Next steps* says"
+has $close "close writes each step as a new file in any project" "**Write** each next step as a new file in the \`next/\` of the project they chose, any project"
+has $close "a step said to be done or dropped isn't on close's list" "One they said is done or dropped isn't on the list"
 
-# --- the listing (#17) --------------------------------------------------------------
+# --- the listing (#17, #52) ---------------------------------------------------------
 says "$section" "AGENTS.md, $rule" "the rule names the listing" "python3 scripts/next-steps open"
+says "$section" "AGENTS.md, $rule" "the rule names one project's listing" "python3 scripts/next-steps open <project>"
+says "$section" "AGENTS.md, $rule" "the rule names the closed listing" "python3 scripts/next-steps closed"
 scripts="$(sed -n '/^## Scripts/,/^## /p' <<<"$agents")"
 says "$scripts" "AGENTS.md, Scripts" "Scripts names the listing" '`next-steps`'
 
@@ -89,55 +120,118 @@ $3"; fi
 
 run open
 is "no projects/ is not a failure, and lists nothing" "0:" "$status:$out"
+run closed
+is "no projects/: closed is not a failure, and lists nothing" "0:" "$status:$out"
 
-readme() { # readme <project> <text of its Next section>
-  mkdir -p "$B/projects/$1/content"
-  printf '# %s\n\n## Current state\n\n- **Opened 2026-01-01** — not under Next, so not a step\n\n## Next\n\n%s\n## Done or dropped\n\n- **Opened 2026-01-02, done 2026-01-03** — a closed one\n' "$1" "$2" \
-    > "$B/projects/$1/content/README.md"
+stepfile() { # stepfile <project> <file> <status> <opened> <closed> <title>
+  mkdir -p "$B/projects/$1/next"
+  printf -- '---\nstatus: %s\nopened: %s\nclosed:%s\n---\n# %s\n\nWhat and why, in the owner'"'"'s words.\n' \
+    "$3" "$4" "${5:+ $5}" "$6" > "$B/projects/$1/next/$2"
 }
-readme alpha '<!-- Next and Done or dropped: see AGENTS.md "Next steps". -->
-
-- **Opened 2026-11-10** — try the save skill
-  on a link
-- **Opened 2026-11-02** – read the pricing chapter
-Pick the first question to settle
-
-> **Suggested by translate 2026-11-20, not settled by the owner:** revisit the
-> outline once the draft is in.
-'
-readme beta '_nothing yet_
-'
-readme gamma '- **Opened 2026-11-05** - compare the two plans
-  <!-- - **Opened 2026-10-01** — an old step, commented out -->
-  > **Suggested by translate 2026-11-21, not settled by the owner:** a suggestion
-  > indented under a step
-- Request the figures (no date)
-  for the second year
-'
+stepfile alpha 2026-11-10-try-the-save-skill.md open 2026-11-10 "" "try the save skill on a link"
+stepfile alpha 2026-11-02-read-the-pricing-chapter.md open 2026-11-02 "" "read the pricing chapter"
+stepfile alpha 2026-10-01-old-one.md done 2026-10-01 2026-11-20 "an old one, done"
+stepfile beta 2026-11-05-compare-the-two-plans.md open 2026-11-05 "" "compare the two plans"
+stepfile beta 2026-11-05-compare-the-two-plans-2.md open 2026-11-05 "" "compare them again"
+stepfile beta 2026-10-15-let-it-go.md dropped 2026-10-15 2026-11-21 "one let go"
+stepfile beta 2026-10-16-same-day.md done 2026-10-16 2026-11-21 "another closed that day"
+stepfile intake 2026-11-07-fits-no-project.md open 2026-11-07 "" "one that fits no project"
+printf 'not a step at all\n' > "$B/projects/beta/next/notes.txt"   # not .md: reported as not a step file
+printf 'x' > "$B/projects/beta/next/.DS_Store"                       # a dot file: not the owner's, left alone
+mkdir -p "$B/projects/beta/next/sub"                                  # a folder: not a file, left alone
+# Each kind of file in a next/ that can't be read as a step.
+mkdir -p "$B/projects/gamma/next"
+printf -- '---\nstatus: open\nopened: 2026-11-06\nclosed:\n---\n# caf\xe9\n' > "$B/projects/gamma/next/a-not-utf8.md"
+printf '# no frontmatter\n' > "$B/projects/gamma/next/b-no-frontmatter.md"
+printf -- '---\nstatus: open\nopened 2026-11-06\n---\n# bad frontmatter\n' > "$B/projects/gamma/next/c-bad-frontmatter.md"
+stepfile gamma d-bad-status.md pending 2026-11-06 "" "a status that isn't one"
+stepfile gamma e-bad-opened.md open 2026-13-40 "" "an opened date that isn't one"
+printf -- '---\nstatus: open\nclosed:\n---\n# no opened date\n' > "$B/projects/gamma/next/f-no-opened.md"
+stepfile gamma g-done-no-closed.md done 2026-11-06 "" "done with no closed date"
+printf -- '---\nstatus: open\nopened: 2026-11-06\nclosed:\n---\nno title line\n' > "$B/projects/gamma/next/h-no-title.md"
+# A README still holding an item under Next, from before steps had files (#52).
+mkdir -p "$B/projects/delta/content"
+printf '# delta\n\n## Current state\n\n- **Opened 2026-01-01** — not under Next\n\n## Next\n\n<!-- a comment -->\n\n_nothing yet_\n\n- **Opened 2026-11-03** — an old step\n  that goes on\n\n## Done or dropped\n\n- **Opened 2026-01-02, done 2026-01-03** — a closed one\n' \
+  > "$B/projects/delta/content/README.md"
 mkdir -p "$B/projects/epsilon/content"
-printf '## Next\n\n- **Opened 2026-11-06** \xe2\x80\x94 caf\xe9\n' > "$B/projects/epsilon/content/README.md"  # not UTF-8
-mkdir -p "$B/projects/delta"   # half set up: no README yet
+printf '# epsilon\n\n## Next\n\n_nothing yet_\n' > "$B/projects/epsilon/content/README.md"  # no next/: fine
+mkdir -p "$B/projects/zeta"   # half set up: no README, no next/
 # Everything is dated in the past, so anything the listing writes is newer than the mark.
 mark="$(mktemp)"
 find "$B" -exec touch -t 202001010000 {} +
 run open
+open_out="$out"; open_status=$status
+run open alpha; alpha_out="$out"
+run open beta; beta_out="$out"
+run closed; closed_out="$out"; closed_status=$status
+run closed beta; closed_beta="$out"
 written="$(cd "$B" && find . -newer "$mark" -print)"
 rm -f "$mark"
-is "every open step from every project, with its project and opened date, oldest first" \
+is "every open step from every project, with its opened date and project, oldest first, then what isn't one" \
 "2026-11-02  alpha  read the pricing chapter
-2026-11-05  gamma  compare the two plans
+2026-11-05  beta  compare the two plans
+2026-11-05  beta  compare them again
+2026-11-07  intake  one that fits no project
 2026-11-10  alpha  try the save skill on a link
 
-Under Next but not readable as a step, so not listed:
-alpha  projects/alpha/content/README.md:14  Pick the first question to settle
-epsilon  projects/epsilon/content/README.md  could not be read (UnicodeDecodeError), so its steps aren't listed
-gamma  projects/gamma/content/README.md:13  - Request the figures (no date) for the second year" "$out"
-[ "$status" -eq 0 ] && pass "listing exits 0" || fail "listing exits 0" "exit $status"
-case "$out" in *"Suggested by translate"*|*"revisit the"*|*"outline once"*|*"indented under"*|*"commented out"*) fail "a translate suggestion is never listed as a step" "$out" ;;
-  *) pass "a translate suggestion is never listed as a step" ;; esac
-is "getting the list writes nothing" "" "$written"
+Not listed, so not left out unseen:
+beta  projects/beta/next/notes.txt  not a step file: a step is a .md file
+delta  projects/delta/content/README.md:13  under Next in its README, not a step file: - **Opened 2026-11-03** — an old step that goes on
+gamma  projects/gamma/next/a-not-utf8.md  not readable as a step: could not be read (UnicodeDecodeError)
+gamma  projects/gamma/next/b-no-frontmatter.md  not readable as a step: it has no frontmatter
+gamma  projects/gamma/next/c-bad-frontmatter.md  not readable as a step: its frontmatter can't be read (line 2: not 'key: value' or '  - item': 'opened 2026-11-06')
+gamma  projects/gamma/next/d-bad-status.md  not readable as a step: its status is not open, done or dropped: 'pending'
+gamma  projects/gamma/next/e-bad-opened.md  not readable as a step: it has no opened date in the shape YYYY-MM-DD
+gamma  projects/gamma/next/f-no-opened.md  not readable as a step: it has no opened date in the shape YYYY-MM-DD
+gamma  projects/gamma/next/g-done-no-closed.md  not readable as a step: it is done but has no closed date in the shape YYYY-MM-DD
+gamma  projects/gamma/next/h-no-title.md  not readable as a step: it has no title on a '# ' line" "$open_out"
+[ "$open_status" -eq 0 ] && pass "listing exits 0" || fail "listing exits 0" "exit $open_status"
+is "open names the file in next/ that isn't a .md file, but not a dot file or a folder" \
+"2026-11-05  beta  compare the two plans
+2026-11-05  beta  compare them again
+
+Not listed, so not left out unseen:
+beta  projects/beta/next/notes.txt  not a step file: a step is a .md file" "$beta_out"
+is "with a project's name, only that project's open steps, oldest first" \
+"2026-11-02  alpha  read the pricing chapter
+2026-11-10  alpha  try the save skill on a link" "$alpha_out"
+case "$beta_out" in "2026-11-05  beta  compare the two plans
+2026-11-05  beta  compare them again"*) pass "one day's steps in one project keep their files' order" ;;
+  *) fail "one day's steps in one project keep their files' order" "$beta_out" ;; esac
+is "closed: every step done or dropped, newest closed first, with its date, how, project, title and opened date" \
+"2026-11-21  dropped  beta  one let go  (opened 2026-10-15)
+2026-11-21  done  beta  another closed that day  (opened 2026-10-16)
+2026-11-20  done  alpha  an old one, done  (opened 2026-10-01)
+
+Not listed, so not left out unseen:
+beta  projects/beta/next/notes.txt  not a step file: a step is a .md file
+delta  projects/delta/content/README.md:18  under Done or dropped in its README, not a step file: - **Opened 2026-01-02, done 2026-01-03** — a closed one
+gamma  projects/gamma/next/a-not-utf8.md  not readable as a step: could not be read (UnicodeDecodeError)
+gamma  projects/gamma/next/b-no-frontmatter.md  not readable as a step: it has no frontmatter
+gamma  projects/gamma/next/c-bad-frontmatter.md  not readable as a step: its frontmatter can't be read (line 2: not 'key: value' or '  - item': 'opened 2026-11-06')
+gamma  projects/gamma/next/d-bad-status.md  not readable as a step: its status is not open, done or dropped: 'pending'
+gamma  projects/gamma/next/e-bad-opened.md  not readable as a step: it has no opened date in the shape YYYY-MM-DD
+gamma  projects/gamma/next/f-no-opened.md  not readable as a step: it has no opened date in the shape YYYY-MM-DD
+gamma  projects/gamma/next/g-done-no-closed.md  not readable as a step: it is done but has no closed date in the shape YYYY-MM-DD
+gamma  projects/gamma/next/h-no-title.md  not readable as a step: it has no title on a '# ' line" "$closed_out"
+[ "$closed_status" -eq 0 ] && pass "closed exits 0" || fail "closed exits 0" "exit $closed_status"
+is "closed with a project's name: only that project's" \
+"2026-11-21  dropped  beta  one let go  (opened 2026-10-15)
+2026-11-21  done  beta  another closed that day  (opened 2026-10-16)
+
+Not listed, so not left out unseen:
+beta  projects/beta/next/notes.txt  not a step file: a step is a .md file" "$closed_beta"
+is "getting the lists writes nothing" "" "$written"
+run open nosuch
+[ "$status" -ne 0 ] && pass "an unknown project is refused" || fail "an unknown project is refused" "exit $status: $out"
+msg="$(cd "$B" && python3 scripts/next-steps open nosuch 2>&1 >/dev/null)"
+says "$msg" "next-steps open nosuch" "it says there is no such project" "no project named 'nosuch'"
+run closed nosuch
+[ "$status" -ne 0 ] && pass "closed refuses an unknown project" || fail "closed refuses an unknown project" "exit $status: $out"
 run nonsense
 [ "$status" -ne 0 ] && pass "an unknown command is refused" || fail "an unknown command is refused" "$out"
+run open alpha beta
+[ "$status" -ne 0 ] && pass "two projects at once are refused" || fail "two projects at once are refused" "$out"
 
 # --- the page (#18) -------------------------------------------------------------------
 says "$section" "AGENTS.md, $rule" "the rule names the page" "python3 scripts/next-steps page"
@@ -153,9 +247,7 @@ is "no projects/: the page is not a failure, and none is made" "0::no" "$status:
 rm -rf "$E"
 
 # A step whose text would be markup if it weren't escaped.
-readme zeta '- **Opened 2026-11-12** — <script>alert(1)</script> & </script> "quoted"
-<img src=x onerror=alert(2)>
-'
+stepfile zeta 2026-11-12-markup.md open 2026-11-12 "" '<script>alert(1)</script> & </script> "quoted" <img src=x onerror=alert(2)>'
 run open; listed="$out"
 mark="$(mktemp)"
 find "$B" -exec touch -t 202001010000 {} +
@@ -171,10 +263,10 @@ import html, re, sys
 page, listed = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2]
 def check(label, ok, why=""):
     print(("ok   " if ok else "FAIL ") + label + ("" if ok else "\n     " + why))
-body, _, unread_part = listed.partition("Under Next but not readable as a step, so not listed:")
+body, _, unread_part = listed.partition("Not listed, so not left out unseen:")
 steps = [l.split("  ", 2) for l in body.splitlines() if l.strip()]
 unread = [l.split("  ", 2) for l in unread_part.splitlines() if l.strip()]
-check("the fixture has steps and unreadable items", len(steps) == 4 and len(unread) == 4, listed)
+check("the fixture has steps and unreadable items", len(steps) == 6 and len(unread) == 10, listed)
 rows = re.findall(r'<tr class="step"[^>]*>.*?</tr>', page)
 check("the page has one row per step open lists", len(rows) == len(steps), f"{len(rows)} rows, {len(steps)} steps")
 for (day, project, text), row in zip(steps, rows):
@@ -187,7 +279,9 @@ check("the page has one marked row per item open can't read", len(urows) == len(
 for (project, where, text), row in zip(unread, urows):
     check(f"the page has, marked as not a step: {project} {where}",
           all(html.escape(x) in row for x in (project, where, text)), row)
-check("it says those aren't readable as a step", "not readable as a step" in page)
+check("it says those aren't readable as a step", "Not readable as a step" in page)
+check("it says it was made from the next/ folders", "from each project's next/ folder as it was then" in page)
+check("a closed step is not on it", "an old one, done" not in page and "one let go" not in page)
 check("it says the date filter leaves those alone", "the date filter does not" in page)
 check("the page says when it was made", re.search(r"Made \d{4}-\d{2}-\d{2} at \d{2}:\d{2}", page) is not None)
 for project in sorted({s[1] for s in steps} | {u[0] for u in unread}):

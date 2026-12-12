@@ -80,7 +80,7 @@ Read `projects/<name>/INSTRUCTIONS.md`, its `content/README.md`, the rest of its
 2. **Current state** — where it actually stands now, not the plan.
 3. **Decisions** — what was decided and why: only a decision as `GLOSSARY.md` *Decision* says, newest first.
 4. **Open questions / blocked on** — including who or what it waits on.
-5. **Next** and *Done or dropped* — the steps as the owner left them.
+5. **Next** — the project's open next steps, as `python3 scripts/next-steps open <name>` lists them, each with its opened date.
 
 Then what it shows, as *What comes back* above says: what went quiet in it, and what may be stale. A step you would suggest is said here, as a suggestion. It becomes one only if the owner commits to it.
 
@@ -88,7 +88,7 @@ Then what it shows, as *What comes back* above says: what went quiet in it, and 
 
 - **Writing it, at close:** take the filing lock, back up and release the lock as `prompts/distill.md` step 3 says. Where that has you stop, or you can't run the scripts (`AGENTS.md` *Scripts*), change nothing and say so.
 - Read the README first and merge. Never replace it whole, and change only what the owner was shown. Where the part a change was shown against has since changed, other than by a decision just filed, leave that part and say so. Nothing else in the project changes.
-- *Next* and *Done or dropped* aren't part of it, and neither is a suggestion block at the end of *Next*: they are the owner's (`AGENTS.md` *Next steps*).
+- The project's `next/` isn't part of it, and neither is any *Next* or *Done or dropped* section left in the README from before: next steps are the owner's (`AGENTS.md` *Next steps*).
 - Link to entries rather than repeating them. A learned claim is repeated only as `WIKI.md` *Learned claims* says, and never as a decision.
 - A decision the README lacks goes in its list, merged and placed, with its date and reason, as `prompts/translate.md` *Conclusions* says. One the owner settles in this conversation is a conclusion instead, and filing puts it there.
 - A section with nothing real in it says `_nothing yet_`.

@@ -191,8 +191,6 @@ project: <the folder name under projects/ it bears on: in Cowork, this project's
 <the conclusion in the owner's words, with the reason if one was given. A few sentences, not a transcript of the chat.>
 ```
 
-**A next step for another project.** When the conclusion opens or closes a next step for a project other than the one the thread is in (`AGENTS.md` *Next steps*), add a line to the header: `next_step: open`, `next_step: done` or `next_step: dropped`. The body is the step in the owner's words, and for `done` or `dropped`, how it closed.
-
 ## A learning from the conversation
 
 When the owner takes something from an article, a video or any other source without settling what they think or will do about it, it may be a learning. As with a conclusion, leave it for close unless the owner asks for it sooner, and write it only if the owner says yes. Never keep one silently. If they have settled it, it is a conclusion instead (above); if you can't tell which, ask them.

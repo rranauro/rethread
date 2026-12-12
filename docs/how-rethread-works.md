@@ -92,7 +92,7 @@ Anything else that keeps a project from something (what it doesn't do, read, mou
 <!-- @cards -->
 - **The repository's `README.md`** is the source of truth for how rethread works, and a shared rule.
 - **The plugin's `README.md`** is for an owner who has only a release zip: what Rethread is, how to set it up and how to update it.
-- **A project's `content/README.md`** is that project's memory: where it stands, its *Decisions*, and its open [[Next step|next steps]].
+- **A project's `content/README.md`** is that project's memory: where it stands and its *Decisions*. Its [[Next step|next steps]] are files of their own, in the project's `next/`.
 
 ## Skills
 
