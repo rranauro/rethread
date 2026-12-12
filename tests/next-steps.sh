@@ -139,5 +139,75 @@ is "getting the list writes nothing" "" "$written"
 run nonsense
 [ "$status" -ne 0 ] && pass "an unknown command is refused" || fail "an unknown command is refused" "$out"
 
+# --- the page (#18) -------------------------------------------------------------------
+says "$section" "AGENTS.md, $rule" "the rule names the page" "python3 scripts/next-steps page"
+says "$section" "AGENTS.md, $rule" "the rule says where the page is" '`next-steps.html` at the top of the rethread folder'
+says "$section" "AGENTS.md, $rule" "the page is never published or uploaded" "never publish it as an artifact, upload it, attach it or stage it"
+says "$section" "AGENTS.md, $rule" "no page where the session can't reach the folder" "can't reach the rethread folder or run the script, make no page"
+says "$section" "AGENTS.md, $rule" "the page is made only on request" "Make it only when the owner asks"
+
+E="$(mktemp -d)"
+bash "$REPO/plugins/rethread/scripts/copy-scripts" "$E" >/dev/null
+out="$(cd "$E" && python3 scripts/next-steps page 2>/dev/null)"; status=$?
+is "no projects/: the page is not a failure, and none is made" "0::no" "$status:$out:$([ -e "$E/next-steps.html" ] && echo yes || echo no)"
+rm -rf "$E"
+
+# A step whose text would be markup if it weren't escaped.
+readme zeta '- **Opened 2026-11-12** — <script>alert(1)</script> & </script> "quoted"
+<img src=x onerror=alert(2)>
+'
+run open; listed="$out"
+mark="$(mktemp)"
+find "$B" -exec touch -t 202001010000 {} +
+run page
+written="$(cd "$B" && find . -newer "$mark" -print | sort)"
+rm -f "$mark"
+[ "$status" -eq 0 ] && pass "page exits 0" || fail "page exits 0" "exit $status"
+is "page writes next-steps.html at the top of the rethread folder, and nothing else" ".
+./next-steps.html" "$written"
+says "$out" "page's output" "page prints where the page is" "$B/next-steps.html"
+results="$(python3 - "$B/next-steps.html" "$listed" <<'PY'
+import html, re, sys
+page, listed = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2]
+def check(label, ok, why=""):
+    print(("ok   " if ok else "FAIL ") + label + ("" if ok else "\n     " + why))
+body, _, unread_part = listed.partition("Under Next but not readable as a step, so not listed:")
+steps = [l.split("  ", 2) for l in body.splitlines() if l.strip()]
+unread = [l.split("  ", 2) for l in unread_part.splitlines() if l.strip()]
+check("the fixture has steps and unreadable items", len(steps) == 4 and len(unread) == 4, listed)
+rows = re.findall(r'<tr class="step"[^>]*>.*?</tr>', page)
+check("the page has one row per step open lists", len(rows) == len(steps), f"{len(rows)} rows, {len(steps)} steps")
+for (day, project, text), row in zip(steps, rows):
+    want = f'<td class="day">{day}</td><td class="project">{html.escape(project)}</td><td>{html.escape(text)}</td>'
+    check(f"the page has, in open's order: {day} {project} {text}", want in row, row)
+    check(f"its row carries its date and project for the filters: {day} {project}",
+          f'data-day="{day}" data-project="{html.escape(project)}"' in row, row)
+urows = re.findall(r'<tr class="unread"[^>]*>.*?</tr>', page)
+check("the page has one marked row per item open can't read", len(urows) == len(unread), f"{len(urows)} rows")
+for (project, where, text), row in zip(unread, urows):
+    check(f"the page has, marked as not a step: {project} {where}",
+          all(html.escape(x) in row for x in (project, where, text)), row)
+check("it says those aren't readable as a step", "not readable as a step" in page)
+check("it says the date filter leaves those alone", "the date filter does not" in page)
+check("the page says when it was made", re.search(r"Made \d{4}-\d{2}-\d{2} at \d{2}:\d{2}", page) is not None)
+for project in sorted({s[1] for s in steps} | {u[0] for u in unread}):
+    check(f"a filter for project {project}",
+          f'<input type="checkbox" name="project" value="{html.escape(project)}" checked>' in page)
+check("two date filters", 'type="date" id="after"' in page and 'type="date" id="before"' in page)
+check("it loads nothing from elsewhere",
+      not re.search(r"(src|href)\s*=\s*[\"']?\s*(https?:)?//|@import|url\(|https?://", page, re.I),
+      str(re.findall(r".{20}(?:https?://|@import|url\().{20}", page)))
+check("one script, its own", page.count("<script>") == 1 and page.count("</script>") == 1,
+      f"{page.count('<script>')} <script>, {page.count('</script>')} </script>")
+check("a step's markup is escaped", "&lt;script&gt;alert(1)&lt;/script&gt; &amp; &lt;/script&gt; &quot;quoted&quot;" in page)
+check("and never raw", "alert(1)" not in page.replace("&lt;script&gt;alert(1)", "")
+      and "<img" not in page, "")
+check("it has no button that changes anything", "<form" in page and "action=" not in page and "method=" not in page)
+PY
+)"
+printf '%s\n' "$results"
+fails=$((fails + $(grep -c '^FAIL' <<<"$results")))
+[ -n "$results" ] || fail "the page was checked" "the check printed nothing"
+
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }
