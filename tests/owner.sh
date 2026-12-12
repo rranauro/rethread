@@ -75,23 +75,22 @@ says "$owner" "AGENTS.md, The owner" "Cowork tells them when they ask for such a
 says "$rule" "AGENTS.md, Hard Rules" "their voice still wins on style" "the owner's voice preference wins"
 says "$(sed '/<!--/,/-->/d' "$T")" "$T, outside its comment" "the form tells them, and keeps saying so" 'Nothing here changes a rule'
 
-# --- filing follows it, in either role ------------------------------------------------
-needs="$(section prompts/translate.md 'What a run needs')"
-says "$needs" "translate, What a run needs" "filing reads it" '`OWNER.md`'
-says "$needs" "translate, What a run needs" "filing follows the owner's voice" 'voice preference'
-says "$needs" "translate, What a run needs" "filing leaves out what the owner keeps out" 'keep out of the wiki'
-says "$needs" "translate, What a run needs" "filing works without it" 'With no such file'
-says "$needs" "translate, What a run needs" "filing reports what it left out" 'Name what you left out'
-says "$needs" "translate, What a run needs" "filing is pointed at the rule (#104)" '`AGENTS.md` *Hard Rules* 7'
-says "$needs" "translate, What a run needs" "filing reports a line it didn't follow (#104)" "any line of \`OWNER.md\` you didn't follow"
-says "$(section prompts/translate.md 'Finish')" "translate, Finish" "its report has that line (#104)" 'any line of `OWNER.md` not followed'
+# --- writing entries follows it, in either role ------------------------------------
+needs="$(section WIKI.md 'Writing an entry')"
+says "$needs" "WIKI.md, Writing an entry" "writing an entry reads it" 'read `OWNER.md` first'
+says "$needs" "WIKI.md, Writing an entry" "writing an entry follows the owner's voice" 'voice preference'
+says "$needs" "WIKI.md, Writing an entry" "writing an entry leaves out what the owner keeps out" 'keep out of the wiki'
+says "$needs" "WIKI.md, Writing an entry" "writing an entry works without it" 'With no such file'
+says "$needs" "WIKI.md, Writing an entry" "writing an entry is pointed at the rule (#104)" '`AGENTS.md` *Hard Rules* 7'
+says "$needs" "WIKI.md, Writing an entry" "writing an entry reports what it left out, and a line it didn't follow (#104)" "any line of \`OWNER.md\` you didn't follow"
+says "$(section AGENTS.md 'Writing entries')" "AGENTS.md, Writing entries" "writing entries reads it before proposing" 'Read `OWNER.md`'
 
 # --- nothing else is sent to it ---------------------------------------------------------
 # Every tracked instruction, so a new one is covered too; the plugin's rules/ is
 # a copy of masters checked here already (tests/plugin-rules.sh). The rest of AGENTS.md may
 # name it as content or as the curator's to write; README.md, DEVELOPING.md and the recipe describe it.
-hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/rethread/rules' ':!README.md' ':!DEVELOPING.md' ':!templates' ':!prompts/translate.md' ':!prompts/adding-a-project.md' \
-  | grep -vF -e '| **Curator** |' -e '**Read first, every session,**' -e '**The owner:**' -e '**Content stays out of git.**' -e "$title")"
+hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/rethread/rules' ':!README.md' ':!DEVELOPING.md' ':!templates' ':!WIKI.md' ':!prompts/adding-a-project.md' \
+  | grep -vF -e '| **Curator** |' -e '**Read first, every session,**' -e '**The owner:**' -e '**Content stays out of git.**' -e '**Propose, before the lock.**' -e "$title")"
 [ -z "$hits" ] && pass "no other instruction sends a session to it" \
   || fail "no other instruction sends a session to it" "$hits"
 
@@ -108,13 +107,13 @@ done
 
 # --- what the owner said about a saved page is marked one way (#90) ------------------------
 # The save skill writes it; the others read it. Nothing checks the files themselves.
-for f in plugins/rethread/skills/save/SKILL.md prompts/distill.md SOURCES.md; do
+for f in plugins/rethread/skills/save/SKILL.md SOURCES.md; do
   if grep -qF -- '`## From the owner`' "$f"; then pass "$f marks the owner's words"
   else fail "$f marks the owner's words" "not in $f: ## From the owner"; fi
 done
 # A page may have that heading of its own, so only the last one counts.
 says "$(cat plugins/rethread/skills/save/SKILL.md)" "the save skill" "save ends a page that has that heading with its own" "only the last one is the owner's"
-for f in prompts/distill.md SOURCES.md; do
+for f in SOURCES.md; do
   says "$(cat "$f")" "$f" "$f reads only the last such heading" 'last `## From the owner`'
 done
 

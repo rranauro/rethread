@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Checks that "raw/ is the only inbox." holds: the rule is stated where every
-# Cowork project reads it, the save skill exists, translate knows the
-# conclusion types and the learning, distill knows every source kind, and capture files in raw/
-# carry the header the skill asks for.
+# Checks that "raw/ holds sources." holds: the rule is stated where every
+# Cowork project reads it, the save skill has a template for every source kind,
+# a saved source can be found and read, and capture files in raw/ carry the
+# header the skill asks for.
 #
 #   tests/capture.sh            check the repo, and raw/ where the checkout has one
 #
@@ -38,27 +38,17 @@ check_dir() {
 
 # --- the rule is stated, in the settled words ----------------------------------
 agents="$(<"$REPO/AGENTS.md")"
-if [[ "$agents" == *"raw/ is the only inbox."* ]]; then pass "AGENTS.md states the rule"
+if [[ "$agents" == *"raw/ holds sources."* ]]; then pass "AGENTS.md states the rule"
 else fail "AGENTS.md states the rule" "settled wording not found"; fi
 
-# --- each capture type has a reader ------------------------------------------
-# Conclusions go to translate; every kind of source goes to distill (#38).
-for kind in cowork-conversation claude-code-conversation learning; do
-  # capture's template may offer two kinds on one source: line
-  if grep -E '^source: ' "$REPO/$SAVE" | grep -qF "$kind" && grep -qF "source: $kind" "$REPO/prompts/translate.md"; then
-    pass "capture and translate both name $kind"
-  else fail "capture and translate both name $kind" "missing from one of them"; fi
-done
+# --- each kind of source has a template ----------------------------------------
 # One pass over the skill's templates: each source: key, and whether its
 # template has a why line.
 templates="$(awk '/^```markdown$/{on=1;k="";w=0;next} on&&/^```$/{if(k!="")print k, w;on=0;next} on&&/^source: /{k=$2} on&&/^why: "/{w=1}' "$REPO/$SAVE")"
-DISTILL="$REPO/prompts/distill.md"
 for spec in $SOURCE_KINDS; do
   kind="${spec%%:*}"
   if grep -qx "$kind 1" <<<"$templates"; then pass "capture has a $kind template with a why line"
   else fail "capture has a $kind template with a why line" "no such template in the save skill"; fi
-  if grep -qF "\`$kind\`" "$DISTILL" 2>/dev/null; then pass "distill says how to read $kind"
-  else fail "distill says how to read $kind" "not in $DISTILL"; fi
 done
 
 # --- a saved source keeps its content (#60) ------------------------------------
@@ -73,8 +63,8 @@ else fail "capture fetches a saved link" "not under '### A web page or link'"; f
 for term in "content: none" "Content not kept: " "completes:"; do
   has "$SAVE" "capture says when to write $term" "$term"
 done
-for term in "content:" "completes:"; do
-  has prompts/distill.md "distill reads $term" "$term"
+for term in "content: none" "completes:"; do
+  has SOURCES.md "finding a saved source reads $term" "$term"
 done
 
 # A file that completes an archived source is well-formed, whether the archive
@@ -116,20 +106,23 @@ out="$(found "${rest//<saved file>/$first}")"
 if [ "$out" = "raw/$late" ]; then pass "content supplied later is found from the source it completes"
 else fail "content supplied later is found from the source it completes" "got: $out"; fi
 
-# --- a saved conclusion's decision is listed once (#30) ------------------------
-# A Cowork session may already have written the decision into the README before
-# translate sees the saved note, so translate merges rather than adds a second.
-conclusions="$(sed -n '/^## Conclusions/,/^## /p' "$REPO/prompts/translate.md")"
+# --- a decision is listed once (#30) ---------------------------------------------
+# A session may already have written the decision into the README as it was
+# settled, so a README change at close merges rather than adds a second.
+readme="$(sed -n '/^## A project/,/^## /p' "$REPO/plugins/rethread/skills/examine/SKILL.md")"
 for phrase in "already in the list" "merge into that item" "one more item at the top"; do
-  if [[ "$conclusions" == *"$phrase"* ]]; then pass "translate's conclusion rule says: $phrase"
-  else fail "translate's conclusion rule says: $phrase" "not under ## Conclusions in prompts/translate.md"; fi
+  if [[ "$readme" == *"$phrase"* ]]; then pass "a README change says: $phrase"
+  else fail "a README change says: $phrase" "not under ## A project in the examine skill"; fi
 done
+close="$(sed -n '/^## What isn.t on it/,/^## /p' "$REPO/plugins/rethread/skills/close/SKILL.md")"
+if [[ "$close" == *"never write it there twice"* ]]; then pass "close never writes a decision into Decisions twice"
+else fail "close never writes a decision into Decisions twice" "not under ## What isn't on it in the close skill"; fi
 
 # --- a learning is kept only on the owner's yes (#59) --------------------------------
-learned="$(sed -n '/^## A learning/,/^## /p' "$REPO/$SAVE")"
-for phrase in "only if the owner says yes" "when the source said it" "raw/learning-"; do
+learned="$(sed -n '/^## A conclusion or a learning/,/^## /p' "$REPO/$SAVE")"
+for phrase in "write it only on their yes" "when the source said it" "with no source it isn't a learning"; do
   if [[ "$learned" == *"$phrase"* ]]; then pass "capture's learning rule says: $phrase"
-  else fail "capture's learning rule says: $phrase" "not under ## A learning in the save skill"; fi
+  else fail "capture's learning rule says: $phrase" "not under ## A conclusion or a learning in the save skill"; fi
 done
 if sed -n '/^### A dropped file/,/^## /p' "$REPO/$SAVE" | grep -qF '`learning-`'; then
   pass "a dropped file can't take the learning- prefix"

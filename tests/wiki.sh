@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks that the wiki holds to WIKI.md, the definition of an entry — the index
 # covers every entry once, every section carries a date or an Unresolved mark,
-# every entry's frontmatter is valid, every learned claim is labelled in the one
+# every entry's frontmatter is valid, every claim's tag is in one of the two forms
+# WIKI.md gives (#54), every learned claim, the older form, is labelled in the one
 # form WIKI.md gives (#59) — and that the site renderer doesn't list
 # the index as an entry.
 #
@@ -10,7 +11,7 @@
 #   tests/wiki.sh <dir>      check another wiki directory
 #
 # The checks of the wiki itself are scripts/check-wiki's, in the plugin, which a
-# session runs after filing; this adds the checks of the repo around it.
+# session runs after writing entries; this adds the checks of the repo around it.
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -49,20 +50,29 @@ if [ "$(sed -n 1p <<<"$defn" | tr ' ' '\n' | sort | xargs)" = "$KEYS" ] &&
   pass "scripts/check-wiki checks the keys and atom kinds WIKI.md defines"
 else fail "scripts/check-wiki checks the keys and atom kinds WIKI.md defines" "WIKI.md: $KEYS / $KINDS
      check-wiki: $(echo $defn)"; fi
-for f in AGENTS.md README.md prompts/translate.md plugins/rethread/skills/examine/SKILL.md; do
+for f in AGENTS.md README.md plugins/rethread/skills/close/SKILL.md plugins/rethread/skills/examine/SKILL.md; do
   if grep -qF "WIKI.md" "$REPO/$f"; then pass "$f points at WIKI.md"
   else fail "$f points at WIKI.md" "no mention of WIKI.md"; fi
 done
 for phrase in "All claims as of" "As of YYYY-MM-DD" "kind: text (YYYY-MM-DD)" \
               "· updated YYYY-MM-DD" "3 to 5 questions" "frontmatter first" \
-              "redacted credential" "> **Learned, not settled:**" "> **Learned, settled YYYY-MM-DD:**" "Owner: <what they settled"; do
+              "redacted credential" "*(decided YYYY-MM-DD)*" "*(per <who, in what>, said YYYY-MM-DD)*" \
+              "> **Learned, not settled:**" "> **Learned, settled YYYY-MM-DD:**" "Owner: <what they settled"; do
   if ! grep -qiF -- "$phrase" "$DEF"; then fail "WIKI.md says: $phrase" "not in WIKI.md"; continue; fi
-  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- . ':!WIKI.md' ':!plugins/rethread/rules' ':!tests/wiki.sh' ':!plugins/rethread/scripts/check-wiki' ':!tests/fixtures/learned')"
+  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- . ':!WIKI.md' ':!plugins/rethread/rules' ':!tests/wiki.sh' ':!plugins/rethread/scripts/check-wiki' ':!tests/fixtures/learned' ':!tests/fixtures/tags' ':!tests/entries.sh')"
   if [ -z "$elsewhere" ]; then pass "only WIKI.md says: $phrase"
   else fail "only WIKI.md says: $phrase" "also in: $(echo $elsewhere)"; fi
 done
 
-# --- learned claims (WIKI.md, *Learned claims*) --------------------------------
+# --- tagged claims (WIKI.md, *Tagging claims*) --------------------------------
+# Prints one line per problem with the tags in <dir>: each is in one of the two
+# forms WIKI.md gives, with a real date, and ends its claim, one to a line.
+tag_problems() {
+  python3 -I "$CHECK" --tags "$1"
+  [ $? -le 1 ] || echo "the tag scan of $1 failed"
+}
+
+# --- learned claims (WIKI.md, *Older entries*) ----------------------------------
 # Prints one line per problem with the learned claims in <dir>: each is one line
 # of its own in exactly the form WIKI.md gives, naming its source and when the
 # source said it, a settled one saying when and what the owner settled; none is there
@@ -104,6 +114,27 @@ elif [ "$scan" -eq 1 ]; then fail "the wiki holds to WIKI.md (scripts/check-wiki
 $(printf '%s\n' "$problems" | sed 's/^/       /')"
 else fail "the wiki holds to WIKI.md (scripts/check-wiki)" "the check itself failed (exit $scan): $problems"; fi
 fi  # real_wiki
+
+# --- the tag check itself ---------------------------------------------------------
+TAGS="$REPO/tests/fixtures/tags"
+out="$(tag_problems "$TAGS/good"; undated_in "$TAGS/good")"
+if [ -z "$out" ]; then pass "good tags pass"
+else fail "good tags pass" "$out"; fi
+for d in "$TAGS"/bad/*/; do
+  [ -d "$d" ] || { fail "bad tag samples exist" "nothing in $TAGS/bad"; break; }
+  name="$(basename "$d")"
+  out="$(tag_problems "$d")"
+  if [ -n "$out" ]; then pass "bad tag sample $name is caught"
+  else fail "bad tag sample $name is caught" "the check found nothing"; fi
+done
+# The whole check runs the tag check too, so a bad tag fails a session's check.
+S="$(mktemp -d)"
+cp -R "$TAGS/bad/two-tags" "$S/wiki"
+printf '# Wiki index\n\n- [A title](e.md) — a claim · updated 2026-12-12\n' > "$S/wiki/INDEX.md"
+out="$(python3 -I "$CHECK" "$S/wiki" 2>&1)"
+if grep -q 'more than one tag' <<<"$out"; then pass "check-wiki checks the tags"
+else fail "check-wiki checks the tags" "$out"; fi
+rm -rf "$S"
 
 # --- the learned-claims check itself, and the list of what is unsettled ---------
 FIX="$REPO/tests/fixtures/learned"

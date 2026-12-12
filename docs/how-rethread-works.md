@@ -27,25 +27,25 @@ The rules every role shares (`AGENTS.md`, `GLOSSARY.md`, `README.md`, `WIKI.md`,
 Everything the owner keeps enters the same way and is worked the same way, whichever app they are in.
 
 <!-- @steps -->
-1. **Capture.** The [[skill:save]] skill writes a new file: a conclusion, a learning or a source into `raw/`, the only inbox.
+1. **Capture.** The [[skill:save]] skill writes a new file: a source into `raw/`, where it stays as the owner gave it.
 2. **Talk it through.** The [[skill:discuss]] skill goes over a saved source with the wiki as background, and writes nothing.
-3. **Close.** The [[skill:close]] skill gathers what the conversation hasn't kept into one list. The owner strikes what they don't want and says yes once.
-4. **File and distill.** A conclusion or a learning is filed into the wiki, once the owner has said yes to its [[Proposed change|proposed change]]. A source is distilled into `sources/`.
+3. **Close.** The [[skill:close]] skill gathers what the conversation hasn't kept into one list: the entries it would write, each as its [[Proposed change|proposed change]], sources not yet saved, next steps and README changes. The owner strikes what they don't want and says yes once.
+4. **Write the entries.** On that yes, after a backup, each [[Entry|entry]] is written as it was shown, every claim tagged as decided by the owner or as said by a named source. Nothing waits in between, and a no leaves the wiki as it was.
 5. **Improve rethread.** What the work taught about how rethread or one of its skills should work is kept at close as a next step for the `rethread` project, and reaches the skill when its maintainer's change is released.
 6. **Examine.** When the owner asks, the [[skill:examine]] skill looks back over a topic or a project, and writes nothing.
 
 ## What is kept
 
-Three kinds of thing are kept, and all three wait in `raw/`; each has its own yes, its own date, and its own way of being replaced. A file's name in `raw/` says which kind it is: `note-*.md` is a conclusion, `learning-*.md` a learning, and anything else a source.
+Three kinds of thing are kept. A conclusion and a learning are claims in a wiki entry, and a source stays in `raw/`; each has its own yes, its own date, and its own way of being replaced.
 
 <!-- @lifecycle -->
-| Kind | Who says yes | Dated | Waits in | Processed by | Ends up | Replaced by |
+| Kind | Who says yes | Dated | Kept in | Written by | Ends up | Replaced by |
 |---|---|---|---|---|---|---|
-| [[Conclusion]] | The owner: to saving it, then to its proposed change. At close one yes covers both. | When the owner decided it. | `raw/note-*.md` | [[Filing]], right after saving, by the session that saved it (`prompts/translate.md`). | In the [[Entry\|entry]] it bears on, and under the project README's *Decisions* if it is a [[Decision\|decision]]. The raw file moves to `archive/`. | Only a later conclusion, never its age. |
-| [[Learning]] | The owner: to keeping it, then to its proposed change. At close one yes covers both. | When its source said it. The day it was kept dates nothing. | `raw/learning-*.md` | [[Filing]], as a conclusion is. | In the entry it bears on, as a claim labelled *Learned, not settled*, and never under *Decisions*. The raw file moves to `archive/`. | Never by another learning. A later conclusion settles it, and its label changes in place. |
-| [[Source]] | The owner, to saving it with their reason, and to keeping its distilled version at close. | Its claims, when the source said them, or when it was captured where that isn't known. | `raw/`, under any other name. | [[Distilling]] (`prompts/distill.md`), never filing. | A [[Distilled source\|distilled source]] in `sources/`, outside the wiki. The original moves to `archive/`. | Never. A newer claim stays beside it, dated, and examining points at both. |
+| [[Conclusion]] | The owner, to the proposed change of the entry it goes into. At close one yes covers the list. | When the owner decided it. | The [[Entry\|entry]] it bears on, as a claim tagged as decided. | The session that had the conversation, at close or when the owner asks, after a backup. | In the entry, and under the project README's *Decisions* if it is a [[Decision\|decision]]. | Only a later claim the owner decided, never its age. |
+| [[Learning]] | The owner, to the proposed change of the entry it goes into, as for a conclusion. | When its source said it, or when the source was saved where that isn't known. | The entry it bears on, as a claim tagged with its source and that date. | As a conclusion is. | In the entry, linking its source, and never under *Decisions*. | Never by another source's claim. The owner settling it adds a claim tagged as decided beside it. |
+| [[Source]] | The owner, to saving it with their reason. | Its claims, when the source said them, or when it was captured where that isn't known. | `raw/`, as the owner gave it. | The save skill, before it is discussed. | Where it was saved, linked from the claims taken from it. No separate distilled file is made. | Never. A newer claim stays beside it, dated, and examining points at both. |
 
-> The wiki holds what the owner settled, and, labelled on each claim, what they learned and haven't settled. Someone else's claims stay in `sources/`. Every claim carries the date it was true, so a session weighs it by that date.
+> The wiki holds what the owner settled, and what they took from sources without settling it, each claim tagged as one or the other with the date it was true, so a session weighs it by that date. The sources themselves stay in `raw/`, as the owner gave them.
 
 ## What the work teaches
 

@@ -2,11 +2,14 @@
 """Checks that the rethread folder's wiki holds to WIKI.md, the definition of an entry: the
 index lists every entry once, with its updated date, and links only entries that
 exist; every section carries a date or an Unresolved mark; every entry opens with
-valid frontmatter; and every learned claim is labelled in the one form WIKI.md
-gives (#59). Prints one line per problem, and exits 1 if there is any.
+valid frontmatter; every claim's tag is in one of the two forms WIKI.md gives,
+with real dates, and ends its claim; and every learned claim, the older form, is
+labelled in the one form WIKI.md gives (#59). Prints one line per problem, and
+exits 1 if there is any.
 
   python3 scripts/check-wiki               check the rethread folder's wiki/
   python3 scripts/check-wiki <dir>         check another wiki directory
+  python3 scripts/check-wiki --tags <dir>      only the claims' tags
   python3 scripts/check-wiki --learned <dir>   only the learned claims
   python3 scripts/check-wiki --undated <dir>   only the dating
   python3 scripts/check-wiki --definition  the frontmatter keys and atom kinds it
@@ -148,6 +151,51 @@ def frontmatter_problems(wiki):
             yield f"{name} :: superseded_by {target}, but {target} has no supersedes back"
 
 
+# WIKI.md, *Tagging claims*: decided by the owner, or per a named source. A per
+# tag's source may hold commas, so its date is always its last ", said|captured".
+TAG = re.compile(r"\*\((?:decided (?P<decided>\d{4}-\d{2}-\d{2})"
+                 r"|per (?P<source>[^\n]+?), (?:said|captured) (?P<said>\d{4}-\d{2}-\d{2}))\)\*")
+# Anything that starts like a tag, so a near miss can't pass as untagged prose.
+# Prose such as "*(per month)*" is no tag: a per tag names who said it, in what, and
+# when, so an attempt at one holds a comma or a date before its closing paren.
+LOOKS_TAGGED = re.compile(r"[*_]\s*\(\s*(?:decided\b|per\b[^)]*(?:,|\d{4}-\d{2}-\d{2}))", re.I)
+
+
+def tags(wiki):
+    """Each tag is in one of WIKI.md's two forms, with a real date, and ends its
+    claim: one tag to a line, at its end. Older entries are dated by As of lines
+    instead, so a line with no tag is left to the dating check. Fenced code is
+    not a claim, and is skipped."""
+    for f in entries(wiki):
+        try:
+            _, body = frontmatter.split(read_entry(f))
+        except frontmatter.FrontmatterError:
+            continue  # the frontmatter check reports it
+        fenced = False
+        for line in body.split("\n"):
+            if line.lstrip().startswith(("```", "~~~")):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
+            line = re.sub(r"`[^`]*`", "", line).rstrip()
+            found = list(TAG.finditer(line))
+            starts = {m.start() for m in found}
+            if any(m.start() not in starts for m in LOOKS_TAGGED.finditer(line)):
+                yield f"{f.name} :: tag not in WIKI.md's form: {line[:70]}"
+                continue
+            if len(found) > 1:
+                yield f"{f.name} :: more than one tag on a claim: {line[:70]}"
+            elif found and found[-1].end() != len(line):
+                yield f"{f.name} :: a tag ends its claim: {line[:70]}"
+            for m in found:
+                d = m["decided"] or m["said"]
+                try:
+                    datetime.date.fromisoformat(d)
+                except ValueError:
+                    yield f"{f.name} :: {d} is not a date: {line[:70]}"
+
+
 def learned(wiki):
     """Each learned claim is one line of its own in exactly the form WIKI.md gives,
     naming its source and when the source said it, a settled one saying when and
@@ -210,14 +258,16 @@ def main(argv):
     if args == ["--definition"]:
         print(" ".join(KEYS))
         print(" ".join(KINDS))
-    elif len(args) == 2 and args[0] in ("--learned", "--undated"):
-        report((learned if args[0] == "--learned" else undated)(pathlib.Path(args[1])))
+    elif len(args) == 2 and args[0] in ("--tags", "--learned", "--undated"):
+        check = {"--tags": tags, "--learned": learned, "--undated": undated}[args[0]]
+        report(check(pathlib.Path(args[1])))
     elif len(args) <= 1 and not (args and args[0].startswith("-")):
         wiki = pathlib.Path(args[0] if args else os.path.join(ROOT, "wiki"))
         if not wiki.is_dir():
             print(f"check-wiki: no such folder: {wiki}", file=sys.stderr)
             sys.exit(2)
-        report([*index_problems(wiki), *undated(wiki), *frontmatter_problems(wiki), *learned(wiki)])
+        report([*index_problems(wiki), *undated(wiki), *frontmatter_problems(wiki), *tags(wiki),
+                *learned(wiki)])
     else:
         print(__doc__.strip(), file=sys.stderr)
         sys.exit(2)

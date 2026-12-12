@@ -52,9 +52,9 @@ CHANGE_HOW = ("Where the owner asked for a change to a project's instructions, w
               "path, as AGENTS.md says (A project's instructions).")
 COPY_HOW = ("Copy each file of the plugin's scripts/ in one command: cat > scripts/.<name>.$$ <<'EOF' && mv -f "
             "scripts/.<name>.$$ scripts/<name>, then its exact text and EOF, with the delimiter quoted.")
-RUN_HOW = ("can't be changed from this session: tell the owner, and save no conclusion for it "
+RUN_HOW = ("can't be changed from this session: tell the owner, and keep nothing in the wiki for it "
            "(AGENTS.md, For the curator).")
-LOCK_HOW = ('Take the filing lock first, as AGENTS.md Filing says: python3 scripts/filing lock "<who you are>", '
+LOCK_HOW = ('Take the lock first, as AGENTS.md Writing entries says: python3 scripts/filing lock "<who you are>", '
             "in a call where it isn't followed by anything but &&. If you hold it already, unlock it and lock it "
             "again, each in a call of its own. Then try again.")
 WHY = {
@@ -66,7 +66,7 @@ WHY = {
     "unnamed": "it may change an INSTRUCTIONS.md without naming whose, Intake's included. " + CHANGE_HOW,
     "archive": "archive/ is a permanent record: a file enters it only by scripts/archive-file, and is never "
                "edited or deleted (AGENTS.md, Hard Rules).",
-    "wiki": "wiki/ changes only by filing (AGENTS.md, Filing), and this session isn't holding the filing lock. "
+    "wiki": "wiki/ changes only by writing entries (AGENTS.md, Writing entries), and this session isn't holding the lock. "
             + LOCK_HOW,
     "run": "it would change how rethread runs, its git repository included, which " + RUN_HOW,
     "scripts": "the rethread folder's scripts/ is a copy of the rethread plugin's, and a session may only copy the "
@@ -74,8 +74,8 @@ WHY = {
                "the plugin's file of the same name, or change one some other way. " + COPY_HOW,
     "root": "it would change the whole rethread folder, how rethread runs and its permanent records included.",
     "project": "it would move, remove or may overwrite a project's INSTRUCTIONS.md with its folder. " + CHANGE_HOW,
-    "archiving": "archive/ changes only while filing or distilling (AGENTS.md, Filing), and this session isn't "
-                 "holding the filing lock. " + LOCK_HOW,
+    "archiving": "no rule moves a file into archive/ now, and archive/ is a permanent record "
+                 "(AGENTS.md, Hard Rules).",
 }
 
 

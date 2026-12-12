@@ -43,8 +43,8 @@ import frontmatter  # noqa: E402
 SRC = "docs/how-rethread-works.md"
 TEMPLATE = "docs/how-rethread-works.template.html"
 PAGE = "docs/how-rethread-works.html"
-LIFECYCLE = ["Kind", "Who says yes", "Dated", "Waits in", "Processed by", "Ends up", "Replaced by"]
-FLOW = ["Waits in", "Processed by", "Ends up"]
+LIFECYCLE = ["Kind", "Who says yes", "Dated", "Kept in", "Written by", "Ends up", "Replaced by"]
+FLOW = ["Kept in", "Written by", "Ends up"]
 FACTS = ["Who says yes", "Dated", "Replaced by"]
 # Who carries a skill, by where its master is (skills/README.md). The plugins are
 # the ones the marketplace lists (bin/listing.py), Rethread's first.

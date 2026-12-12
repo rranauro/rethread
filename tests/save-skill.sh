@@ -100,7 +100,7 @@ case "$desc" in
 esac
 under "outside the rethread folder it saves only on the owner's word" "Where this applies" "unless the owner names the rethread folder"
 under "outside the rethread folder, a bare request to save isn't the owner's word" "Where this applies" "is not them saying so"
-under "outside the rethread folder it leaves filing alone" "Where this applies" "File nothing"
+under "outside the rethread folder it reads only the entries a conclusion touches" "Where this applies" "reading only \`wiki/INDEX.md\` and the entries the change touches"
 # Outside the rethread folder's sessions, a save is named by the folder's name or
 # one of its projects' (#10), and the rule has a subsection of its own.
 case "$desc" in
@@ -117,12 +117,11 @@ under "a project's name never sends it looking for the folder" "### Named from o
 under "without the folder, a project's name gets no answer about it" "### Named from outside" "say nothing about the rethread folder"
 under "a project's name is confirmed once" "### Named from outside" "\"Save this to the <Project> project in your rethread folder?\""
 under "a no writes nothing" "### Named from outside" "A no writes nothing"
-under "only a conclusion records the project" "### Named from outside" "only a conclusion records it, as \`project:\`"
+under "a project's name says only which folder is meant" "### Named from outside" "the name saying only which folder is meant"
 under "two folders holding the project: one question, not two" "### Named from outside" "in place of *Reach*'s question"
 under "project, thread or conversation alone names nothing" "### Named from outside" "\"project\", \"thread\" or \"conversation\" alone"
 under "the no-reach answer stays for the rethread folder's name" "### Named from outside" "\"Not saved\" is the answer only when the rethread folder's name was said"
 under "a project's name never asks for the folder in Reach" "Reach" "a project's name never makes this request"
-under "from outside, a conclusion's project is the one the owner named" "A conclusion from the conversation" "the project the owner named (*Named from outside*)"
 under "with no reach it says not saved, in settled words" "Reach" "Not saved. It is still in this conversation."
 under "with no reach it claims nothing else" "Reach" "Claim nothing else"
 under "reach back: it asks for the folder" "Reach" "ask for access to it"
@@ -173,8 +172,8 @@ else fail "the save skill has one master" "tracked: $(echo $copies)"; fi
 # Both roles save, so the fallback is in a section both read, not Cowork's alone.
 if sed -n '/^## Saving/,/^## /p' "$REPO/AGENTS.md" | grep -qF "$SKILL"; then pass "AGENTS.md sends a session without the skill to the master"
 else fail "AGENTS.md sends a session without the skill to the master" "not under ## Saving"; fi
-if sed -n '/^## Saving/,/^## /p' "$REPO/AGENTS.md" | grep -qF "fits no project"; then pass "AGENTS.md says where a conclusion that fits no project goes"
-else fail "AGENTS.md says where a conclusion that fits no project goes" "not under ## Saving"; fi
+if sed -n '/^## Saving/,/^## /p' "$REPO/AGENTS.md" | grep -qF "*Writing entries*"; then pass "AGENTS.md says a conclusion is kept in an entry, not saved"
+else fail "AGENTS.md says a conclusion is kept in an entry, not saved" "not under ## Saving"; fi
 for f in AGENTS.md CLAUDE.md README.md; do has "$f" "$f names the save skill" "\`save\` skill"; done
 
 # --- setup says how it gets to every project -----------------------------------------

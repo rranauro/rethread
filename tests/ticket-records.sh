@@ -22,7 +22,8 @@ section="$(sed -n "/^## $rule/,/^## /p" "$REPO/AGENTS.md")"
 
 # --- the rule, once, where every role reads it --------------------------------
 has AGENTS.md "AGENTS.md has the shared rule" "## $rule"
-for part in "the \`save\` skill" "open, blocked, merged or closed"; do
+for part in "in the README of the project it bears on, right then" "Their asking for the ticket is their yes to that line" \
+            "it goes on close's list as a README change" "open, blocked, merged or closed"; do
   case "$section" in
     *"$part"*) pass "the rule says: $part" ;;
     *) fail "the rule says: $part" "missing from AGENTS.md, $rule" ;;
@@ -35,13 +36,14 @@ case "$curator" in
   *"*$rule*"*) pass "the curator's README rule points at it" ;;
   *) fail "the curator's README rule points at it" "missing from AGENTS.md, For the curator" ;;
 esac
-has prompts/translate.md "translate points at it" "*$rule*"
-has prompts/translate.md "translate drops a status the file states" "even where the file states its status"
+has WIKI.md "writing an entry points at it" "*$rule*"
+has WIKI.md "writing an entry never writes a ticket's status" "never its status"
 examine=plugins/rethread/skills/examine/SKILL.md
 has $examine "examine points at it" "*$rule*"
 has $examine "examine drops a status a wiki claim states" "even where a wiki entry states its status"
 has CLAUDE.md "the maintainer records a ticket it files" "*$rule*"
-has plugins/rethread/skills/save/SKILL.md "filing is the owner's yes for the capture that records it" "*$rule*"
+has plugins/rethread/skills/save/SKILL.md "save sends a ticket's record to the rule" "*$rule*"
+has plugins/rethread/skills/close/SKILL.md "close lists a ticket's record for another project" "the record of a ticket filed for it"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }
