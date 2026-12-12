@@ -9,7 +9,7 @@ How a source, a settled conclusion or a learning gets into the rethread folder, 
 
 Saving only writes a new file. It never summarizes, never edits an existing file in `raw/`, and never commits.
 
-This is version 1.45.0. Asked which version of the save skill this is, answer with that and do nothing else.
+This is version 1.46.0. Asked which version of the save skill this is, answer with that and do nothing else.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
