@@ -3,10 +3,8 @@
 # is an add-on (#5, tests/add-ons.sh), a plugin of its own beside Rethread's,
 # settles what the video is before anything
 # is written, says which format has been made and presents no other as experience,
-# and has taken the place of simplrstudio-video. No lesson's own words are checked,
-# since folding the next one changes them. tests/what-ships.sh checks that the
-# add-on names no project, and tests/lessons.sh that its skills read the lessons
-# waiting for them.
+# and has taken the place of simplrstudio-video. tests/what-ships.sh checks that the
+# add-on names no project.
 #
 #   tests/make-video.sh
 set -uo pipefail
@@ -63,9 +61,9 @@ for own in "projects/" "~/Movies"; do
   lacks "$V" "the skill doesn't hold a project's own: $own" "$own"
 done
 
-# --- one place for lessons -------------------------------------------------------------
-under "$V" "what a video taught goes to the skill's lessons" "After the video" "lessons for this skill"
-under "$V" "a lesson kept under the replaced skill's name counts too" "Lessons" "this one replaced"
+# --- one place for what the work taught (#53) ---------------------------------------------
+under "$V" "what a video taught about the skill is a next step for rethread" "After the video" "a next step for the \`rethread\` project"
+lacks "$V" "nothing is read before the skill runs to override it" "lessons"
 
 # --- the old skill is gone -----------------------------------------------------------------
 [ ! -e "$REPO/skills/simplrstudio-video" ] && pass "the old skill's master is gone" || fail "the old skill's master is gone" "still there"

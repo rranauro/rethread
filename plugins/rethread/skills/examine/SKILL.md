@@ -18,10 +18,6 @@ This is version 1.45.0.
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not. Any project will do: what is examined need not be the one you are in.
 - **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): don't use this, and read nothing of the rethread folder's.
 
-## Lessons
-
-With reach, before you use this skill, list the lessons waiting for it (`python3 scripts/lessons waiting examine`, or each file in `lessons/examine/` whose header has no `folded:` line), read those you haven't read in this conversation, and follow them all. Where one and this skill disagree, the lesson wins, as `AGENTS.md` *Lessons* says. Where you can't look, say once in the conversation, "I may be missing recent lessons for this skill.", and go on.
-
 ## When
 
 When the owner asks, and at no other time. Don't offer it, and start nothing on a schedule. A question with one answer is answered as `AGENTS.md` *Answer questions* says; examining is looking back over all of it.
@@ -30,7 +26,7 @@ When the owner asks, and at no other time. Don't offer it, and start nothing on 
 
 Reach is as the `save` skill says, and you look the same way before you ask the owner for anything: with the tools for the Mac there but no rethread folder, ask for access to it first.
 
-With no reach, say: "I can't examine: I can't reach the rethread folder from here." Then stop. But for the line *Lessons* above asks for, give nothing in the rethread folder's place: not what Cowork's memory, an earlier part of the conversation or your own knowledge holds on the topic. When the owner asks again, look again from the start.
+With no reach, say: "I can't examine: I can't reach the rethread folder from here." Then stop. Give nothing in the rethread folder's place: not what Cowork's memory, an earlier part of the conversation or your own knowledge holds on the topic. When the owner asks again, look again from the start.
 
 If only part of it can be read, examine what you can, and begin by saying what you couldn't read.
 
@@ -97,6 +93,6 @@ Then what it shows, as *What comes back* above says: what went quiet in it, and 
 
 ## Writing nothing
 
-Examining changes nothing in the rethread folder: no file in `raw/`, `wiki/`, `sources/`, `archive/`, `lessons/` or any project, and nothing in Cowork's memory or an output file in its place. Don't offer to keep things as they come up. What the owner keeps of it goes through the `close` skill, like any other conversation. An entry that should change, or be marked as replaced, changes only by filing a conclusion they settle.
+Examining changes nothing in the rethread folder: no file in `raw/`, `wiki/`, `sources/`, `archive/` or any project, and nothing in Cowork's memory or an output file in its place. Don't offer to keep things as they come up. What the owner keeps of it goes through the `close` skill, like any other conversation. An entry that should change, or be marked as replaced, changes only by filing a conclusion they settle.
 
 What examining finds out about a project, the one you are in included, is not written to its README as it is found: it waits for close. What isn't examining goes on as it does in any session, as the `discuss` skill's *Writing nothing* says.

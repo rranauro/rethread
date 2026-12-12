@@ -71,7 +71,7 @@ An add-on is a plugin of its own at `add-ons/<name>/`, beside `rethread` in the 
 - **Installing it:** as `rethread` (*The plugin* above), from the same marketplace, by an owner who wants it.
 - **Its version is its own.** `bin/release` releases each listed plugin that changed since that plugin's own last release, found in its own `plugin.json`'s history, and leaves the rest as they were; a release of several is one commit naming each. An add-on's first `plugin.json` is its first release, at 1.0.0, and `bin/release --check` fails a new one at any other. `scripts/VERSION` is Rethread's alone.
 - **What ships is checked** for each listed plugin as for Rethread's (*The plugin* above, *What ships holds nothing of its developer's*), and `bin/brain skills` checks an add-on's skills against the copies installed in that add-on.
-- **Its lessons** are kept and folded as any skill's: by the skill's name, in the rethread folder's `lessons/<skill>/`, so a skill that moves into an add-on keeps its lessons.
+- **What doing its work teaches** is kept as any skill's: a next step for the `rethread` project that names the skill by its own name (`AGENTS.md` *Next steps*), so a skill that moves into an add-on keeps what was kept about it.
 
 ## Changing a skill
 
@@ -85,13 +85,11 @@ It compares every installed copy it can find with its master, and says per skill
 
 It looks for installed copies in the desktop app's local skill cache and in `~/.claude/plugins/synced`, where Claude Code keeps the plugins it syncs. Both are other programs' own folders and may move. When it says `not installed` for a skill you know is installed, the folder has moved: point `BRAIN_SKILL_COPIES` at the new one. A copy Claude Code has marked stale, the one a plugin update replaced and nothing loads, is skipped, and the line says how many it skipped.
 
-## Lessons
+## What the work teaches
 
-Every master, in the plugin or in a `repo` or `content` home, has a *Lessons* section, as those in `plugins/rethread/skills/` do: it names its own folder, `lessons/<name>/`, so a run follows what was learned doing the work before the skill says it, and says when it couldn't look. `AGENTS.md` *Lessons* has the rules, and `CLAUDE.md` how one is folded in. A skill in `.claude/skills/` needs no section, since the sessions that load it always read `AGENTS.md`.
+What doing the work taught about how a skill should work is kept at close as a next step for the `rethread` project (`AGENTS.md` *Next steps*), naming the skill by its own name. No master has a section that reads anything before the skill runs to override it: a skill changes only at its master, and reaches sessions when that change does. `CLAUDE.md` says how the maintainer reads the open steps before changing a skill.
 
-Before one is stamped folded, check that sessions carry the change: for a skill in the plugin, *The plugin* above, *Telling whether what is installed is current*; for a `repo` or `content` one, `bin/brain skills` says `in sync` once it is reinstalled; for one in `.claude/skills/`, the main checkout is pulled up to date.
-
-A lesson kept under the name of a skill since replaced, as a session still running the old copy may keep one, is folded into the skill that replaced it, which follows it until then, as `make-video` *Lessons* says.
+Before telling the owner a step is answered, check that sessions carry the change: for a skill in the plugin, *The plugin* above, *Telling whether what is installed is current*; for a `repo` or `content` one, `bin/brain skills` says `in sync` once it is reinstalled; for one in `.claude/skills/`, the main checkout is pulled up to date.
 
 ## Removing a replaced skill
 
@@ -103,6 +101,7 @@ A replaced skill's copy stays in the owner's account until they remove it, and a
 
 ## Decisions
 
+- **2026-12-12: what the work teaches about a skill is a next step for the `rethread` project** (#53). Lessons, kept in `lessons/<skill>/` and read before each run to win over the skill until folded, are retired with their script and their folds. A skill no longer corrects itself between releases: what a session learns reaches it when the maintainer makes the change and it is released.
 - **2026-11-29: `make-video` becomes an add-on, in this repository** (#5). Rethread's plugin holds its processes, and `make-video` is a task skill a project may use, so it is a plugin of its own an owner installs only if they want it, kept at `add-ons/make-video/` and listed in the same marketplace. This replaces the decision of the same day, on `rranauro/second-brain#146`, to move it to a repository of its own: one repository has one release pipeline and no window in which an install has the skill from two plugins. It borrows Rethread's rules rather than carrying a copy, which would drift whenever one plugin updates before the other, or finding Rethread's files in another program's folders. Each plugin has a version of its own, since one shared version would change the add-on's with every change to Rethread.
 - **2026-11-25: no project declares a skill the plugin carries** (#83). Each project listed four of them, so adding one that every project uses meant editing every project, which can't be done to a project a client made. The plugin's folder already says what it carries and where each is maintained. `make-video` was declared only by the project that makes videos; that project's purpose still names it.
 - **2026-11-24: one `make-video` skill, in the plugin, replaces `simplrstudio-video`** (#64). Its method was written for one project and one kind of video, and video lessons lived in three places that disagreed. One skill covers every format, since nearly every lesson holds for any of them, and says which have been made. It is a single file: no one has checked that a skill's extra files reach an iPhone session. Worth another look when a second format has been made.

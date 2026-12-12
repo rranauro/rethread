@@ -303,5 +303,27 @@ printf '%s\n' "$results"
 fails=$((fails + $(grep -c '^FAIL' <<<"$results")))
 [ -n "$results" ] || fail "the page was checked" "the check printed nothing"
 
+# --- what the work teaches about rethread is a step for the rethread project (#53) ---
+says "$section" "AGENTS.md Next steps" "a step for rethread itself is one for the rethread project" \
+  "is a step for the \`rethread\` project, offered at close like any other and kept only on the owner's yes"
+says "$section" "AGENTS.md Next steps" "it names the skill and carries no client, personal or project details" \
+  "It names the skill by its own name, without a plugin's in front, and carries no client, personal or project details"
+says "$section" "AGENTS.md Next steps" "a rethread folder with no projects/rethread/ gets one the first time" \
+  "A rethread folder with no \`projects/rethread/\` gets one the first time such a step is kept"
+says "$section" "AGENTS.md Next steps" "nothing is read before a skill runs to override it" \
+  "nothing in the rethread folder is read before a skill runs to change how it runs"
+if grep -qE '^## Lessons' "$REPO/AGENTS.md"; then fail "AGENTS.md has no Lessons section" "it still has one"
+else pass "AGENTS.md has no Lessons section"; fi
+maint="$(grep -F '**Before changing a skill,**' "$REPO/CLAUDE.md")"
+for part in "run \`python3 scripts/next-steps open rethread\` in the rethread folder \`bin/brain where\` names" \
+            "tell the user each open step that names that skill" "where there is no \`projects/rethread/\`, say there are none" \
+            "Once it is merged and released, tell the owner which steps it answers" "each is closed on their word"; do
+  says "$maint" CLAUDE.md "the maintainer, before changing a skill: $part" "$part"
+done
+if grep -qiF "folding a lesson" "$REPO/CLAUDE.md"; then fail "CLAUDE.md describes no fold" "it still says how a lesson is folded"
+else pass "CLAUDE.md describes no fold"; fi
+if [ -e "$REPO/plugins/rethread/scripts/lessons" ]; then fail "the plugin carries no lessons script" "plugins/rethread/scripts/lessons is still there"
+else pass "the plugin carries no lessons script"; fi
+
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

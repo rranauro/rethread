@@ -3,6 +3,8 @@ raw
 archive
 wiki
 /sources
+# Where an install kept lessons before they became next steps for the rethread
+# project (#53): content still, so never staged.
 /lessons
 # Who this install's owner is (AGENTS.md, For the curator).
 /OWNER.md

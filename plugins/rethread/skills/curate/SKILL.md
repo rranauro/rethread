@@ -42,11 +42,9 @@ Where a boundary keeps the rethread folder from this session, name the boundary,
 
 Once no boundary is in the way, and before anything is written to the rethread folder (the copy of the scripts below included), mark this session as the project's curator, in a shell call of its own: `: rethread curator <name>`, with the project's name. It does nothing but tell the house rules (the plugin's hooks) that this session is a curator, so from then on they refuse what they refuse a Cowork session, with the same reasons (`plugins/rethread/hooks/README.md`). Where they answer that they couldn't remember it, tell the owner, and back up before each change they would have checked, as `AGENTS.md` *For the curator* says.
 
-## Lessons
+## The scripts' copy
 
 Once the session is marked, and not before, check the rethread folder's copy of the scripts with the plugin's `copy-scripts`, as `AGENTS.md` *Scripts* says for Claude Code: it comes before the first script. A session a boundary keeps out has read only `projects/` and the project's instructions, and written nothing.
-
-Then list the lessons waiting for this skill (`python3 scripts/lessons waiting curate`, or each file in `lessons/curate/` whose header has no `folded:` line), read those you haven't read in this conversation, and follow them all. Where one and this skill disagree, the lesson wins, as `AGENTS.md` *Lessons* says. Where you can't look, say once in the conversation, "I may be missing recent lessons for this skill.", and go on.
 
 ## Reading in
 

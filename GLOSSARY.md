@@ -22,9 +22,6 @@ _Avoid_: note, takeaway, learning (that is kept without being settled)
 **Learning**: Something the owner took from a source and agreed to keep, without settling what they think or will do about it. It is labelled as learned, names its source, and is dated when the source said it. A later conclusion may settle it.
 _Avoid_: takeaway, conclusion, lesson
 
-**Lesson**: Something doing the work taught about how to do it better, that the owner agreed to keep. It belongs to the skill for that work, and carries no client or project details. It is the owner's content, an overlay on the plugin's skill that keeps winning over it across plugin updates until the owner retires it.
-_Avoid_: learning (that comes from a source), conclusion
-
 **Source**: A raw file that is neither a conclusion nor a learning: material in someone else's words (a video transcript, an email, a meeting summary, a web page, a dropped file) that the owner saved for a reason. Its claims are dated when the source said them, and they go stale.
 _Avoid_: note, raw (`raw/` is where it waits, not what it is)
 

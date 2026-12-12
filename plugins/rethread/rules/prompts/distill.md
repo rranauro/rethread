@@ -8,8 +8,6 @@ Their yes to a distilled source at the close of a conversation (the `close` skil
 
 **Work in the rethread folder.** Content lives only there, so read and write at its paths. Every path below is relative to it. If you can't run the scripts there (`AGENTS.md` *Scripts*), distill nothing and say so: the source stays waiting.
 
-**Follow the lessons waiting for `distill`**, as `AGENTS.md` *Lessons* says, before you start.
-
 **A dropped file travels with its companion**: the `file-*.md` file the `save` skill wrote beside it, naming it in `file:`. Wherever a step below reads, names or archives the source, do it for both; the distilled source's `archived:` is the file's path, not the companion's.
 
 **A source and what completes it travel together too.** `completes:` in a source's header names the saved file whose content it supplies (the `save` skill). Handed either, look for the other as `SOURCES.md` *Finding a saved source* says, read the content from the one that has it, and name, distill and archive the two as one source; `archived:` is the path of the one with the content. A saved file already in `archive/` stays there, and only what completes it is archived.

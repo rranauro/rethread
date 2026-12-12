@@ -1,13 +1,13 @@
 ---
 name: save
-description: Save a source, a settled conclusion, a learning or a lesson into the owner's rethread folder, their second brain, as a new file, or, if it still can't reach the rethread folder after asking for its folder where it can, say plainly that it is not saved. Use in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner pastes, links or drops something to save, asks to save a conclusion or keep a learning or a lesson, or keeps one at the close of a conversation. In any other session, save only when the owner names the rethread folder ("rethread" or "second brain") or one of its projects. In any session at all, use it when the owner asks which version of the save skill this is.
+description: Save a source, a settled conclusion or a learning into the owner's rethread folder, their second brain, as a new file, or, if it still can't reach the rethread folder after asking for its folder where it can, say plainly that it is not saved. Use in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner pastes, links or drops something to save, asks to save a conclusion or keep a learning, or keeps one at the close of a conversation. In any other session, save only when the owner names the rethread folder ("rethread" or "second brain") or one of its projects. In any session at all, use it when the owner asks which version of the save skill this is.
 ---
 
 # Save
 
-How a source, a settled conclusion, a learning or a lesson gets into the rethread folder, the folder on the owner's Mac that *Reach* below finds ("the rethread folder" below). **raw/ is the only inbox**; a lesson goes to `lessons/`. In the rethread folder, `GLOSSARY.md` says what each of them is, and `README.md` *What waits in raw* how their names tell them apart. Paths below are relative to it.
+How a source, a settled conclusion or a learning gets into the rethread folder, the folder on the owner's Mac that *Reach* below finds ("the rethread folder" below). **raw/ is the only inbox**. In the rethread folder, `GLOSSARY.md` says what each of them is, and `README.md` *What waits in raw* how their names tell them apart. Paths below are relative to it.
 
-Saving only writes a new file. It never summarizes, never edits an existing file in `raw/` or `lessons/`, and never commits.
+Saving only writes a new file. It never summarizes, never edits an existing file in `raw/`, and never commits.
 
 This is version 1.45.0. Asked which version of the save skill this is, answer with that and do nothing else.
 
@@ -18,7 +18,7 @@ This is version 1.45.0. Asked which version of the save skill this is, answer wi
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
 - **In the rethread folder:** a session whose instructions send it to the rethread folder's `AGENTS.md`, as a Cowork project's do, and as the `curate` skill's do in Claude Code, with reach or not. Everything below applies.
-- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): offer nothing, and save nothing unless the owner names the rethread folder, by its name or one of its projects', as *Named from outside* below says. "Save this" alone is about the work in front of you and is not them saying so. When they do name it, save what they asked for as below, its file and nothing more: beyond *Lessons* below and a project's name, read no wiki, source or project of the rethread folder's, asking the owner for anything a template would take from one, and write nothing of the rethread folder's in the repository you are in. File nothing, and tell them the next session in the rethread folder will file it, that a source waits to be distilled, or that a lesson counts from now.
+- **Anywhere else** (a Code session `curate` hasn't made a project's curator, a conversation outside the rethread folder's projects): offer nothing, and save nothing unless the owner names the rethread folder, by its name or one of its projects', as *Named from outside* below says. "Save this" alone is about the work in front of you and is not them saying so. When they do name it, save what they asked for as below, its file and nothing more: beyond a project's name, read no wiki, source or project of the rethread folder's, asking the owner for anything a template would take from one, and write nothing of the rethread folder's in the repository you are in. File nothing, and tell them the next session in the rethread folder will file it, or that a source waits to be distilled.
 
 ### Named from outside
 
@@ -26,7 +26,7 @@ How the owner names the rethread folder in a session anywhere else:
 
 - **By its name:** "rethread", or the other name the description gives it. Save as below, the request for the folder under *Reach* included.
 - **By one of its projects' names,** only where *Reach* finds the rethread folder among the folders this session already has. List the names of the folders in its `projects/`, and read nothing inside them. The owner's words name a project when they match one of those names as whole words, ignoring case and reading a hyphen as a space ("the <project name> project" matches `projects/<project-name>/`). Anything else is not a project's name. Never look for the rethread folder, or ask for it, because a project was named: without it, leave a project's name alone, as any other request to save, and say nothing about the rethread folder.
-  Once a name matches, confirm once before saving: "Save this to the <Project> project in your rethread folder?" A yes saves there, with that project, though only a conclusion records it, as `project:`: a source, a learning or a lesson saves as it would otherwise, the name saying only which folder is meant. A no writes nothing, and leaves the request to the work in front of you. Where two folders this session has both hold that project, the confirmation names both and asks which, in place of *Reach*'s question. A folder without that project doesn't count.
+  Once a name matches, confirm once before saving: "Save this to the <Project> project in your rethread folder?" A yes saves there, with that project, though only a conclusion records it, as `project:`: a source or a learning saves as it would otherwise, the name saying only which folder is meant. A no writes nothing, and leaves the request to the work in front of you. Where two folders this session has both hold that project, the confirmation names both and asks which, in place of *Reach*'s question. A folder without that project doesn't count.
 - **"project", "thread" or "conversation" alone** names no project, so nothing is saved: like "save this" alone, it is about the work in front of you.
 
 "Not saved" is the answer only when the rethread folder's name was said and *Reach* finds no folder.
@@ -47,13 +47,9 @@ Say so when a folder is almost the rethread folder, and don't take it for one. A
 
 A cloud Code session has no reach. Never create `raw/`, or a marker, `RETHREAD.md` or `BRAIN.md`.
 
-**With no reach**, answer a request to save with these words, and no others but the line *Lessons* below asks for: "Not saved. It is still in this conversation." Claim nothing else, such as that it can or will be saved later, or is queued or remembered anywhere. Say why only if the owner asks. Put it nowhere else instead, such as Cowork's memory or an output file.
+**With no reach**, answer a request to save with these words, and no others: "Not saved. It is still in this conversation." Claim nothing else, such as that it can or will be saved later, or is queued or remembered anywhere. Say why only if the owner asks. Put it nowhere else instead, such as Cowork's memory or an output file.
 
 **When the owner asks again in the same conversation**, look again from the start, since reach can come back (opening the desktop app on the Mac brings it back, after one request for the folder). If it is there, save it from the conversation, by everything below. The day the owner settled it or kept it may then be past: if the conversation doesn't show which, use today. If only part of it is still in the conversation, ask the owner for the rest rather than rebuilding it.
-
-## Lessons
-
-With reach, before you use this skill, list the lessons waiting for it (`python3 scripts/lessons waiting save`, or each file in `lessons/save/` whose header has no `folded:` line), read those you haven't read in this conversation, and follow them all. Where one and this skill disagree, the lesson wins, as `AGENTS.md` *Lessons* says. Where you can't look, say once in the conversation, "I may be missing recent lessons for this skill.", and go on.
 
 ## Sources
 
@@ -218,27 +214,9 @@ cites: <a path in sources/ or archive/, or a URL; left out if neither>
 
 It has no `project:` line: a learning goes only into the wiki, so it doesn't wait for anything a project's instructions ask of a conclusion.
 
-## A lesson from the work
+## What the work teaches about rethread
 
-When doing the work teaches something about how to do it better (an order that worked, a mistake to avoid), it may be a lesson. As with a conclusion, leave it for close unless the owner asks for it sooner, and write it only if the owner says yes. Never keep one silently. What a source says about how to work is a learning instead, and a choice that holds for one project is a conclusion.
-
-- **It names the skill it improves,** which is the folder it goes in: the skill's own name (`save`, for one that runs as `rethread:save`). Ask once if it isn't clear. It may be one not made yet, or one the rethread folder doesn't own: then tell the owner that only the rethread folder's sessions will follow it.
-- **No client, personal or project details,** because what it teaches is folded into a skill other work uses, and may reach other owners' installs. Word it as a method. Where it can't be said without them, don't write it, and tell the owner.
-- **The owner sees its exact text first.** Before you write it, show the owner its exact text, title and body, and write only that, once they say yes to it. A request to keep one, even in passing ("one thing for next time: …"), is not a yes to its words. At close, the list item is where they saw it, so don't ask again.
-- **It says no more than the owner said or agreed to.** Anything you would add, such as a reason they didn't give or a second point, stays out: offer it separately, as a lesson of its own, for its own yes.
-
-Write `lessons/<skill>/<slug>-<date>.md`, one lesson to a file, where the date is the day the owner kept it, making the folder if it isn't there:
-
-```markdown
----
-title: "<the lesson, in a few words>"
-date: <the day the owner kept it, YYYY-MM-DD>
----
-
-<what to do, and why, in the words the owner said yes to. A few sentences.>
-```
-
-It is never filed. It waits there, and counts each time its skill runs, until it is folded into the skill (`AGENTS.md` *Lessons*).
+What doing the work taught about how rethread or one of its skills should work isn't saved by this skill. It is offered at close as a next step for the `rethread` project, and kept only on the owner's yes, since a step is opened only at close (`AGENTS.md` *Next steps*). Asked to keep one now, write nothing, and say it goes on the list when they close this conversation. Outside the rethread folder there is no close: tell them it is kept at the close of a conversation in one of the rethread folder's projects, and write nothing.
 
 ## Names
 
@@ -254,4 +232,4 @@ If that name is already taken in its folder, put `-2`, `-3` and so on **before**
 
 1. **Look at the file** where you wrote it, before you say it is saved: list it, and read it back. If it isn't there whole, it is not saved; say so, and what went wrong.
 2. **Tell the owner** the path you wrote, and for a source, whether its content was kept.
-3. **In the rethread folder**, a conclusion or a learning is filed right after, by this session, as `AGENTS.md` *Filing* says, once the owner has said yes to its proposed change. For a lesson, tell the owner which skill it waits for. A source waits to be distilled, when the owner closes a conversation that discussed it (the `close` skill).
+3. **In the rethread folder**, a conclusion or a learning is filed right after, by this session, as `AGENTS.md` *Filing* says, once the owner has said yes to its proposed change. A source waits to be distilled, when the owner closes a conversation that discussed it (the `close` skill).
