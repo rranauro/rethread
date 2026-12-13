@@ -61,7 +61,7 @@ M="$TMP/main"; W="$TMP/work"; B="$TMP/second-brain"
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 # Their file is the form filled in, so the form keeps the line the check reads.
-owner_is() { sed "s|^\(- \*\*Name:\*\* \).*|\1$1|" "$REPO/templates/OWNER.md" > "$B/OWNER.md"; }
+owner_is() { sed "s|^\(- \*\*Name:\*\* \).*|\1$1|" "$REPO/plugins/rethread/rules/templates/OWNER.md" > "$B/OWNER.md"; }
 mkdir -p "$M/bin" "$B"
 cp "$REPO/bin/brain" "$M/bin/"
 printf '# a rethread folder\n' > "$B/BRAIN.md"

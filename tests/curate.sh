@@ -103,11 +103,11 @@ has "$SKILLS/close/SKILL.md" "close writes each next step as a file in the chose
 lacks "$SKILLS/close/SKILL.md" "close no longer says a Code session has no project" "from a Code session, which has none of its own"
 
 # --- AGENTS.md's curator rules no longer assume Cowork -------------------------------
-under AGENTS.md "the project is the one the owner picked through curate" "For the curator" "through the \`curate\` skill"
-under AGENTS.md "the memory rule covers Claude Code's auto-memory" "For the curator" "Claude Code's auto-memory"
-under AGENTS.md "a curator in another repository writes nothing of the rethread folder's there" "For the curator" "write nothing of the rethread folder's there"
-under AGENTS.md "in Claude Code a backup stands in for the house rules" "For the curator" "the undo for what the house rules would have refused"
-under AGENTS.md "a session in the development repository is still the maintainer" "Two roles" "A session in rethread's development repository is the maintainer"
+under plugins/rethread/rules/AGENTS.md "the project is the one the owner picked through curate" "For the curator" "through the \`curate\` skill"
+under plugins/rethread/rules/AGENTS.md "the memory rule covers Claude Code's auto-memory" "For the curator" "Claude Code's auto-memory"
+under plugins/rethread/rules/AGENTS.md "a curator in another repository writes nothing of the rethread folder's there" "For the curator" "write nothing of the rethread folder's there"
+under plugins/rethread/rules/AGENTS.md "in Claude Code a backup stands in for the house rules" "For the curator" "the undo for what the house rules would have refused"
+under plugins/rethread/rules/AGENTS.md "a session in the development repository is still the maintainer" "Two roles" "A session in rethread's development repository is the maintainer"
 
 # --- the plugin's list of skills names it ------------------------------------------
 has skills/README.md "skills/README.md lists curate" "\`close\`, \`curate\`, \`read-first\` and \`setup\`"

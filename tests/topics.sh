@@ -12,8 +12,8 @@ pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
 # --- no instruction file keeps or points at a topic list -----------------------
-files=("$REPO/AGENTS.md" "$REPO/CLAUDE.md" "$REPO/README.md" "$REPO/DEVELOPING.md" "$REPO"/prompts/*.md \
-       "$REPO/INTAKE.md" "$REPO"/templates/*.md)
+files=("$REPO/plugins/rethread/rules/AGENTS.md" "$REPO/CLAUDE.md" "$REPO/plugins/rethread/rules/README.md" "$REPO/DEVELOPING.md" "$REPO"/plugins/rethread/rules/prompts/*.md \
+       "$REPO/plugins/rethread/rules/INTAKE.md" "$REPO"/plugins/rethread/rules/templates/*.md)
 for phrase in "Topics I think about" "topics line" "topics that matter are listed"; do
   hits="$(grep -lF "$phrase" "${files[@]}" 2>/dev/null | sort -u | sed "s|^$REPO/||")"
   if [ -z "$hits" ]; then pass "no instruction file says \"$phrase\""
@@ -21,7 +21,7 @@ for phrase in "Topics I think about" "topics line" "topics that matter are liste
 done
 
 # --- Intake still takes any topic with no project of its own -------------------
-intake="$REPO/INTAKE.md"
+intake="$REPO/plugins/rethread/rules/INTAKE.md"
 if grep -qF "any topic that has no \`projects/\` folder of its own" "$intake"; then
   pass "Intake takes any topic with no project"
 else fail "Intake takes any topic with no project" "wording not found in ${intake#"$REPO"/}"; fi

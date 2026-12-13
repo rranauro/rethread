@@ -38,7 +38,7 @@ for p in OWNER.md BRAIN.md RETHREAD.md next-steps.html raw/x.md wiki/x.md archiv
 done
 
 # --- a fresh clone has the shared rules a project needs (#84, #163) ------------
-for f in INTAKE.md prompts/adding-a-project.md templates/project-INSTRUCTIONS.md templates/project-README.md; do
+for f in plugins/rethread/rules/INTAKE.md plugins/rethread/rules/prompts/adding-a-project.md plugins/rethread/rules/templates/project-INSTRUCTIONS.md plugins/rethread/rules/templates/project-README.md; do
   if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then pass "git tracks $f"
   else fail "git tracks $f" "a fresh clone would not have it"; fi
 done

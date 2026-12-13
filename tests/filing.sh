@@ -326,7 +326,7 @@ rule="$(grep -F '**Where a shared rule says the rethread folder,**' "$REPO/CLAUD
 for w in 'bin/brain where' 'copy-scripts'; do
   says "CLAUDE.md says, in the repository: $w" "$rule" "$w"
 done
-section="$(sed -n '/^## Writing entries$/,/^## /p' "$REPO/AGENTS.md")"
+section="$(sed -n '/^## Writing entries$/,/^## /p' "$REPO/plugins/rethread/rules/AGENTS.md")"
 for w in 'python3 scripts/filing lock "<who you are>"' 'python3 scripts/filing backup' 'python3 scripts/filing unlock "<who you are>"' \
          'in a call of its own' 'older than 30 minutes'; do
   says "Writing entries takes the lock and backup: $w" "$section" "$w"

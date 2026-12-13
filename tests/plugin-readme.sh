@@ -32,7 +32,7 @@ says "how to tell which version is installed" "which version of rethread"
 says "where the newest version is" "Releases page"
 says "how a newer version is installed" "upload it the same way"
 says "what to do if Claude then shows two, or refuses it" "remove the installed one"
-says "where the fuller instructions are" '`README.md` *Setting up*'
+says "where the fuller instructions are" '`rules/README.md` beside this file, *Setting up*'
 
 # --- it names no version, so no release rewrites it ---------------------------------
 if grep -qE '\b[0-9]+\.[0-9]+\.[0-9]+\b' "$README" 2>/dev/null; then

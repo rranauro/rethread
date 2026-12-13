@@ -23,12 +23,9 @@ has() {
   esac
 }
 
-# What every session reads, or what acts on it: the plugin's copy of the shared
-# rules, its skills and its hooks (AGENTS.md, Where the rules are read from).
-# Maintainer files (CLAUDE.md, .claude/skills/) are not here. The copy stands
-# for its masters only while it matches them, so that is checked first.
-if "$REPO/bin/brain" rules --check >/dev/null 2>&1; then pass "the plugin's rules match their masters"
-else fail "the plugin's rules match their masters" "run bin/brain rules"; fi
+# What every session reads, or what acts on it: the plugin's shared rules, its
+# skills and its hooks (AGENTS.md, Where the rules are read from).
+# Maintainer files (CLAUDE.md, .claude/skills/) are not here.
 readers=()
 while IFS= read -r f; do readers+=("$f"); done < <(git -C "$REPO" ls-files -- \
   'plugins/rethread/rules/*' 'plugins/rethread/skills/*.md' \
@@ -40,7 +37,7 @@ branch="$(cd "$REPO" && grep -niE "developer'?s install|plugin-only install|whic
 if [ -z "$branch" ]; then pass "no rule, prompt, skill or refusal names a kind of install"
 else fail "no rule, prompt, skill or refusal names a kind of install" "$branch"; fi
 
-agents="$(<"$REPO/AGENTS.md")"
+agents="$(<"$REPO/plugins/rethread/rules/AGENTS.md")"
 
 # --- a change to how rethread runs ------------------------------------------------
 runs="$(sed -n '/^## For the curator/,/^## /p' <<<"$agents" | grep -F '**How rethread runs isn'"'"'t yours to change**')"
@@ -66,7 +63,7 @@ else fail "refusing a change to how rethread runs or to Intake's: it can't be do
 hooks="$(sed -n '/^## Installing them/,/^## /p' "$REPO/plugins/rethread/hooks/README.md")"
 has "a failed guard check: uninstall the plugin and stop" "$hooks" \
   "If any of these goes another way, uninstall the \`rethread\` plugin and stop."
-setup="$(sed -n '/^## Setting up/,/^## /p' "$REPO/README.md")"
+setup="$(sed -n '/^## Setting up/,/^## /p' "$REPO/plugins/rethread/rules/README.md")"
 has "setting up sends a failed check to the hooks README" "$setup" \
   "\`plugins/rethread/hooks/README.md\` *Installing them* goes another way, do what that section says."
 

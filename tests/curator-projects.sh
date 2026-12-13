@@ -24,8 +24,8 @@ lacks() {
   else pass "$2"; fi
 }
 
-recipe=prompts/adding-a-project.md
-intake=INTAKE.md
+recipe=plugins/rethread/rules/prompts/adding-a-project.md
+intake=plugins/rethread/rules/INTAKE.md
 skill=.claude/skills/new-project/SKILL.md
 
 # --- Intake can start a project, by the recipe ---------------------------------
@@ -71,22 +71,22 @@ line_has "^   - \*\*Account memory:\*\*" "the account-memory question says memor
 lacks "$recipe" "the project page no longer promises exactly four panels" "with four panels"
 
 # --- what git tracks, and the undo, are recorded --------------------------------
-has DEVELOPING.md "DEVELOPING.md says Intake's instructions are in git, and nothing under projects/" "Intake's instructions are in git, as \`INTAKE.md\`"
+has DEVELOPING.md "DEVELOPING.md says Intake's instructions are in git, and nothing under projects/" "Intake's instructions are in git, as the shared rule \`plugins/rethread/rules/INTAKE.md\`"
 has "$recipe" "the recipe says a backup is the undo for the whole folder" "a backup is the undo for both"
-has AGENTS.md "the hard rules count a project's instructions as content" "and every project's folder) is gitignored"
+has plugins/rethread/rules/AGENTS.md "the hard rules count a project's instructions as content" "and every project's folder) is gitignored"
 
 # --- one Instructions line for every project (#22) -----------------------------
 line='Before anything else, use the rethread plugin'"'"'s `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn'"'"'t installed, so its rules couldn'"'"'t be read, and that the fix is to install it and start a new session; answer nothing else in this session, and to any later request say only this again.'
 has "$recipe" "the recipe gives the one Instructions line every project shares" "$line"
 # --- a session on an earlier line tells the owner, with the line to paste (#39) ---
 quoted() { grep -E '^ *> ' "$REPO/$1" | sed -E 's/^ *> //' | grep -F 'read-first'; }
-if [ "$(quoted AGENTS.md)" = "$line" ] && [ "$(quoted "$recipe")" = "$line" ]; then
+if [ "$(quoted plugins/rethread/rules/AGENTS.md)" = "$line" ] && [ "$(quoted "$recipe")" = "$line" ]; then
   pass "AGENTS.md quotes the same Instructions line as step 4, once"
-else fail "AGENTS.md quotes the same Instructions line as step 4, once" "AGENTS.md: $(quoted AGENTS.md) / step 4: $(quoted "$recipe")"; fi
-has AGENTS.md "AGENTS.md has a session on an earlier line say its Instructions are out of date" "this project's Instructions are out of date"
-has AGENTS.md "and say it in its first reply" "in its first reply and before answering what the owner asked"
-has AGENTS.md "a line pasted from a rendered view still counts as the current one" "Markdown formatting, quote style and spacing aside"
-lacks AGENTS.md "no project is flagged for a difference in formatting alone" "hold this line word for word"
+else fail "AGENTS.md quotes the same Instructions line as step 4, once" "AGENTS.md: $(quoted plugins/rethread/rules/AGENTS.md) / step 4: $(quoted "$recipe")"; fi
+has plugins/rethread/rules/AGENTS.md "AGENTS.md has a session on an earlier line say its Instructions are out of date" "this project's Instructions are out of date"
+has plugins/rethread/rules/AGENTS.md "and say it in its first reply" "in its first reply and before answering what the owner asked"
+has plugins/rethread/rules/AGENTS.md "a line pasted from a rendered view still counts as the current one" "Markdown formatting, quote style and spacing aside"
+lacks plugins/rethread/rules/AGENTS.md "no project is flagged for a difference in formatting alone" "hold this line word for word"
 has "$recipe" "the recipe says such a session now says so itself" "now says so itself, in its first reply"
 has "$recipe" "the recipe's check finds a project's INSTRUCTIONS.md naming the cloud host's place for the rules" \
   "grep -n /mnt/skills/ projects/<name>/INSTRUCTIONS.md"
@@ -126,18 +126,18 @@ has "$intake" "setup changes from Intake go in the recipe" \
   "Changes to how projects are set up** go in \`prompts/adding-a-project.md\`"
 
 # --- the curator still can't change how rethread runs -------------------------
-rule="$(sed -n '/^## For the curator/,/^## /p' "$REPO/AGENTS.md" | grep -F "How rethread runs isn't yours to change")"
+rule="$(sed -n '/^## For the curator/,/^## /p' "$REPO/plugins/rethread/rules/AGENTS.md" | grep -F "How rethread runs isn't yours to change")"
 for path in 'the `rethread` plugin' 'scripts' 'prompts/' 'templates/' "\`INTAKE.md\`" 'this file'; do
   case "$rule" in
     *"$path"*) pass "the curator still can't change $path" ;;
     *) fail "the curator still can't change $path" "missing from AGENTS.md, For the curator" ;;
   esac
 done
-has AGENTS.md "the curator may create a new project's INSTRUCTIONS.md" \
+has plugins/rethread/rules/AGENTS.md "the curator may create a new project's INSTRUCTIONS.md" \
   "create a new project's \`INSTRUCTIONS.md\`"
 
 # --- a project's instructions change only as the owner asks (#85) ---------------
-rules="$(awk -v h="## A project's instructions" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/AGENTS.md")"
+rules="$(awk -v h="## A project's instructions" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/plugins/rethread/rules/AGENTS.md")"
 says() { # says <description> <fixed string>
   case "$rules" in *"$2"*) pass "$1" ;; *) fail "$1" "not under AGENTS.md, A project's instructions: $2" ;; esac
 }

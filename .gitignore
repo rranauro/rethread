@@ -6,13 +6,13 @@ wiki
 # Where an install kept lessons before they became next steps for the rethread
 # project (#53): content still, so never staged.
 /lessons
-# Who this install's owner is (AGENTS.md, For the curator).
+# Who this install's owner is (plugins/rethread/rules/AGENTS.md, For the curator).
 /OWNER.md
 # What marks this folder as a rethread folder (bin/brain setup, #93): a clone or a worktree has none.
 /BRAIN.md
 /RETHREAD.md
 # The rethread folder's copy of the plugin's scripts, which sessions run (#121;
-# AGENTS.md, Scripts). Its master is plugins/rethread/scripts/.
+# plugins/rethread/rules/AGENTS.md, Scripts). Its master is plugins/rethread/scripts/.
 /scripts/
 plans
 tickets
@@ -22,7 +22,7 @@ site
 backups
 # A project (its instructions, state, decisions, outputs) may hold PII, so it stays
 # on disk. Intake's instructions and the recipe for a project are shared rules
-# (INTAKE.md, prompts/adding-a-project.md), so nothing in projects/ is tracked (#163).
+# (plugins/rethread/rules/: INTAKE.md, prompts/adding-a-project.md), so nothing in projects/ is tracked (#163).
 /projects/
 # The page of open next steps, made on request (scripts/next-steps page); it may hold personal details.
 /next-steps.html

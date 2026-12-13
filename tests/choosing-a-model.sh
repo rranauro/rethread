@@ -48,7 +48,7 @@ has "$SKILL" "it is said, asking nothing and writing nothing to the rethread fol
 carries "the plugin's own README keeps it, for an owner with only the zip" \
   "plugins/rethread/README.md, under ## Choosing a model" "$(section plugins/rethread/README.md "Choosing a model")"
 carries "the repository's README keeps it, so every session can answer from it" \
-  "README.md, under ## Choosing a model" "$(section README.md "Choosing a model")"
+  "README.md, under ## Choosing a model" "$(section plugins/rethread/rules/README.md "Choosing a model")"
 
 # --- no skill, Rethread's, an add-on's or a Cowork one's, names a model --------
 # Whether Cowork honours model: in a plugin skill is undocumented, so each runs on

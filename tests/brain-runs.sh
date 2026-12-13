@@ -13,8 +13,8 @@ pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
 # --- every "terminal" line about bin/brain or translate names the Code tab -----
-files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md prompts/*.md INTAKE.md \
-       templates/*.md)
+files=(plugins/rethread/rules/AGENTS.md CLAUDE.md plugins/rethread/rules/README.md DEVELOPING.md plugins/rethread/rules/prompts/*.md plugins/rethread/rules/INTAKE.md \
+       plugins/rethread/rules/templates/*.md)
 found=0
 while IFS=: read -r file line text; do
   case "$text" in *bin/brain*|*[Tt]ranslat*) ;; *) continue ;; esac
@@ -29,7 +29,7 @@ done < <(grep -n -i -H terminal "${files[@]}" 2>/dev/null)
 # --- filing no longer depends on bin/brain (#39) --------------------------------
 # Filing is done by the session that saved the conclusion, in Cowork too, so no
 # instruction may say it waits for a terminal.
-for f in AGENTS.md INTAKE.md; do
+for f in plugins/rethread/rules/AGENTS.md plugins/rethread/rules/INTAKE.md; do
   if grep -qF "not from Cowork" "$f" || grep -qF "Cowork can't run it" "$f"; then
     fail "$f no longer says filing can't happen in Cowork" "it still does"
   else pass "$f no longer says filing can't happen in Cowork"; fi

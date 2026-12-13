@@ -50,7 +50,7 @@ printf '{\n  "owner": {"name": "Examplia Ownerby"},\n  "plugins": [{"name": "ret
 printf 'The owner says so.\n' > "$M/README.md"
 git -C "$M" init -q && git -C "$M" add -A && git -C "$M" commit -qm start && git -C "$M" worktree add -q "$W" -b work
 printf '# a rethread folder\n' > "$B/BRAIN.md"
-sed 's|^\(- \*\*Name:\*\* \).*|\1Examplia Ownerby|' "$REPO/templates/OWNER.md" > "$B/OWNER.md"
+sed 's|^\(- \*\*Name:\*\* \).*|\1Examplia Ownerby|' "$REPO/plugins/rethread/rules/templates/OWNER.md" > "$B/OWNER.md"
 "$M/bin/brain" where "$B" >/dev/null 2>&1
 git -C "$M" config --add brain.notNames paper
 

@@ -170,35 +170,35 @@ else pass "copy-scripts refuses a folder that isn't there"; fi
 # --- the instructions name the copy ----------------------------------------------
 # Every file a session reads that runs a curator script names scripts/<script>,
 # never the bin/ or tests/ path it had before.
-readers="AGENTS.md README.md CLAUDE.md WIKI.md SOURCES.md GLOSSARY.md prompts plugins/rethread/skills plugins/rethread/hooks INTAKE.md skills/README.md templates .claude/skills"
+readers="plugins/rethread/rules README.md CLAUDE.md plugins/rethread/skills plugins/rethread/hooks skills/README.md .claude/skills"
 old="$(cd "$REPO" && grep -rnE 'bin/(filing|archive-file|lessons|slugify|frontmatter\.py)|tests/(wiki|sources)\.sh' $readers 2>/dev/null |
   grep -vF 'The tests that check real content (`tests/wiki.sh`')"  # the maintainer's tests, named as such
 if [ -z "$old" ]; then pass "no instruction runs a curator script from bin/ or tests/"
 else fail "no instruction runs a curator script from bin/ or tests/" "$old"; fi
-if grep -qF 'scripts/VERSION' "$REPO/AGENTS.md" && grep -qF 'copy-scripts' "$REPO/AGENTS.md"; then
+if grep -qF 'scripts/VERSION' "$REPO/plugins/rethread/rules/AGENTS.md" && grep -qF 'copy-scripts' "$REPO/plugins/rethread/rules/AGENTS.md"; then
   pass "AGENTS.md says where the scripts run from, and how the copy is checked"
 else fail "AGENTS.md says where the scripts run from, and how the copy is checked" "no scripts/VERSION or copy-scripts in AGENTS.md"; fi
 # The house rules check the copy, so a session adds no check Cowork can't run (#95).
 section() { awk -v h="## $2" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/$1"; }
-case "$(section AGENTS.md Scripts)" in *'the house rules are the check: add none of your own'*)
+case "$(section plugins/rethread/rules/AGENTS.md Scripts)" in *'the house rules are the check: add none of your own'*)
   pass "AGENTS.md Scripts says the house rules are the copy's check" ;;
   *) fail "AGENTS.md Scripts says the house rules are the copy's check" "not under '## Scripts' in AGENTS.md" ;; esac
 # A Cowork session's shell on the Mac can't see the plugin's folder, which is in its cloud workspace (#151).
-scripts_section="$(section AGENTS.md Scripts)"
+scripts_section="$(section plugins/rethread/rules/AGENTS.md Scripts)"
 case "$scripts_section" in *"Read the plugin's stamp and files in your cloud workspace"*'never through the shell on the Mac'*)
   pass "AGENTS.md Scripts says where a Cowork session reads the plugin's stamp" ;;
   *) fail "AGENTS.md Scripts says where a Cowork session reads the plugin's stamp" "not under '## Scripts' in AGENTS.md" ;; esac
 case "$scripts_section" in *"If you can't read the plugin's stamp there"*"or can't write the copy"*'run no script in this session, and tell the owner why'*)
   pass "a session that can't read the plugin's stamp runs no script, and says why" ;;
   *) fail "a session that can't read the plugin's stamp runs no script, and says why" "not under '## Scripts' in AGENTS.md" ;; esac
-case "$(section AGENTS.md 'Writing entries')" in *"or one *Scripts* above says runs none"*)
+case "$(section plugins/rethread/rules/AGENTS.md 'Writing entries')" in *"or one *Scripts* above says runs none"*)
   pass "Writing entries' no-scripts path covers a session Scripts says runs none" ;;
   *) fail "Writing entries' no-scripts path covers a session Scripts says runs none" "not under '## Writing entries' in AGENTS.md" ;; esac
 # A session that can't write says why, and that what it would keep is only in the conversation (#16).
-case "$(section AGENTS.md 'Writing entries')" in *"tell the owner that you can't run the scripts, so it isn't kept: it is still in this conversation."*)
+case "$(section plugins/rethread/rules/AGENTS.md 'Writing entries')" in *"tell the owner that you can't run the scripts, so it isn't kept: it is still in this conversation."*)
   pass "a skipped write tells the owner it can't run the scripts" ;;
   *) fail "a skipped write tells the owner it can't run the scripts" "not under '## Writing entries' in AGENTS.md" ;; esac
-case "$(section AGENTS.md 'For the curator')" in *'an exit status of 0, or output that says so'*'whose result you didn'"'"'t see, is unknown'*'never report it as passed'*)
+case "$(section plugins/rethread/rules/AGENTS.md 'For the curator')" in *'an exit status of 0, or output that says so'*'whose result you didn'"'"'t see, is unknown'*'never report it as passed'*)
   pass "a check is passed only by its result, and one unrun or unseen is never reported as passed" ;;
   *) fail "a check is passed only by its result, and one unrun or unseen is never reported as passed" "not under '## For the curator' in AGENTS.md" ;; esac
 if grep -qxF '/scripts/' "$REPO/.gitignore"; then pass "the copy is gitignored"

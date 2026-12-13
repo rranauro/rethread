@@ -1003,13 +1003,13 @@ PY
 report "run as shipped, the hooks refuse what they should, and a broken one lets the call go ahead" "$shipped"
 
 # --- what the files say -----------------------------------------------------------
-recipe=prompts/adding-a-project.md
+recipe=plugins/rethread/rules/prompts/adding-a-project.md
 has "$recipe" "setting up a project says the guard comes with the plugin" "come with the \`rethread\` plugin"
 has "$recipe" "setting up a project says where the guard is described" "plugins/rethread/hooks/README.md"
 has skills/README.md "the plugin's README says what its hooks do" "plugins/rethread/hooks/README.md"
-has README.md "setting up installs one plugin" "Install the account's plugin, \`rethread\`"
+has plugins/rethread/rules/README.md "setting up installs one plugin" "Install the account's plugin, \`rethread\`"
 has "$recipe" "the final check confirms it is active" "touch -c"
-has AGENTS.md "Cowork is told what the refusals are" "house rules"
+has plugins/rethread/rules/AGENTS.md "Cowork is told what the refusals are" "house rules"
 has plugins/rethread/skills/converse/SKILL.md "the converse skill says how to create a file in Cowork" "set -o noclobber"
 # Nothing still says they never act in Claude Code (#171).
 said="$(git -C "$REPO" grep -n -i -E "nothing here runs in a Claude Code session|in Claude Code nothing does|don't act in Claude Code|in Claude Code \\(where they don't act\\)|act only on Cowork's tools for the Mac\\.|act only in Cowork's|no Claude Code session ever runs" -- . ':!tests/house-rules.sh' ':!tests/curate.sh' 2>/dev/null; true)"
@@ -1017,7 +1017,7 @@ if [ -z "$said" ]; then pass "nothing says the house rules never act in Claude C
 else fail "nothing says the house rules never act in Claude Code" "$(head -3 <<<"$said")"; fi
 has plugins/rethread/hooks/README.md "the hooks README says which Code sessions they judge" "judge only one the \`curate\` skill has made a project's curator"
 has plugins/rethread/skills/converse/SKILL.md "the converse skill says how a Code curator creates a file" "or a project's curator in Claude Code, create a file in \`raw/\`"
-if [ -e "$REPO/plugins/cowork-probe" ] || git -C "$REPO" grep -q 'cowork-probe' -- README.md .claude-plugin .gitignore; then
+if [ -e "$REPO/plugins/cowork-probe" ] || git -C "$REPO" grep -q 'cowork-probe' -- README.md plugins/rethread/rules/README.md .claude-plugin .gitignore; then
   fail "the probe it replaces is gone" "cowork-probe is still here"
 else pass "the probe it replaces is gone"; fi
 

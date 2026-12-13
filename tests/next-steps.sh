@@ -22,7 +22,7 @@ has() {
 }
 
 rule="Next steps"
-agents="$(<"$REPO/AGENTS.md")"
+agents="$(<"$REPO/plugins/rethread/rules/AGENTS.md")"
 section="$(sed -n "/^## $rule/,/^## /p" <<<"$agents")"
 curator="$(sed -n '/^## For the curator/,/^## /p' <<<"$agents")"
 
@@ -63,11 +63,11 @@ says "$tickets" "AGENTS.md, Tickets in other repos" "no ticket's status in a ste
 
 # --- the README every project starts from has no steps in it -------------------
 for gone in "## Next" "## Done or dropped"; do
-  if grep -qxF -- "$gone" "$REPO/templates/project-README.md"; then
+  if grep -qxF -- "$gone" "$REPO/plugins/rethread/rules/templates/project-README.md"; then
     fail "the README template has no $gone section" "templates/project-README.md still has it"
   else pass "the README template has no $gone section"; fi
 done
-has templates/project-README.md "the README template points to next/" "../next/"
+has plugins/rethread/rules/templates/project-README.md "the README template points to next/" "../next/"
 
 # --- nothing opens a step but close, and no conclusion carries one -------------------
 converse=plugins/rethread/skills/converse/SKILL.md
@@ -75,13 +75,13 @@ has $converse "converse points at it" "*$rule*"
 has $converse "converse lists the project's open steps" "python3 scripts/next-steps open <name>"
 has $converse "a step converse suggests is the owner's to take up" "only if the owner commits to it"
 has plugins/rethread/skills/close/SKILL.md "close writes each step as a file in next/" "as a new file in the \`next/\` of the project they chose"
-for f in plugins/rethread/skills/converse/SKILL.md plugins/rethread/skills/close/SKILL.md INTAKE.md AGENTS.md; do
+for f in plugins/rethread/skills/converse/SKILL.md plugins/rethread/skills/close/SKILL.md plugins/rethread/rules/INTAKE.md plugins/rethread/rules/AGENTS.md; do
   if grep -qF -- "next_step:" "$REPO/$f"; then fail "$f has no next_step: conclusion" "still in $f"
   else pass "$f has no next_step: conclusion"; fi
 done
 
 # --- one definition, in the glossary (#17, #52) ------------------------------------
-has GLOSSARY.md "the glossary defines a next step" "**Next step**: Something the owner wants to do or look into, kept at close as one file in its project's \`next/\` folder. It stays open until they say it is done or dropped, and its file stays as the record."
+has plugins/rethread/rules/GLOSSARY.md "the glossary defines a next step" "**Next step**: Something the owner wants to do or look into, kept at close as one file in its project's \`next/\` folder. It stays open until they say it is done or dropped, and its file stays as the record."
 says "$section" "AGENTS.md, $rule" "the rule takes its definition from the glossary" '*Next step* (`GLOSSARY.md`)'
 case "$section" in
   *"committed the owner to do"*) fail "the rule defines no second next step" "AGENTS.md, $rule still says: committed the owner to do" ;;
@@ -311,7 +311,7 @@ says "$section" "AGENTS.md Next steps" "a rethread folder with no projects/rethr
   "A rethread folder with no \`projects/rethread/\` gets one the first time such a step is kept"
 says "$section" "AGENTS.md Next steps" "nothing is read before a skill runs to override it" \
   "nothing in the rethread folder is read before a skill runs to change how it runs"
-if grep -qE '^## Lessons' "$REPO/AGENTS.md"; then fail "AGENTS.md has no Lessons section" "it still has one"
+if grep -qE '^## Lessons' "$REPO/plugins/rethread/rules/AGENTS.md"; then fail "AGENTS.md has no Lessons section" "it still has one"
 else pass "AGENTS.md has no Lessons section"; fi
 maint="$(grep -F '**Before changing a skill,**' "$REPO/CLAUDE.md")"
 for part in "run \`python3 scripts/next-steps open rethread\` in the rethread folder \`bin/brain where\` names" \

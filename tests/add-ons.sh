@@ -94,7 +94,7 @@ while read -r name folder; do
 done <<<"$add_ons"
 
 # --- an owner is told, without an add-on's skills being named ---------------------------
-readme="$(awk '$0=="## Add-ons"{on=1;next} on&&/^## /{exit} on' "$REPO/README.md")"
+readme="$(awk '$0=="## Add-ons"{on=1;next} on&&/^## /{exit} on' "$REPO/plugins/rethread/rules/README.md")"
 for want in "Add-on" "same marketplace" "only if"; do
   if grep -qiF -- "$want" <<<"$readme"; then pass "README.md's Add-ons says: $want"
   else fail "README.md's Add-ons says: $want" "not under '## Add-ons'"; fi

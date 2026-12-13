@@ -77,7 +77,7 @@ for f in sys.argv[3:]: print(frontmatter.split(open(f, encoding="utf-8").read())
 }
 # The only project the repository ships is Intake (#163): its folder's name and
 # the name its instructions declare.
-names="$( { echo intake; fields name "$REPO/INTAKE.md"; } | sort -u)"
+names="$( { echo intake; fields name "$REPO/plugins/rethread/rules/INTAKE.md"; } | sort -u)"
 [ "$(wc -l <<<"$names")" -ge 2 ] || fail "the projects' names were read" "$names"
 # The hooks and the rules may name Intake, which they guard and hold; the skills may not.
 while IFS= read -r n; do
@@ -160,20 +160,20 @@ under "saved is said only of a file that was seen" "After writing" "before you s
 
 # --- one master, which every instruction sends sessions to ---------------------------
 stale="$(git -C "$REPO" grep -nF "prompts/capture.md" -- . ':!tests/save-skill.sh')"
-if [ -z "$stale" ] && [ ! -e "$REPO/prompts/capture.md" ]; then pass "no second copy: prompts/capture.md is gone, and nothing names it"
+if [ -z "$stale" ] && [ ! -e "$REPO/plugins/rethread/rules/prompts/capture.md" ]; then pass "no second copy: prompts/capture.md is gone, and nothing names it"
 else fail "no second copy: prompts/capture.md is gone, and nothing names it" "$(cut -d: -f1,2 <<<"$stale" | tr '\n' ' ')"; fi
 copies="$(git -C "$REPO" ls-files -- '*/converse/SKILL.md' 'skills/converse' '.claude/skills/converse')"
 if [ "$copies" = "$SKILL" ]; then pass "the converse skill has one master"
 else fail "the converse skill has one master" "tracked: $(echo $copies)"; fi
 # Both roles save, so the fallback is in a section both read, not Cowork's alone.
-if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/AGENTS.md" | grep -qF "$SKILL"; then pass "AGENTS.md sends a session without the skill to the master"
+if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/plugins/rethread/rules/AGENTS.md" | grep -qF "$SKILL"; then pass "AGENTS.md sends a session without the skill to the master"
 else fail "AGENTS.md sends a session without the skill to the master" "not under ## Conversations"; fi
-if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/AGENTS.md" | grep -qF "*Writing entries*"; then pass "AGENTS.md says a conclusion is kept in an entry, not saved"
+if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/plugins/rethread/rules/AGENTS.md" | grep -qF "*Writing entries*"; then pass "AGENTS.md says a conclusion is kept in an entry, not saved"
 else fail "AGENTS.md says a conclusion is kept in an entry, not saved" "not under ## Conversations"; fi
-for f in AGENTS.md CLAUDE.md README.md; do has "$f" "$f names the converse skill" "\`converse\` skill"; done
+for f in plugins/rethread/rules/AGENTS.md CLAUDE.md plugins/rethread/rules/README.md; do has "$f" "$f names the converse skill" "\`converse\` skill"; done
 
 # --- setup says how it gets to every project -----------------------------------------
-recipe=prompts/adding-a-project.md
+recipe=plugins/rethread/rules/prompts/adding-a-project.md
 step="$(grep -E '^7\. \*\*Connectors and skills' "$REPO/$recipe")"
 case "$step" in
   *rethread*skills/README.md*) pass "setup tells the owner how the plugin's skills get there" ;;

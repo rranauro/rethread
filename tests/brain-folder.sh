@@ -33,20 +33,20 @@ if [ -z "$hits" ]; then pass "only hooks/brain-names says what a rethread folder
 else fail "only hooks/brain-names says what a rethread folder is named" "$hits"; fi
 
 # --- a project's work goes through the rethread folder the session found ------------
-cowork="$(section AGENTS.md 'For the curator')"
+cowork="$(section plugins/rethread/rules/AGENTS.md 'For the curator')"
 says "AGENTS.md: a project's files are the rethread folder's projects/<name>/" "$cowork" "the rethread folder's \`projects/<name>/\`"
 says "AGENTS.md: the first folder is compared with the rethread folder's copies" "$cowork" "compare its \`INSTRUCTIONS.md\` and \`content/README.md\` with"
 says "AGENTS.md: a project connecting another rethread folder writes nothing there" "$cowork" "another rethread folder"
 
 # --- setup is written down, and ends with the house rules refusing something -----
-setup="$(section README.md 'Setting up')"
+setup="$(section plugins/rethread/rules/README.md 'Setting up')"
 clone="$(section DEVELOPING.md 'Setting up from a clone')"
 says "DEVELOPING.md sets up from a clone, with bin/brain setup" "$clone" "bin/brain setup"
 says "and with the plugin's setup skill, for an install with no clone" "$setup" "The plugin's \`setup\` skill"
 says "setup: a folder named second-brain, anywhere on the Mac" "$setup" "anywhere on the Mac"
 says "setup ends with house-rules refusing touch -c" "$setup" "touch -c wiki/house-rules-check.md"
 says "setup gives the upgrade step for an install that has a rethread folder already" "$setup" "already"
-says "GLOSSARY.md defines a rethread folder" "$(cat GLOSSARY.md)" "**Rethread folder**"
+says "GLOSSARY.md defines a rethread folder" "$(cat plugins/rethread/rules/GLOSSARY.md)" "**Rethread folder**"
 
 # --- rethread is developed in rethread, under its licence (#178) ----------------
 says "DEVELOPING.md clones the rethread folder from rethread" "$clone" "Clone \`rranauro/rethread\`"

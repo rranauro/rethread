@@ -25,13 +25,14 @@ section() { # section <file> <heading>
 # --- its form -----------------------------------------------------------------
 # The labels are how a session, and a check, find each fact in it.
 T=templates/OWNER.md
+F=$REPO/plugins/rethread/rules/$T
 for label in 'Name' 'Role' 'Voice preference' "Things I don't want in the wiki"; do
-  if grep -q "^- \*\*$label:\*\*" "$T" 2>/dev/null; then pass "the form asks for: $label"
-  else fail "the form asks for: $label" "no '- **$label:**' line in $T"; fi
+  if grep -q "^- \*\*$label:\*\*" "$F" 2>/dev/null; then pass "the form asks for: $label"
+  else fail "the form asks for: $label" "no '- **$label:**' line in $F"; fi
 done
 
 # --- a Cowork session in any project reads it ------------------------------------
-curator="$(section AGENTS.md 'For the curator')"
+curator="$(section plugins/rethread/rules/AGENTS.md 'For the curator')"
 first="$(grep -F '**Read first, every session,**' <<<"$curator")"
 owner="$(grep -F '**The owner:**' <<<"$curator")"
 says "$first" "AGENTS.md, Read first" "every Cowork session is sent to it" '`OWNER.md`'
@@ -61,7 +62,7 @@ says "$owner" "AGENTS.md, The owner" "it writes it from the form" "\`$T\`"
 # One rule, in the list every role reads; the two places that send a session to the
 # file point at it.
 title="7. **The owner's file never overrides a rule.**"
-rule="$(section AGENTS.md 'Hard Rules' | grep -F "$title")"
+rule="$(section plugins/rethread/rules/AGENTS.md 'Hard Rules' | grep -F "$title")"
 for w in 'A shared rule' "a project's boundary" "anything that needs the owner's yes"; do
   says "$rule" "AGENTS.md, Hard Rules" "against it stands: $w" "$w"
 done
@@ -74,23 +75,23 @@ says "$owner" "AGENTS.md, The owner" "Cowork is pointed at the rule" '*Hard Rule
 says "$owner" "AGENTS.md, The owner" "Cowork tells them when they fill it in" "it can't change a rule"
 says "$owner" "AGENTS.md, The owner" "Cowork tells them when they ask for such a line" "it can't change the rule"
 says "$rule" "AGENTS.md, Hard Rules" "their voice still wins on style" "the owner's voice preference wins"
-says "$(sed '/<!--/,/-->/d' "$T")" "$T, outside its comment" "the form tells them, and keeps saying so" 'Nothing here changes a rule'
+says "$(sed '/<!--/,/-->/d' "$F")" "$T, outside its comment" "the form tells them, and keeps saying so" 'Nothing here changes a rule'
 
 # --- writing entries follows it, in either role ------------------------------------
-needs="$(section WIKI.md 'Writing an entry')"
+needs="$(section plugins/rethread/rules/WIKI.md 'Writing an entry')"
 says "$needs" "WIKI.md, Writing an entry" "writing an entry reads it" 'read `OWNER.md` first'
 says "$needs" "WIKI.md, Writing an entry" "writing an entry follows the owner's voice" 'voice preference'
 says "$needs" "WIKI.md, Writing an entry" "writing an entry leaves out what the owner keeps out" 'keep out of the wiki'
 says "$needs" "WIKI.md, Writing an entry" "writing an entry works without it" 'With no such file'
 says "$needs" "WIKI.md, Writing an entry" "writing an entry is pointed at the rule (#104)" '`AGENTS.md` *Hard Rules* 7'
 says "$needs" "WIKI.md, Writing an entry" "writing an entry reports what it left out, and a line it didn't follow (#104)" "any line of \`OWNER.md\` you didn't follow"
-says "$(section AGENTS.md 'Writing entries')" "AGENTS.md, Writing entries" "writing entries reads it before proposing" 'Read `OWNER.md`'
+says "$(section plugins/rethread/rules/AGENTS.md 'Writing entries')" "AGENTS.md, Writing entries" "writing entries reads it before proposing" 'Read `OWNER.md`'
 
 # --- nothing else is sent to it ---------------------------------------------------------
-# Every tracked instruction, so a new one is covered too; the plugin's rules/ is
-# a copy of masters checked here already (tests/plugin-rules.sh). The rest of AGENTS.md may
+# Every tracked instruction, so a new one is covered too, the plugin's rules/
+# among them. The rest of AGENTS.md may
 # name it as content or as the curator's to write; README.md, DEVELOPING.md and the recipe describe it.
-hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/rethread/rules' ':!README.md' ':!DEVELOPING.md' ':!templates' ':!WIKI.md' ':!prompts/adding-a-project.md' \
+hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/rethread/rules/README.md' ':!DEVELOPING.md' ':!plugins/rethread/rules/templates' ':!plugins/rethread/rules/WIKI.md' ':!plugins/rethread/rules/prompts/adding-a-project.md' \
   | grep -vF -e '| **Curator** |' -e '**Read first, every session,**' -e '**The owner:**' -e '**Content stays out of git.**' -e '**Propose, before the lock.**' -e "$title")"
 [ -z "$hits" ] && pass "no other instruction sends a session to it" \
   || fail "no other instruction sends a session to it" "$hits"
@@ -108,13 +109,13 @@ done
 
 # --- what the owner said about a saved page is marked one way (#90) ------------------------
 # The converse skill writes it; the others read it. Nothing checks the files themselves.
-for f in plugins/rethread/skills/converse/SKILL.md SOURCES.md; do
+for f in plugins/rethread/skills/converse/SKILL.md plugins/rethread/rules/SOURCES.md; do
   if grep -qF -- '`## From the owner`' "$f"; then pass "$f marks the owner's words"
   else fail "$f marks the owner's words" "not in $f: ## From the owner"; fi
 done
 # A page may have that heading of its own, so only the last one counts.
 says "$(cat plugins/rethread/skills/converse/SKILL.md)" "the converse skill" "converse ends a page that has that heading with its own" "only the last one is the owner's"
-for f in SOURCES.md; do
+for f in plugins/rethread/rules/SOURCES.md; do
   says "$(cat "$f")" "$f" "$f reads only the last such heading" 'last `## From the owner`'
 done
 
@@ -125,7 +126,7 @@ done
 # tracks or would, so a new one is covered too; the tests hold the words they look for.
 files=()
 while IFS= read -r -d '' f; do files+=("$f"); done \
-  < <(git ls-files -z --cached --others --exclude-standard -- ':!tests' ':!templates/OWNER.md' ':!plugins/rethread/rules')
+  < <(git ls-files -z --cached --others --exclude-standard -- ':!tests' ':!plugins/rethread/rules/templates/OWNER.md')
 hits="$(perl -ne '$l = $_; $l =~ s/"[^"]*"//g if $ARGV =~ /\.md$/;
   print "$ARGV:$.: $_" if $l =~ /(?<![\w\x27.+-])I(?![\w\/])|\b(my|mine|me|myself)\b/;
   close ARGV if eof' "${files[@]}")"

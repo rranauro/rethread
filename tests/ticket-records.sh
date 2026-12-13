@@ -18,10 +18,10 @@ has() {
 }
 
 rule="Tickets in other repos"
-section="$(sed -n "/^## $rule/,/^## /p" "$REPO/AGENTS.md")"
+section="$(sed -n "/^## $rule/,/^## /p" "$REPO/plugins/rethread/rules/AGENTS.md")"
 
 # --- the rule, once, where every role reads it --------------------------------
-has AGENTS.md "AGENTS.md has the shared rule" "## $rule"
+has plugins/rethread/rules/AGENTS.md "AGENTS.md has the shared rule" "## $rule"
 for part in "in the README of the project it bears on, right then" "Their asking for the ticket is their yes to that line" \
             "it goes on close's list as a README change" "open, blocked, merged or closed"; do
   case "$section" in
@@ -31,13 +31,13 @@ for part in "in the README of the project it bears on, right then" "Their asking
 done
 
 # --- each role that writes about a ticket points at it ------------------------
-curator="$(sed -n '/^## For the curator/,/^## /p' "$REPO/AGENTS.md")"
+curator="$(sed -n '/^## For the curator/,/^## /p' "$REPO/plugins/rethread/rules/AGENTS.md")"
 case "$curator" in
   *"*$rule*"*) pass "the curator's README rule points at it" ;;
   *) fail "the curator's README rule points at it" "missing from AGENTS.md, For the curator" ;;
 esac
-has WIKI.md "writing an entry points at it" "*$rule*"
-has WIKI.md "writing an entry never writes a ticket's status" "never its status"
+has plugins/rethread/rules/WIKI.md "writing an entry points at it" "*$rule*"
+has plugins/rethread/rules/WIKI.md "writing an entry never writes a ticket's status" "never its status"
 has plugins/rethread/skills/converse/SKILL.md "converse drops a status a wiki claim states" "even where a wiki entry states its status"
 has CLAUDE.md "the maintainer records a ticket it files" "*$rule*"
 has plugins/rethread/skills/converse/SKILL.md "converse sends a ticket's record to the rule" "*$rule*"

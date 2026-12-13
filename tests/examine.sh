@@ -37,7 +37,7 @@ done
 under "$E" "looking back does nothing outside the rethread folder" "Where this applies" "Anywhere else"
 under "$E" "looking back is done only when asked" "$W" "Do it when the owner asks, and at no other time"
 under "$E" "looking back is never offered" "$W" "don't offer it"
-under AGENTS.md "AGENTS.md sends a session without converse to its master" "Conversations" "$E"
+under plugins/rethread/rules/AGENTS.md "AGENTS.md sends a session without converse to its master" "Conversations" "$E"
 
 # --- with no reach it says it can't ------------------------------------------------
 under "$E" "with no reach it says so in settled words" "$W" "I can't look: I can't reach the rethread folder from here."
@@ -79,15 +79,15 @@ under "$C" "a README change is made only as converse says" "Keeping it" "\`conve
 sub "$E" "a README change takes the lock and a backup" "A project" "take the lock and the backup, and release the lock, as \`AGENTS.md\` *Writing entries* says"
 
 # --- two roles, and nothing starts an agent --------------------------------------------
-under AGENTS.md "AGENTS.md has the curator" "Two roles" "| **Curator**"
-under AGENTS.md "AGENTS.md has the maintainer" "Two roles" "| **Maintainer**"
+under plugins/rethread/rules/AGENTS.md "AGENTS.md has the curator" "Two roles" "| **Curator**"
+under plugins/rethread/rules/AGENTS.md "AGENTS.md has the maintainer" "Two roles" "| **Maintainer**"
 stale="$(git -C "$REPO" grep -nilE 'the processor|processors? (run|session|role)|role: processor|project-digest|weekly-synthesis|bin/brain (synthesis|digest)' -- . ':!tests/examine.sh')"
 if [ -z "$stale" ]; then pass "nothing names the retired role, its prompts or its commands"
 else fail "nothing names the retired role, its prompts or its commands" "$(echo $stale)"; fi
-for f in prompts/project-digest.md prompts/weekly-synthesis.md; do
+for f in plugins/rethread/rules/prompts/project-digest.md plugins/rethread/rules/prompts/weekly-synthesis.md; do
   [ ! -e "$REPO/$f" ] && pass "$f is gone" || fail "$f is gone" "still there"
 done
-has AGENTS.md "neither writing entries nor looking back moves a step" "looking back never opens or closes a step"
+has plugins/rethread/rules/AGENTS.md "neither writing entries nor looking back moves a step" "looking back never opens or closes a step"
 
 S="$(mktemp -d)"; trap 'rm -rf "$S"' EXIT
 B="$S/brain"; mkdir -p "$B/projects/sample/content" "$B/raw" "$B/wiki" "$B/archive" "$S/path"

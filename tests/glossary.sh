@@ -18,7 +18,7 @@ has() {
 }
 
 # --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5), 2026-11-30 (#16, #17, #22) and 2026-12-12 (#54, #56)
-G="$REPO/GLOSSARY.md"
+G="$REPO/plugins/rethread/rules/GLOSSARY.md"
 if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "missing"; G=/dev/null; fi
 # The wording was settled, so every entry is checked as written: changing or adding
 # one means changing it here too, on purpose. So a person's name, or "he" for the
@@ -54,7 +54,7 @@ if [ -z "$drift" ]; then pass "every glossary entry says what was settled"
 else fail "every glossary entry says what was settled" "$drift"; fi
 # The names come from the glossary itself, so a term added there is checked too.
 while IFS= read -r term; do
-  elsewhere="$(git -C "$REPO" grep -lE -- "\*\*$term(\*\*(:| —)|:\*\*)" -- . ':!GLOSSARY.md' ':!plugins/rethread/rules' ':!tests/*.sh')"
+  elsewhere="$(git -C "$REPO" grep -lE -- "\*\*$term(\*\*(:| —)|:\*\*)" -- . ':!plugins/rethread/rules/GLOSSARY.md' ':!tests/*.sh')"
   if [ -z "$elsewhere" ]; then pass "only GLOSSARY.md defines $term"
   else fail "only GLOSSARY.md defines $term" "also in: $(echo $elsewhere)"; fi
 done < <(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")
@@ -66,34 +66,34 @@ else fail "GLOSSARY.md defines exactly the seven terms, in order" "defines: $ter
 
 # --- what moved out of it is defined where it is used (#56) ------------------------
 # Where a session runs and what it reaches: README.md, beside Setting up.
-runs="$(sed -n '/^## Where a session runs$/,/^## /p' "$REPO/README.md")"
+runs="$(sed -n '/^## Where a session runs$/,/^## /p' "$REPO/plugins/rethread/rules/README.md")"
 for w in '**Cowork session**:' '**Code session**:' 'A **Mac Code session**' 'a **cloud Code session**' \
          '**Client app**:' '**Desktop**:' '**Host**:' '**Reach**:' "The \`converse\` skill's *Reach*" '**Carried**:' '**Reached**:'; do
   case "$runs" in *"$w"*) pass "README.md's Where a session runs defines: $w" ;;
     *) fail "README.md's Where a session runs defines: $w" "not under ## Where a session runs" ;; esac
 done
-if [ "$(grep -n '^## Where a session runs$' "$REPO/README.md" | cut -d: -f1)" -lt "$(grep -n '^## Setting up$' "$REPO/README.md" | cut -d: -f1)" ] 2>/dev/null
+if [ "$(grep -n '^## Where a session runs$' "$REPO/plugins/rethread/rules/README.md" | cut -d: -f1)" -lt "$(grep -n '^## Setting up$' "$REPO/plugins/rethread/rules/README.md" | cut -d: -f1)" ] 2>/dev/null
 then pass "Where a session runs comes before Setting up"
 else fail "Where a session runs comes before Setting up" "missing or out of place in README.md"; fi
 has skills/README.md "skills/README.md defines a release" 'A **release** is the commit on `main` that sets the next version'
 has skills/README.md "skills/README.md defines a release zip" 'A **release zip** is one plugin at one version'
-has README.md "README.md's Add-ons defines an add-on" 'An **add-on** is a task skill a project may use'
-has AGENTS.md "Two roles says neither role is named for an app" 'neither is ever called "Cowork" or "Claude Code"'
+has plugins/rethread/rules/README.md "README.md's Add-ons defines an add-on" 'An **add-on** is a task skill a project may use'
+has plugins/rethread/rules/AGENTS.md "Two roles says neither role is named for an app" 'neither is ever called "Cowork" or "Claude Code"'
 # No shared rule, skill or page cites the glossary for a word it no longer defines.
 defined="$(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")"
 stale=""
 while IFS= read -r hit; do
   term="$(sed -nE 's/.*`GLOSSARY\.md` \*([^*]+)\*.*/\1/p' <<<"$hit")"
   grep -qxF -- "$term" <<<"$defined" || stale+="$hit"$'\n'
-done < <(git -C "$REPO" grep -noE '`GLOSSARY\.md` \*[^*]+\*' -- . ':!tests' ':!plugins/rethread/rules')
+done < <(git -C "$REPO" grep -noE '`GLOSSARY\.md` \*[^*]+\*' -- . ':!tests')
 if [ -z "$stale" ]; then pass "every \`GLOSSARY.md\` *Term* citation names a term it defines"
 else fail "every \`GLOSSARY.md\` *Term* citation names a term it defines" "$stale"; fi
 
 # --- every role reaches it ---------------------------------------------------------
 # Every Cowork project's Instructions line and CLAUDE.md both say to read
 # AGENTS.md first, so a pointer there reaches every role with no project edited.
-has AGENTS.md "AGENTS.md points at the glossary" "GLOSSARY.md"
-for f in README.md WIKI.md plugins/rethread/skills/converse/SKILL.md; do
+has plugins/rethread/rules/AGENTS.md "AGENTS.md points at the glossary" "GLOSSARY.md"
+for f in plugins/rethread/rules/README.md plugins/rethread/rules/WIKI.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f points at the glossary" "GLOSSARY.md"
 done
 
@@ -117,13 +117,13 @@ else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi
 # a letter is allowed; GLOSSARY.md names "note" only to avoid it.
 # Globs expand from the repository root, wherever the script was started.
 cd "$REPO" || exit 1
-files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md WIKI.md prompts/*.md templates/*.md plugins/rethread/skills/*/SKILL.md add-ons/*/skills/*/SKILL.md)
+files=(plugins/rethread/rules/AGENTS.md CLAUDE.md plugins/rethread/rules/README.md DEVELOPING.md plugins/rethread/rules/WIKI.md plugins/rethread/rules/prompts/*.md plugins/rethread/rules/templates/*.md plugins/rethread/skills/*/SKILL.md add-ons/*/skills/*/SKILL.md)
 hits="$(perl -ne 'print "$ARGV:$.: $_" if /(?<![-\w])notes?(?![-\w])/i; close ARGV if eof' "${files[@]}")"
 if [ -z "$hits" ]; then pass "no system instruction file says \"note\""
 else fail "no system instruction file says \"note\"" "$hits"; fi
 # A project's instructions may say "notes" in its plain sense, for things Cowork
 # makes in content/ ("roadmap notes"), but never for an entry or a raw file.
-files=(INTAKE.md)
+files=(plugins/rethread/rules/INTAKE.md)
 hits="$(perl -ne 'print "$ARGV:$.: $_" if /\b(raw|wiki|clean|typed|saved|archived)\s+notes?\b|\bnotes?\s+(in|into|from)\s+`?\/?(raw|wiki|archive)/i; close ARGV if eof' "${files[@]}")"
 if [ -z "$hits" ]; then pass "no project instruction file uses \"note\" for an entry or a raw file"
 else fail "no project instruction file uses \"note\" for an entry or a raw file" "$hits"; fi
@@ -178,7 +178,7 @@ else fail "the check leaves settled names and ordinary uses alone" "$hits"; fi
 # Every tracked file but the tests, the glossary included: what it says to avoid
 # is left out above. Not only Markdown: what a script prints is read by sessions too.
 files=()
-while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!tests' ':!plugins/rethread/rules')
+while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!tests')
 hits="$(session_names "${files[@]}")"
 if [ -z "$hits" ]; then pass "no instruction file names a session by an avoided phrase"
 else fail "no instruction file names a session by an avoided phrase" "$hits"; fi
@@ -220,8 +220,7 @@ else fail "the check finds each role named by its app" "found $found of $want"; 
 hits="$(role_by_app - <<<"$allowed")"
 if [ -z "$hits" ]; then pass "the check leaves what an app itself does alone"
 else fail "the check leaves what an app itself does alone" "$hits"; fi
-# What the plugin carries, the shared rules and its skills; the drift check in
-# tests/plugin-rules.sh keeps the rules byte for byte their masters.
+# What the plugin carries: the shared rules and its skills.
 carried=()
 while IFS= read -r f; do carried+=("$f"); done < <(git ls-files -- plugins/rethread/rules plugins/rethread/skills)
 hits="$(role_by_app "${carried[@]}")"
@@ -229,14 +228,14 @@ if [ -z "$hits" ]; then pass "no shared rule or carried skill names a role by it
 else fail "no shared rule or carried skill names a role by its app" "$hits"; fi
 # A Cowork session's host is the cloud or, in some desktop apps, the Mac (#24), so
 # nothing carried says it runs only in the cloud.
-hits="$(grep -nHE -- "Cowork session (runs|is) (only )?in (Anthropic's|the) cloud|It runs in Anthropic's cloud, whichever|A Cowork session has two shells|In Cowork a hook runs in the session's cloud" "${carried[@]/#/$REPO/}" "$REPO/AGENTS.md" "$REPO/GLOSSARY.md" "$REPO/plugins/rethread/hooks/README.md")"
+hits="$(grep -nHE -- "Cowork session (runs|is) (only )?in (Anthropic's|the) cloud|It runs in Anthropic's cloud, whichever|A Cowork session has two shells|In Cowork a hook runs in the session's cloud" "${carried[@]/#/$REPO/}" "$REPO/plugins/rethread/hooks/README.md")"
 if [ -z "$hits" ]; then pass "no shared rule or carried skill says a Cowork session runs only in the cloud"
 else fail "no shared rule or carried skill says a Cowork session runs only in the cloud" "$hits"; fi
 
 # --- only a decision goes into a decision: atom or under *Decisions* --------------
-has WIKI.md "an entry's decision: atom is only for a decision" 'A `decision:` atom is only for a `decided` claim that is a decision (*Tagging claims* above)'
-has WIKI.md "WIKI.md defines a decision" '**A decision** is a choice the owner made between options, with the reason for it.'
-for f in INTAKE.md plugins/rethread/skills/converse/SKILL.md; do
+has plugins/rethread/rules/WIKI.md "an entry's decision: atom is only for a decision" 'A `decision:` atom is only for a `decided` claim that is a decision (*Tagging claims* above)'
+has plugins/rethread/rules/WIKI.md "WIKI.md defines a decision" '**A decision** is a choice the owner made between options, with the reason for it.'
+for f in plugins/rethread/rules/INTAKE.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f takes what a decision is from WIKI.md" '(`WIKI.md` *Tagging claims*)'
 done
 
