@@ -75,8 +75,8 @@ under "$CV" "it asks at most one question a turn" "$L" "at most one question a t
 under "$CV" "close is the one place the owner approves what is kept" "$L" "the one place the owner is asked to approve what is kept"
 
 # --- no shared rule or plugin skill still asks along the way ---------------------------
-rules=(AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md INTAKE.md)
-while IFS= read -r f; do rules+=("$f"); done < <(git -C "$REPO" ls-files -- prompts templates "$SKILLS/*/SKILL.md")
+rules=(plugins/rethread/rules/AGENTS.md plugins/rethread/rules/GLOSSARY.md plugins/rethread/rules/README.md plugins/rethread/rules/WIKI.md plugins/rethread/rules/SOURCES.md plugins/rethread/rules/INTAKE.md)
+while IFS= read -r f; do rules+=("$f"); done < <(git -C "$REPO" ls-files -- plugins/rethread/rules/prompts plugins/rethread/rules/templates "$SKILLS/*/SKILL.md")
 for phrase in "ask once whether to save" "Ask them why they're saving it" "On their yes, keep it in \`OWNER.md\`" "with their OK, add it"; do
   hits=""
   for f in "${rules[@]}"; do grep -qiF -- "$phrase" "$REPO/$f" 2>/dev/null && hits="$hits $f"; done
@@ -93,15 +93,15 @@ else fail "no tracked file says the \`save\` skill" "$(cut -d: -f1,2 <<<"$stale"
 
 # --- AGENTS.md: one section for conversations, and looking things up is allowed --------
 for m in "$CV" "$SKILLS/close/SKILL.md"; do
-  under AGENTS.md "AGENTS.md *Conversations* names $m" "Conversations" "$m"
+  under plugins/rethread/rules/AGENTS.md "AGENTS.md *Conversations* names $m" "Conversations" "$m"
 done
 for gone in "## Saving" "## Discussing and closing" "## Examining"; do
-  if grep -qx -- "$gone" "$REPO/AGENTS.md"; then fail "AGENTS.md no longer has $gone" "still there"
+  if grep -qx -- "$gone" "$REPO/plugins/rethread/rules/AGENTS.md"; then fail "AGENTS.md no longer has $gone" "still there"
   else pass "AGENTS.md no longer has $gone"; fi
 done
-under AGENTS.md "Out of Scope still bars accounts, payments and auth" "Out of Scope" "Anything touching accounts, payments, or auth"
-under AGENTS.md "Out of Scope allows looking outside facts up" "Out of Scope" "Looking things up to answer a question that turns on outside facts is allowed"
-lacks AGENTS.md "Out of Scope no longer bars the web unless asked" "Web browsing unless the owner explicitly asks"
+under plugins/rethread/rules/AGENTS.md "Out of Scope still bars accounts, payments and auth" "Out of Scope" "Anything touching accounts, payments, or auth"
+under plugins/rethread/rules/AGENTS.md "Out of Scope allows looking outside facts up" "Out of Scope" "Looking things up to answer a question that turns on outside facts is allowed"
+lacks plugins/rethread/rules/AGENTS.md "Out of Scope no longer bars the web unless asked" "Web browsing unless the owner explicitly asks"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

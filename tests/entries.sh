@@ -20,16 +20,16 @@ section() { # section <file> <heading>: the lines under it, to the next heading 
   awk -v h="$2" -v l="$level " '$0==h{on=1;next} on&&index($0,l)==1&&substr($0,length(l)+1,1)!="#"{exit} on' "$REPO/$1"
 }
 
-AGENTS="$(section AGENTS.md '## Writing entries')"
+AGENTS="$(section plugins/rethread/rules/AGENTS.md '## Writing entries')"
 CLOSE=plugins/rethread/skills/close/SKILL.md
 SAVE=plugins/rethread/skills/converse/SKILL.md
 
 # --- the retired prompts, skill and commands are gone ------------------------------
-for f in prompts/translate.md prompts/distill.md plugins/rethread/rules/prompts/translate.md \
-         plugins/rethread/rules/prompts/distill.md .claude/skills/distill; do
+for f in plugins/rethread/rules/prompts/translate.md plugins/rethread/rules/prompts/distill.md \
+         .claude/skills/distill; do
   if [ -e "$REPO/$f" ]; then fail "$f is gone" "still there"; else pass "$f is gone"; fi
 done
-if [ -z "$(sed -n '/^## Filing$/p' "$REPO/AGENTS.md")" ]; then pass "AGENTS.md has no Filing section"
+if [ -z "$(sed -n '/^## Filing$/p' "$REPO/plugins/rethread/rules/AGENTS.md")" ]; then pass "AGENTS.md has no Filing section"
 else fail "AGENTS.md has no Filing section" "'## Filing' is still there"; fi
 if [ -n "$AGENTS" ]; then pass "AGENTS.md has a Writing entries section"
 else fail "AGENTS.md has a Writing entries section" "no '## Writing entries'"; fi
@@ -53,14 +53,14 @@ for cmd in translate distill; do
 done
 
 # --- no rule, prompt or skill describes filing, translating or distilling as a step --
-# Every file a session reads for how rethread runs: the shared rules and their plugin
-# copies, every skill, the maintainer's instructions, the hooks' README and the page
+# Every file a session reads for how rethread runs: the shared rules, every
+# skill, the maintainer's instructions, the hooks' README and the page
 # built from the rules. The script keeps its name, scripts/filing, for the lock and
 # backup; "distilled" names the older distilled sources in sources/; filing a ticket in
 # another repo is the owner's, not rethread's.
 read_by_sessions=()
 while IFS= read -r f; do read_by_sessions+=("$f"); done < <(git -C "$REPO" ls-files -- \
-  AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md INTAKE.md prompts templates plugins/rethread/rules \
+  plugins/rethread/rules \
   '*/SKILL.md' CLAUDE.md DEVELOPING.md .claude plugins/rethread/README.md \
   plugins/rethread/hooks/README.md ':!tests/')
 steps() {
@@ -127,14 +127,14 @@ says "the maintainer keeps one only on the owner's yes to its change" \
   "$(grep -F '**Keeping what you settle or learn:**' "$REPO/CLAUDE.md")" "only on their yes to the words shown"
 
 # --- every claim says where it came from and when (WIKI.md, *Tagging claims*) --------
-tagging="$(section WIKI.md '## Tagging claims')"
+tagging="$(section plugins/rethread/rules/WIKI.md '## Tagging claims')"
 for w in 'ends with exactly one tag' '*(decided YYYY-MM-DD)*' '*(per <who, in what>, said YYYY-MM-DD)*' \
          '`captured YYYY-MM-DD` takes the place of `said YYYY-MM-DD`' 'written as two claims' \
          'The `per` claim stays as it is' "never their position or their decision"; do
   says "WIKI.md's tags say: $w" "$tagging" "$w"
 done
-says "older entries stay, and no new claim uses their forms" "$(section WIKI.md '## Older entries')" "no new claim is written in them"
-answer="$(grep -F '**Answer questions**' "$REPO/AGENTS.md")"
+says "older entries stay, and no new claim uses their forms" "$(section plugins/rethread/rules/WIKI.md '## Older entries')" "no new claim is written in them"
+answer="$(grep -F '**Answer questions**' "$REPO/plugins/rethread/rules/AGENTS.md")"
 case "$answer" in *'tagged `decided` is the owner'*'tagged `per` is someone else'*'never as their position'*)
   pass "answering tells a decided claim from a source's" ;;
   *) fail "answering tells a decided claim from a source's" "not in AGENTS.md's Answer questions line" ;; esac
@@ -144,19 +144,19 @@ says "converse keeps a source where it is saved" "$(section "$SAVE" '## Sources'
 
 # --- the terms ---------------------------------------------------------------------
 for term in "**Entry**:" "**Source**:"; do
-  if grep -qF -- "$term" "$REPO/GLOSSARY.md"; then pass "GLOSSARY.md defines ${term%:}"
+  if grep -qF -- "$term" "$REPO/plugins/rethread/rules/GLOSSARY.md"; then pass "GLOSSARY.md defines ${term%:}"
   else fail "GLOSSARY.md defines ${term%:}" "not in GLOSSARY.md"; fi
 done
 # None of these is a kind of thing or a step any more (#56): the entry says what to
 # avoid saying for each.
 for term in "**Filing**:" "**Distilling**:" "**Conclusion**:" "**Learning**:" "**Lesson**:" "**Proposed change**:"; do
-  if grep -qF -- "$term" "$REPO/GLOSSARY.md"; then fail "GLOSSARY.md no longer defines ${term%:}" "still there"
+  if grep -qF -- "$term" "$REPO/plugins/rethread/rules/GLOSSARY.md"; then fail "GLOSSARY.md no longer defines ${term%:}" "still there"
   else pass "GLOSSARY.md no longer defines ${term%:}"; fi
 done
-if section README.md '## What raw holds' | grep -qF "GLOSSARY.md"; then
+if section plugins/rethread/rules/README.md '## What raw holds' | grep -qF "GLOSSARY.md"; then
   pass "README's What raw holds points at the glossary"
 else fail "README's What raw holds points at the glossary" "no GLOSSARY.md under '## What raw holds'"; fi
-raw_notes="$(git -C "$REPO" grep -niE 'raw notes?([^a-z]|$)' -- AGENTS.md README.md CLAUDE.md WIKI.md prompts templates projects)"
+raw_notes="$(git -C "$REPO" grep -niE 'raw notes?([^a-z]|$)' -- plugins/rethread/rules README.md CLAUDE.md projects)"
 if [ -z "$raw_notes" ]; then pass "no instruction calls a file in raw/ a raw note"
 else fail "no instruction calls a file in raw/ a raw note" "$raw_notes"; fi
 

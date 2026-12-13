@@ -37,7 +37,7 @@ check_dir() {
 }
 
 # --- the rule is stated, in the settled words ----------------------------------
-agents="$(<"$REPO/AGENTS.md")"
+agents="$(<"$REPO/plugins/rethread/rules/AGENTS.md")"
 if [[ "$agents" == *"raw/ holds sources."* ]]; then pass "AGENTS.md states the rule"
 else fail "AGENTS.md states the rule" "settled wording not found"; fi
 
@@ -64,7 +64,7 @@ for term in "content: none" "Content not kept: " "completes:"; do
   has "$SAVE" "capture says when to write $term" "$term"
 done
 for term in "content: none" "completes:"; do
-  has SOURCES.md "finding a saved source reads $term" "$term"
+  has plugins/rethread/rules/SOURCES.md "finding a saved source reads $term" "$term"
 done
 
 # A file that completes an archived source is well-formed, whether the archive
@@ -85,7 +85,7 @@ else fail "a file may complete a source archived under another name" "$out"; fi
 
 # --- a saved source can be found, distilled or not (#60) -------------------------
 # Runs the searches SOURCES.md gives, as written but for the placeholders.
-searches="$(awk '/^## Finding a saved source/{on=1;next} on&&/^## /{exit} on&&/^```sh$/{c=1;next} on&&/^```$/{c=0} on&&c' "$REPO/SOURCES.md" 2>/dev/null)"
+searches="$(awk '/^## Finding a saved source/{on=1;next} on&&/^## /{exit} on&&/^```sh$/{c=1;next} on&&/^```$/{c=0} on&&c' "$REPO/plugins/rethread/rules/SOURCES.md" 2>/dev/null)"
 map="$(grep -F '(title|why' <<<"$searches")"; words="$(grep -F '<words>' <<<"$searches")"; rest="$(grep -F '<saved file>' <<<"$searches")"
 found() { (cd "$TMP" && bash -c "$1" 2>/dev/null); }
 rm -rf "$TMP/raw" "$TMP/archive"; mkdir -p "$TMP/raw" "$TMP/archive"

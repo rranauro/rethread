@@ -35,7 +35,7 @@ if names != {"Read", "Glob", "Grep", "mcp__workspace__bash"}:
     bad("it hooks Read, Glob, Grep and the shell of a Mac-hosted Cowork session", sorted(names))
 
 # --- the current line, from step 4 -------------------------------------------------
-text = (repo / "prompts/adding-a-project.md").read_text()
+text = (repo / "plugins/rethread/rules/prompts/adding-a-project.md").read_text()
 after = text.split("**Instructions:**", 1)[1]
 line = next(l.strip()[2:] for l in after.splitlines() if l.strip().startswith("> "))
 version = json.loads((root / ".claude-plugin/plugin.json").read_text())["version"]

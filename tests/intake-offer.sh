@@ -10,7 +10,7 @@ fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
-intake=INTAKE.md
+intake=plugins/rethread/rules/INTAKE.md
 heading="## Ending a chat"
 
 # The offer section of Intake's instructions, heading to next heading.
@@ -44,14 +44,14 @@ says "a next step left in Intake goes to Intake's next/" "left in Intake, it goe
 says "a next step for another project goes to its next/, as AGENTS.md says" "to that project's \`next/\`, as \`AGENTS.md\` *Next steps* says"
 
 # --- what is worth keeping waits for the answer too (#7) -------------------------
-for f in "AGENTS.md|Only an Intake chat waits, for the owner's answer to its closing offer" \
+for f in "plugins/rethread/rules/AGENTS.md|Only an Intake chat waits, for the owner's answer to its closing offer" \
          "$intake|waits for the owner's answer to the closing offer"; do
   if grep -qF -- "${f#*|}" "$REPO/${f%%|*}"; then pass "${f%%|*} says an Intake chat waits for the answer"
   else fail "${f%%|*} says an Intake chat waits for the answer" "not found: ${f#*|}"; fi
 done
 
 # --- chats inside a project are not asked ---------------------------------------
-for f in "$REPO/templates/project-INSTRUCTIONS.md" "$REPO/AGENTS.md"; do
+for f in "$REPO/plugins/rethread/rules/templates/project-INSTRUCTIONS.md" "$REPO/plugins/rethread/rules/AGENTS.md"; do
   rel="${f#$REPO/}"
   if grep -qiF -e "$heading" -e "leave it in Intake" "$f"; then
     fail "$rel doesn't make the Intake offer" "only $intake may"

@@ -36,7 +36,7 @@ for s in converse close; do
     *) fail "$s's description keeps it to sessions of the rethread folder" "$(description "$s")" ;;
   esac
   under "$SKILLS/$s/SKILL.md" "$s does nothing outside the rethread folder" "Where this applies" "Anywhere else"
-  under AGENTS.md "AGENTS.md sends a session without $s to its master" "Conversations" "$SKILLS/$s/SKILL.md"
+  under plugins/rethread/rules/AGENTS.md "AGENTS.md sends a session without $s to its master" "Conversations" "$SKILLS/$s/SKILL.md"
 done
 
 # --- converse: the wiki as background, and nothing asked to be kept --------------------------
@@ -77,7 +77,7 @@ under "$C" "neither file is overwritten" "$R" "Never overwrite either file"
 under "$C" "it writes with noclobber" "$R" "set -o noclobber"
 under "$C" "the Cowork side is left for later" "$R" "has no Cowork project yet"
 # Its purpose, written into INSTRUCTIONS.md, copies no rule every project shares, as tests/projects.sh checks.
-copied="$(python3 -I - "$REPO/$C" "$REPO/AGENTS.md" <<'PY'
+copied="$(python3 -I - "$REPO/$C" "$REPO/plugins/rethread/rules/AGENTS.md" <<'PY'
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 m = re.search(r'\*What this project is for\*, in `INSTRUCTIONS.md`.*?: "([^"]+)"', text)
@@ -123,7 +123,7 @@ under "$C" "writing at close asks no second yes" "Keeping it" "don't ask again"
 for cmd in 'scripts/filing lock' 'scripts/filing backup' 'scripts/filing unlock' 'scripts/archive-file'; do
   lacks "$C" "close has no second copy of the step $cmd" "$cmd"
 done
-lacks AGENTS.md "the curator no longer sends every source to a Code session" "When a source is waiting, tell"
+lacks plugins/rethread/rules/AGENTS.md "the curator no longer sends every source to a Code session" "When a source is waiting, tell"
 
 # --- converse doesn't ask about each thing as it comes up ---------------------------
 S=$SKILLS/converse/SKILL.md

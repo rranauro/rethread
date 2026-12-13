@@ -136,19 +136,19 @@ PY
 
 # --- every real project declares ------------------------------------------------
 if [ -n "$PROJECTS" ]; then
-  out="$(check_dir "$PROJECTS" "$REPO" "$REPO/AGENTS.md" "$REPO/INTAKE.md")"
+  out="$(check_dir "$PROJECTS" "$REPO" "$REPO/plugins/rethread/rules/AGENTS.md" "$REPO/plugins/rethread/rules/INTAKE.md")"
   if [ -z "$out" ]; then pass "every folder in $PROJECTS declares its Cowork project"
   else fail "every folder in $PROJECTS declares its Cowork project" "$out"; fi
 else
   # Intake's folder, empty, as bin/brain setup makes it: its declaration is INTAKE.md.
   mkdir -p "$T/intake-only/intake"
-  out="$(check_dir "$T/intake-only" "$REPO" "$REPO/AGENTS.md" "$REPO/INTAKE.md")"
+  out="$(check_dir "$T/intake-only" "$REPO" "$REPO/plugins/rethread/rules/AGENTS.md" "$REPO/plugins/rethread/rules/INTAKE.md")"
   if [ -z "$out" ]; then pass "INTAKE.md declares Intake's Cowork project"
   else fail "INTAKE.md declares Intake's Cowork project" "$out"; fi
   rm -rf "$T/intake-only"
 fi
 if [ -n "$BRAIN_PROJECTS" ]; then
-  out="$(check_dir "$BRAIN_PROJECTS" "$REPO" "$REPO/AGENTS.md" "$REPO/plugins/rethread/rules/INTAKE.md")"
+  out="$(check_dir "$BRAIN_PROJECTS" "$REPO" "$REPO/plugins/rethread/rules/AGENTS.md" "$REPO/plugins/rethread/rules/INTAKE.md")"
   if [ -z "$out" ]; then pass "every folder in the rethread folder's projects/ declares its Cowork project"
   else fail "every folder in the rethread folder's projects/ declares its Cowork project" "$out"; fi
 fi
@@ -156,7 +156,7 @@ fi
 # --- what they share, stated once -------------------------------------------------
 # The line pasted into each Cowork project reads AGENTS.md, so a rule there reaches
 # every project with nothing in the project to say so.
-section() { awk -v h="## $1" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/AGENTS.md"; }
+section() { awk -v h="## $1" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/plugins/rethread/rules/AGENTS.md"; }
 cowork="$(section "For the curator")"
 shared() { # shared <label> <fixed string>
   if grep -qF -- "$2" <<<"$cowork"; then pass "AGENTS.md says it for every project: $1"
@@ -175,14 +175,14 @@ shared "write the README when something is settled" "as soon as a session settle
 shared "decisions are dated, with the reason" "Decisions go under *Decisions*, dated, with the reason"
 shared "the wiki changes only by writing entries" "The wiki changes only by *Writing entries*"
 shared "a source stays where it was saved" "stays where it was saved, as the owner gave it: nothing moves, edits or cuts it down"
-folders="$(grep -A 2 -F "Every project has these two" "$REPO/prompts/adding-a-project.md")"
+folders="$(grep -A 2 -F "Every project has these two" "$REPO/plugins/rethread/rules/prompts/adding-a-project.md")"
 for f in "1. Your rethread folder's \`projects/<name>\`" "2. Your rethread folder itself"; do
   if grep -qF -- "$f" <<<"$folders"; then pass "the recipe gives every project: $f"
   else fail "the recipe gives every project: $f" "not under 'Every project has these two'"; fi
 done
 
 # --- the template holds only what a project may say -------------------------------
-template="$REPO/templates/project-INSTRUCTIONS.md"
+template="$REPO/plugins/rethread/rules/templates/project-INSTRUCTIONS.md"
 got="$(python3 -I - "$template" "$REPO/plugins/rethread/scripts" <<'PY'
 import sys
 sys.path.insert(0, sys.argv[2])
@@ -198,13 +198,13 @@ want="name description account_memory mounts connectors skills
 if [ "$got" = "$want" ]; then pass "the template declares what its own project needs and where the rules are, and nothing shared"
 else fail "the template declares what its own project needs and where the rules are, and nothing shared" "$got"; fi
 mkdir "$T/new"; sed 's/<on or off>/off/' "$template" > "$T/new/INSTRUCTIONS.md"
-out="$(check_dir "$T" "$REPO" "$REPO/AGENTS.md")"
+out="$(check_dir "$T" "$REPO" "$REPO/plugins/rethread/rules/AGENTS.md")"
 if [ -z "$out" ]; then pass "a project made from the template passes"
 else fail "a project made from the template passes" "$out"; fi
 # One made from the template before #27, which sent a session to a cloud host's path for the rules (#39).
 mkdir "$T/old"; mv "$T/new" "$T/old/new"
 printf '\nThe rules are at /mnt/skills/plugin-files/rethread/rules/AGENTS.md.\n' >> "$T/old/new/INSTRUCTIONS.md"
-out="$(check_dir "$T/old" "$REPO" "$REPO/AGENTS.md")"
+out="$(check_dir "$T/old" "$REPO" "$REPO/plugins/rethread/rules/AGENTS.md")"
 if grep -q "^new: names /mnt/skills/, a place for the shared rules the plugin no longer uses" <<<"$out"; then
   pass "a project whose instructions name the cloud host's place for the rules is reported"
 else fail "a project whose instructions name the cloud host's place for the rules is reported" "${out:-the check found nothing}"; fi

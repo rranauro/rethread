@@ -23,7 +23,7 @@ fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 
 
 # --- the principle is stated, in the settled words -----------------------------
-if grep -qF "Wiki = background for the curator. Every claim is dated." "$REPO/README.md"; then
+if grep -qF "Wiki = background for the curator. Every claim is dated." "$REPO/plugins/rethread/rules/README.md"; then
   pass "README states the principle"
 else fail "README states the principle" "settled wording not found"; fi
 
@@ -32,7 +32,7 @@ else fail "README states the principle" "settled wording not found"; fi
 # *Frontmatter* bullets, so the definition and the check can't drift apart.
 # Everything that writes or reads entries points at WIKI.md, and wording only
 # the definition should hold appears in no other tracked file.
-DEF="$REPO/WIKI.md"
+DEF="$REPO/plugins/rethread/rules/WIKI.md"
 if [ -f "$DEF" ]; then pass "WIKI.md exists"; else fail "WIKI.md exists" "missing"; DEF=/dev/null; fi
 KEYS="$(sed -n '/^## Frontmatter/,/^## /p' "$DEF" | grep -E '^- \*\*`' | grep -oE '`[a-z_]+`' | tr -d '`' | sort -u | xargs)"
 KINDS="$(sed -n '/^## Frontmatter/,/^## /p' "$DEF" | grep -oE '^  - `[a-z]+` ' | tr -d '` -' | xargs)"
@@ -50,7 +50,7 @@ if [ "$(sed -n 1p <<<"$defn" | tr ' ' '\n' | sort | xargs)" = "$KEYS" ] &&
   pass "scripts/check-wiki checks the keys and atom kinds WIKI.md defines"
 else fail "scripts/check-wiki checks the keys and atom kinds WIKI.md defines" "WIKI.md: $KEYS / $KINDS
      check-wiki: $(echo $defn)"; fi
-for f in AGENTS.md README.md plugins/rethread/skills/close/SKILL.md plugins/rethread/skills/converse/SKILL.md; do
+for f in plugins/rethread/rules/AGENTS.md plugins/rethread/rules/README.md plugins/rethread/skills/close/SKILL.md plugins/rethread/skills/converse/SKILL.md; do
   if grep -qF "WIKI.md" "$REPO/$f"; then pass "$f points at WIKI.md"
   else fail "$f points at WIKI.md" "no mention of WIKI.md"; fi
 done
@@ -59,7 +59,7 @@ for phrase in "All claims as of" "As of YYYY-MM-DD" "kind: text (YYYY-MM-DD)" \
               "redacted credential" "*(decided YYYY-MM-DD)*" "*(per <who, in what>, said YYYY-MM-DD)*" \
               "> **Learned, not settled:**" "> **Learned, settled YYYY-MM-DD:**" "Owner: <what they settled"; do
   if ! grep -qiF -- "$phrase" "$DEF"; then fail "WIKI.md says: $phrase" "not in WIKI.md"; continue; fi
-  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- . ':!WIKI.md' ':!plugins/rethread/rules' ':!tests/wiki.sh' ':!plugins/rethread/scripts/check-wiki' ':!tests/fixtures/learned' ':!tests/fixtures/tags' ':!tests/entries.sh')"
+  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- . ':!plugins/rethread/rules/WIKI.md' ':!tests/wiki.sh' ':!plugins/rethread/scripts/check-wiki' ':!tests/fixtures/learned' ':!tests/fixtures/tags' ':!tests/entries.sh')"
   if [ -z "$elsewhere" ]; then pass "only WIKI.md says: $phrase"
   else fail "only WIKI.md says: $phrase" "also in: $(echo $elsewhere)"; fi
 done

@@ -33,24 +33,24 @@ if [ $# -ge 1 ]; then
 fi
 
 # --- a source stays where it was saved, and no distilled file is made -----------
-terms="$(sed -n '/^## What raw holds/,/^## /p' "$REPO/README.md")"
+terms="$(sed -n '/^## What raw holds/,/^## /p' "$REPO/plugins/rethread/rules/README.md")"
 if [[ "$terms" == *'A source stays where it was saved.'* ]]; then pass "README keeps a source where it was saved"
 else fail "README keeps a source where it was saved" "not under '## What raw holds' in README.md"; fi
 if [[ "$terms" == *'`captured:`'* ]]; then pass "README keeps a source with the day it was saved"
 else fail "README keeps a source with the day it was saved" "no captured: under '## What raw holds' in README.md"; fi
-has SOURCES.md "SOURCES.md says no distilled file is made" "No separate distilled file is made."
-has SOURCES.md "SOURCES.md says nothing writes a distilled source now" "Nothing writes one now"
-has SOURCES.md "SOURCES.md defines a distilled source" '`sources/` holds distilled sources, made before 2026-12-12: each is one source cut down around the owner'"'"'s reason for saving it, never an entry'
-if [ -f "$REPO/SOURCES.md" ]; then pass "SOURCES.md exists"; else fail "SOURCES.md exists" "missing"; fi
-for f in AGENTS.md README.md plugins/rethread/skills/converse/SKILL.md; do
+has plugins/rethread/rules/SOURCES.md "SOURCES.md says no distilled file is made" "No separate distilled file is made."
+has plugins/rethread/rules/SOURCES.md "SOURCES.md says nothing writes a distilled source now" "Nothing writes one now"
+has plugins/rethread/rules/SOURCES.md "SOURCES.md defines a distilled source" '`sources/` holds distilled sources, made before 2026-12-12: each is one source cut down around the owner'"'"'s reason for saving it, never an entry'
+if [ -f "$REPO/plugins/rethread/rules/SOURCES.md" ]; then pass "SOURCES.md exists"; else fail "SOURCES.md exists" "missing"; fi
+for f in plugins/rethread/rules/AGENTS.md plugins/rethread/rules/README.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f points at SOURCES.md" 'SOURCES.md'
 done
-for f in prompts/distill.md plugins/rethread/rules/prompts/distill.md .claude/skills/distill/SKILL.md; do
+for f in plugins/rethread/rules/prompts/distill.md .claude/skills/distill/SKILL.md; do
   if [ -e "$REPO/$f" ]; then fail "$f is gone" "still there"; else pass "$f is gone"; fi
 done
 
 # --- the readers of sources/ ------------------------------------------------------
-answer="$(grep -F '**Answer questions**' "$REPO/AGENTS.md")"
+answer="$(grep -F '**Answer questions**' "$REPO/plugins/rethread/rules/AGENTS.md")"
 if [[ "$answer" == *'/sources'* ]]; then pass "answering questions reads the older sources/"
 else fail "answering questions reads the older sources/" "not in AGENTS.md's Answer questions line"; fi
 if [[ "$answer" == *'Finding a saved source'* ]]; then pass "answering questions finds saved sources"
