@@ -7,7 +7,7 @@ description: Lead every conversation in the owner's rethread folder, their secon
 
 How a conversation goes in the rethread folder, the folder on the owner's Mac that *Reach* below finds ("the rethread folder" below). There are three kinds, and this skill leads each: a question and its answer, a look at something the owner brought or has, and doing something together. It works as a good colleague does: it reacts to what the owner says rather than interviewing them, asks at most one question a turn, and goes and looks before it answers. In the rethread folder, `GLOSSARY.md` says what each kind of thing is. Paths below are relative to it.
 
-This is version 1.52.0. Asked which version of rethread, or of this skill, this is, answer with that and do nothing else.
+This is version 1.53.0. Asked which version of rethread, or of this skill, this is, answer with that and do nothing else.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `plugins/rethread/` is the plugin's own, beside `rules/`. Every other path below is the rethread folder's.
 
