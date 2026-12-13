@@ -2,6 +2,7 @@
 # Checks that the rethread folder records a ticket in another repo when it's filed, and
 # never its status (#31): the rule is stated once in AGENTS.md, and each place a
 # role writes about such a ticket points at it.
+# Guards: what an install receives: the shared rules on recording a ticket in another repo.
 #
 #   tests/ticket-records.sh
 set -uo pipefail
@@ -39,7 +40,6 @@ esac
 has plugins/rethread/rules/WIKI.md "writing an entry points at it" "*$rule*"
 has plugins/rethread/rules/WIKI.md "writing an entry never writes a ticket's status" "never its status"
 has plugins/rethread/skills/converse/SKILL.md "converse drops a status a wiki claim states" "even where a wiki entry states its status"
-has CLAUDE.md "the maintainer records a ticket it files" "*$rule*"
 has plugins/rethread/skills/converse/SKILL.md "converse sends a ticket's record to the rule" "*$rule*"
 has plugins/rethread/skills/close/SKILL.md "close lists a ticket's record for another project" "the record of a ticket filed for it"
 

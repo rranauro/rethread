@@ -2,6 +2,7 @@
 # Checks the README at the top of the rethread plugin's folder, the owner's (#25;
 # DEVELOPING.md *The plugin*, *Its own README*). tests/what-ships.sh checks it
 # names no owner, project or home folder, as it checks every file there.
+# Guards: what an install receives: the rethread plugin's own README.
 #
 #   tests/plugin-readme.sh
 set -uo pipefail
@@ -57,7 +58,7 @@ case "$shared" in *'`plugins/rethread/README.md` *Setting it up*'*) pass "the sh
   *) fail "the shared README's Setting up points here" "no \`plugins/rethread/README.md\` *Setting it up* in $P/rules/README.md";; esac
 # Each workaround for how the app behaves is stated in one file, the one named.
 once() { # once <label> <file> <fixed string>
-  local found; found="$(git -C "$REPO" grep -lF -- "$3" -- plugins DEVELOPING.md 2>/dev/null)"
+  local found; found="$(git -C "$REPO" grep -lF -- "$3" -- plugins .claude-plugin 2>/dev/null)"
   if [ "$found" = "$2" ]; then pass "$1 is stated once, in $2"
   else fail "$1 is stated once, in $2" "found in: $(tr '\n' ' ' <<<"$found")"; fi
 }

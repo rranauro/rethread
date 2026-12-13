@@ -5,6 +5,7 @@
 # earlier line names, is refused with a reason that says the plugin is installed
 # and gives the owner the current line to paste. Every other call, and every other
 # session, is let through, saying nothing.
+# Guards: what an install receives: the rethread plugin's Instructions-line hook.
 #
 #   tests/instructions-line.sh
 set -uo pipefail

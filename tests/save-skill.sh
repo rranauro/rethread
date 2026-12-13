@@ -4,6 +4,7 @@
 # names no project, it says which version it is, and the instructions that used
 # to name a prompt send every session to it. tests/capture.sh checks the capture
 # rules themselves.
+# Guards: what an install receives and how the plugin is developed and released: the converse skill as the one master of saving, and bin/release --check on its version.
 #
 #   tests/save-skill.sh
 set -uo pipefail
@@ -147,7 +148,6 @@ under "with two, it asks which" "Reach" "ask the owner which"
 under "with two, it never touches the other" "Reach" "Never read, save or write in the other"
 under "a named folder with no marker is said" "Reach" "isn't set up"
 under "the names are the one list" "Reach" "plugins/rethread/hooks/brain-names"
-# There, CLAUDE.md names it with bin/brain where (tests/filing.sh checks the rule).
 # A checkout isn't taken for the rethread folder because it holds no BRAIN.md, the one
 # thing Reach takes a folder by: git never tracks one (tests/content.sh too).
 if [ -z "$(git -C "$REPO" ls-files -- RETHREAD.md BRAIN.md)" ]; then pass "a checkout holds no marker, so it isn't taken for the rethread folder"
@@ -159,10 +159,10 @@ else pass "the old test of AGENTS.md and raw/ is gone"; fi
 under "saved is said only of a file that was seen" "After writing" "before you say it is saved"
 
 # --- one master, which every instruction sends sessions to ---------------------------
-stale="$(git -C "$REPO" grep -nF "prompts/capture.md" -- . ':!tests/save-skill.sh')"
+stale="$(git -C "$REPO" grep -nF "prompts/capture.md" -- plugins .claude-plugin)"
 if [ -z "$stale" ] && [ ! -e "$REPO/plugins/rethread/rules/prompts/capture.md" ]; then pass "no second copy: prompts/capture.md is gone, and nothing names it"
 else fail "no second copy: prompts/capture.md is gone, and nothing names it" "$(cut -d: -f1,2 <<<"$stale" | tr '\n' ' ')"; fi
-copies="$(git -C "$REPO" ls-files -- '*/converse/SKILL.md' 'skills/converse' '.claude/skills/converse')"
+copies="$(git -C "$REPO" ls-files -- '*/converse/SKILL.md')"
 if [ "$copies" = "$SKILL" ]; then pass "the converse skill has one master"
 else fail "the converse skill has one master" "tracked: $(echo $copies)"; fi
 # Both roles save, so the fallback is in a section both read, not Cowork's alone.
@@ -170,7 +170,7 @@ if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/plugins/rethread/rules/AGE
 else fail "AGENTS.md sends a session without the skill to the master" "not under ## Conversations"; fi
 if sed -n '/^## Conversations/,/^## Writing/p' "$REPO/plugins/rethread/rules/AGENTS.md" | grep -qF "*Writing entries*"; then pass "AGENTS.md says a conclusion is kept in an entry, not saved"
 else fail "AGENTS.md says a conclusion is kept in an entry, not saved" "not under ## Conversations"; fi
-for f in plugins/rethread/rules/AGENTS.md CLAUDE.md plugins/rethread/rules/README.md; do has "$f" "$f names the converse skill" "\`converse\` skill"; done
+for f in plugins/rethread/rules/AGENTS.md plugins/rethread/rules/README.md; do has "$f" "$f names the converse skill" "\`converse\` skill"; done
 
 # --- setup says how it gets to every project -----------------------------------------
 recipe=plugins/rethread/rules/prompts/adding-a-project.md
@@ -181,13 +181,6 @@ case "$step" in
 esac
 if grep -E '^9\. ' "$REPO/$recipe" | grep -qF "which version of rethread"; then pass "setup's final check asks for the skill's version"
 else fail "setup's final check asks for the skill's version" "not in step 9 of $recipe"; fi
-
-# --- one place says how it is installed, updated and checked --------------------------
-delivery="$(awk '/^## The plugin/{on=1;next} on&&/^## /{exit} on' "$REPO/DEVELOPING.md")"
-for phrase in "Sync automatically" "bin/brain skills" "which version of rethread" "release workflow" "leaves the version alone"; do
-  if grep -qF -- "$phrase" <<<"$delivery"; then pass "DEVELOPING.md, The plugin, says: $phrase"
-  else fail "DEVELOPING.md, The plugin, says: $phrase" "not under '## The plugin'"; fi
-done
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

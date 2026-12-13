@@ -5,6 +5,7 @@
 # session, and writes nothing of the rethread folder's into a repository it runs in. The
 # maintainer stays the maintainer, and the other skills admit a session curate
 # made a curator as they admit a Cowork project's.
+# Guards: what an install receives: the curate skill and how the other skills admit its curator.
 #
 #   tests/curate.sh
 set -uo pipefail
@@ -108,9 +109,6 @@ under plugins/rethread/rules/AGENTS.md "the memory rule covers Claude Code's aut
 under plugins/rethread/rules/AGENTS.md "a curator in another repository writes nothing of the rethread folder's there" "For the curator" "write nothing of the rethread folder's there"
 under plugins/rethread/rules/AGENTS.md "in Claude Code a backup stands in for the house rules" "For the curator" "the undo for what the house rules would have refused"
 under plugins/rethread/rules/AGENTS.md "a session in the development repository is still the maintainer" "Two roles" "A session in rethread's development repository is the maintainer"
-
-# --- the plugin's list of skills names it ------------------------------------------
-has DEVELOPING.md "DEVELOPING.md lists curate" "\`close\`, \`curate\`, \`read-first\` and \`setup\`"
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

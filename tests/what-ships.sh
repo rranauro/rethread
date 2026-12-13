@@ -4,6 +4,7 @@
 # (#161), with bin/leaks.py. Its names are the Actions secret BRAIN_NAMES in CI,
 # the rethread folder's in a worktree; with neither it checks home folders only and
 # says so. bin/release refuses a release by the same check (tests/release.sh).
+# Guards: how the plugin is developed and released: bin/leaks.py on what the plugins ship.
 #
 #   tests/what-ships.sh
 set -uo pipefail

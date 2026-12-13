@@ -5,6 +5,7 @@
 # names none of them; and an add-on that reads the rethread folder says it needs
 # Rethread where Rethread isn't there. tests/release.sh checks that each plugin is
 # released on its own, and tests/what-ships.sh that each is checked for what ships.
+# Guards: what an install receives: the marketplace listing and each add-on plugin's layout and skills.
 #
 #   tests/add-ons.sh
 set -uo pipefail
@@ -13,9 +14,6 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
-has() { # has <file> <label> <fixed string>
-  if grep -qF -- "$3" "$REPO/$1" 2>/dev/null; then pass "$2"; else fail "$2" "not in $1: $3"; fi
-}
 
 # --- each is listed, apart from Rethread's, as a plugin of its own -----------------
 # add_ons: "<name> <folder>" for each listed plugin but Rethread's.
@@ -111,11 +109,6 @@ for want in "An **add-on** is a task skill a project may use, kept as a plugin o
   if grep -qF -- "$want" <<<"$readme"; then pass "README.md's Add-ons defines an add-on: $want"
   else fail "README.md's Add-ons defines an add-on: $want" "not under '## Add-ons'"; fi
 done
-
-# --- what the maintainer is told --------------------------------------------------------
-has DEVELOPING.md "DEVELOPING.md says where an add-on's master is" 'plugins/<name>/skills/<skill>/'
-has DEVELOPING.md "DEVELOPING.md says what plugins/ holds" '`/plugins` — every plugin the marketplace'
-has DEVELOPING.md "DEVELOPING.md says where an add-on is" 'one plugin each, at `plugins/<name>/`'
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

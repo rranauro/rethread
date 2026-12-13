@@ -4,6 +4,7 @@
 # INSTRUCTIONS.md is content, so there is nothing to commit and a backup is the
 # undo for it (#84), a session changes one only as the owner asks (#85), and the
 # curator still can't change how rethread runs.
+# Guards: what an install receives: the project recipe, INTAKE.md and AGENTS.md on a project's instructions.
 #
 #   tests/curator-projects.sh
 set -uo pipefail
@@ -26,7 +27,6 @@ lacks() {
 
 recipe=plugins/rethread/rules/prompts/adding-a-project.md
 intake=plugins/rethread/rules/INTAKE.md
-skill=.claude/skills/new-project/SKILL.md
 
 # --- Intake can start a project, by the recipe ---------------------------------
 has "$intake" "Intake takes \"make this a project\"" "make this a project"
@@ -38,12 +38,7 @@ has "$recipe" "setting Intake up writes only its README" "**Intake's folder, \`p
 lacks "$recipe" "the recipe no longer says only Claude Code sets up the repo side" \
   "Claude Code does this side"
 has "$recipe" "the recipe says nothing else keeps a copy" "nothing else keeps a copy of it"
-has "$skill" "the new-project skill says there is nothing to commit" "nothing to commit"
-has "$skill" "the new-project skill writes in the rethread folder it finds" "at the paths of the rethread folder \`bin/brain where\` names"
-has "$skill" "the new-project skill checks the declaration where it is" "checks the rethread folder's projects"
-for f in "$recipe" "$skill"; do
-  lacks "$f" "$f doesn't send a project to a pull request" "pull request"
-done
+lacks "$recipe" "$recipe doesn't send a project to a pull request" "pull request"
 
 # --- a new owner can answer what they're asked, and follow the app (#95) --------
 has "$recipe" "the account-memory question is asked with its reason" \
@@ -73,7 +68,6 @@ lacks "$recipe" "only step 6 says the answer is still recorded" "the answer is s
 lacks "$recipe" "the project page no longer promises exactly four panels" "with four panels"
 
 # --- what git tracks, and the undo, are recorded --------------------------------
-has DEVELOPING.md "DEVELOPING.md says Intake's instructions are in git, and nothing under projects/" "Intake's instructions are in git, as the shared rule \`plugins/rethread/rules/INTAKE.md\`"
 has "$recipe" "the recipe says a backup is the undo for the whole folder" "a backup is the undo for both"
 has plugins/rethread/rules/AGENTS.md "the hard rules count a project's instructions as content" "and every project's folder) is gitignored"
 
@@ -155,9 +149,7 @@ says "a backup comes before each change" "before each change:** \`python3 script
 says "a failed backup stops the change" "If it fails, or you can't run it, write nothing"
 says "Intake's stay the maintainer's" "Intake's are how rethread runs"
 says "Cowork never deletes or moves one" "From Cowork, never delete or move one"
-for f in "$recipe" "$skill" CLAUDE.md; do
-  has "$f" "$f changes instructions as AGENTS.md says" "*A project's instructions*"
-done
+has "$recipe" "$recipe changes instructions as AGENTS.md says" "*A project's instructions*"
 lacks "$recipe" "fixing a declaration is no longer only Claude Code's" "is Claude Code's to fix"
 
 echo

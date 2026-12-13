@@ -3,6 +3,7 @@
 # (DEVELOPING.md, Skills). It builds a throwaway brain with two skills homed in a
 # project's content/, one carried by the plugin, and one maintained elsewhere,
 # then installs copies of them and checks what the report says about each.
+# Guards: how the plugin is developed and released: bin/brain skills, the skill drift report.
 #
 #   tests/skills.sh
 set -uo pipefail

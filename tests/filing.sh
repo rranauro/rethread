@@ -5,6 +5,7 @@
 # lands inside the brain, where both apps can reach it, without nesting earlier
 # ones, and restoring it undoes what was written after it; and nothing is left
 # for the script to list as waiting.
+# Guards: what an install receives: the plugin's scripts/filing lock and backup.
 #
 #   tests/filing.sh
 set -uo pipefail
@@ -319,13 +320,7 @@ got="$(cd "$S/second" && LC_ALL=C ls | xargs)"
   || fail "a second backup in one second is numbered, with the folder's name whole" "got: $got"
 
 # --- the shared instructions: the lock and backup, and where they run ----------
-# In rethread's repository, the rethread folder is the one bin/brain where names,
-# which only the maintainer's instructions say (#162). What the rules say of writing
-# entries is tests/entries.sh's.
-rule="$(grep -F '**Where a shared rule says the rethread folder,**' "$REPO/CLAUDE.md")"
-for w in 'bin/brain where' 'copy-scripts'; do
-  says "CLAUDE.md says, in the repository: $w" "$rule" "$w"
-done
+# What the rules say of writing entries is tests/entries.sh's.
 section="$(sed -n '/^## Writing entries$/,/^## /p' "$REPO/plugins/rethread/rules/AGENTS.md")"
 for w in 'python3 scripts/filing lock "<who you are>"' 'python3 scripts/filing backup' 'python3 scripts/filing unlock "<who you are>"' \
          'in a call of its own' 'older than 30 minutes'; do

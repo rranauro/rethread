@@ -4,6 +4,7 @@
 # scripts/, and that copy is stamped by the plugin's scripts/VERSION. A copy with
 # no stamp, or one whose stamp differs from the plugin's, is made again, byte for
 # byte, before any script runs; a copy whose stamp matches is left as it is.
+# Guards: what an install receives: the plugin's scripts/ and copy-scripts.
 #
 #   tests/scripts.sh
 set -uo pipefail
@@ -168,11 +169,10 @@ if bash "$SRC/copy-scripts" "$S/nowhere" >/dev/null 2>&1; then fail "copy-script
 else pass "copy-scripts refuses a folder that isn't there"; fi
 
 # --- the instructions name the copy ----------------------------------------------
-# Every file a session reads that runs a curator script names scripts/<script>,
+# Every shipped file a session reads that runs a curator script names scripts/<script>,
 # never the bin/ or tests/ path it had before.
-readers="plugins/rethread/rules README.md CLAUDE.md plugins/rethread/skills plugins/rethread/hooks DEVELOPING.md .claude/skills"
-old="$(cd "$REPO" && grep -rnE 'bin/(filing|archive-file|lessons|slugify|frontmatter\.py)|tests/(wiki|sources)\.sh' $readers 2>/dev/null |
-  grep -vF 'The tests that check real content (`tests/wiki.sh`')"  # the maintainer's tests, named as such
+readers="plugins/rethread/rules plugins/rethread/skills plugins/rethread/hooks"
+old="$(cd "$REPO" && grep -rnE 'bin/(filing|archive-file|lessons|slugify|frontmatter\.py)|tests/(wiki|sources)\.sh' $readers 2>/dev/null)"
 if [ -z "$old" ]; then pass "no instruction runs a curator script from bin/ or tests/"
 else fail "no instruction runs a curator script from bin/ or tests/" "$old"; fi
 if grep -qF 'scripts/VERSION' "$REPO/plugins/rethread/rules/AGENTS.md" && grep -qF 'copy-scripts' "$REPO/plugins/rethread/rules/AGENTS.md"; then

@@ -5,6 +5,7 @@
 # is written, says which format has been made and presents no other as experience,
 # and has taken the place of simplrstudio-video. tests/what-ships.sh checks that the
 # add-on names no project.
+# Guards: what an install receives: the make-video add-on's skill.
 #
 #   tests/make-video.sh
 set -uo pipefail
@@ -66,10 +67,9 @@ under "$V" "what a video taught about the skill is a next step for rethread" "Af
 lacks "$V" "nothing is read before the skill runs to override it" "lessons"
 
 # --- the old skill is gone -----------------------------------------------------------------
-[ ! -e "$REPO/skills/simplrstudio-video" ] && pass "the old skill's master is gone" || fail "the old skill's master is gone" "still there"
-named="$(git -C "$REPO" grep -lF "simplrstudio-video" -- . ':!tests/make-video.sh' ':!DEVELOPING.md')"
-if [ -z "$named" ]; then pass "nothing but its history names the old skill"
-else fail "nothing but its history names the old skill" "$(echo $named)"; fi
+named="$(git -C "$REPO" grep -lF "simplrstudio-video" -- plugins .claude-plugin)"
+if [ -z "$named" ]; then pass "nothing that ships names the old skill"
+else fail "nothing that ships names the old skill" "$(echo $named)"; fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

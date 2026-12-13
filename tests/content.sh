@@ -2,6 +2,7 @@
 # Checks that git holds how rethread runs, never its content. Content can hold
 # personal details, so it stays on disk only (README.md, "What's in git").
 # Reads git's index, so it also catches a `git add -f` before it is committed.
+# Guards: how the plugin is developed and released: git keeping the owner's content out of the repository.
 #
 #   tests/content.sh
 set -uo pipefail
@@ -54,11 +55,11 @@ else fail "nothing tracked points into any project but Intake" "$hits"; fi
 # Intake's folder is intake (#163). What carries a date is history and keeps the
 # name it had then: a line with a date in it, and in a README a dated entry,
 # "**The update of <date>**" to the next entry or heading, commands included.
-hits="$(git grep -lzF brain-intake -- . ':!tests/update.sh' ':!tests/content.sh' | xargs -0 -r awk '
+hits="$(git grep -lzF brain-intake -- plugins .claude-plugin | xargs -0 -r awk '
   FNR == 1 { dated = 0 } /^\*\*The update of 20[0-9][0-9]-/ { dated = 1 } /^#+ / { dated = 0 }
   !dated && /brain-intake/ && !/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ { print FILENAME ":" FNR ":" $0 }')"
-if [ -z "$hits" ]; then pass "tracked text calls Intake's folder intake"
-else fail "tracked text calls Intake's folder intake" "$hits"; fi
+if [ -z "$hits" ]; then pass "what ships calls Intake's folder intake"
+else fail "what ships calls Intake's folder intake" "$hits"; fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

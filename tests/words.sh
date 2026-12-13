@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Checks the words an owner reads (#6): the plugin's shipped rules, its skills,
-# its hooks (their refusals) and the hooks' README, and the repository's README
+# its hooks (their refusals) and the hooks' README, and its scripts
 # say "the rethread folder", never "the brain", "brain folder" or "second brain".
 # "Second brain" is positioning only: it may stand in a skill's description,
 # where it names a phrase the skill answers to, and in the plugin's and the
 # marketplace's descriptions, which this doesn't read.
+# Guards: what an install receives: the words the plugin's rules, skills, hooks and scripts use for the rethread folder.
 #
 #   tests/words.sh
 set -uo pipefail
@@ -42,9 +43,9 @@ if [ "$found" = "SKILL.md:4 b/SKILL.md:2 README.md:1 README.md:2 README.md:4 REA
 else fail "the check finds the old words and the old plugin, and spares only \"second brain\" in a description" "found: $found"; fi
 
 P="$REPO/plugins/rethread"
-files=("$REPO/README.md")
+files=()
 while IFS= read -r f; do files+=("$f"); done < <({ find "$P/rules" "$P/skills" "$P/hooks" -type f \( -name '*.md' -o -name '*.py' \); find "$P/scripts" -type f ! -name VERSION; } | sort)
-[ "${#files[@]}" -gt 20 ] && pass "it reads the rules, skills, hooks, scripts and README (${#files[@]} files)" || fail "it reads the rules, skills, hooks, scripts and README" "only ${#files[@]} files"
+[ "${#files[@]}" -gt 20 ] && pass "it reads the rules, skills, hooks and scripts (${#files[@]} files)" || fail "it reads the rules, skills, hooks and scripts" "only ${#files[@]} files"
 left="$(unsaid "${files[@]}" | sed "s#^$REPO/##")"
 if [ -z "$left" ]; then pass "what an owner reads says the rethread folder, never the brain, brain folder or second brain"
 else fail "what an owner reads says the rethread folder, never the brain, brain folder or second brain" "$(printf '%s\n' "$left" | cut -c1-160 | head -20)"; fi

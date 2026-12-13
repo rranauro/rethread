@@ -5,6 +5,7 @@
 # WIKI.md gives (#54), every learned claim, the older form, is labelled in the one
 # form WIKI.md gives (#59) — and that the site renderer doesn't list
 # the index as an entry.
+# Guards: what an install receives: WIKI.md and the plugin's check-wiki script.
 #
 #   tests/wiki.sh            check the real wiki/, the rethread folder's that
 #                            bin/brain where names (#140)
@@ -59,7 +60,7 @@ for phrase in "All claims as of" "As of YYYY-MM-DD" "kind: text (YYYY-MM-DD)" \
               "redacted credential" "*(decided YYYY-MM-DD)*" "*(per <who, in what>, said YYYY-MM-DD)*" \
               "> **Learned, not settled:**" "> **Learned, settled YYYY-MM-DD:**" "Owner: <what they settled"; do
   if ! grep -qiF -- "$phrase" "$DEF"; then fail "WIKI.md says: $phrase" "not in WIKI.md"; continue; fi
-  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- . ':!plugins/rethread/rules/WIKI.md' ':!tests/wiki.sh' ':!plugins/rethread/scripts/check-wiki' ':!tests/fixtures/learned' ':!tests/fixtures/tags' ':!tests/entries.sh')"
+  elsewhere="$(git -C "$REPO" grep -liF -- "$phrase" -- plugins .claude-plugin ':!plugins/rethread/rules/WIKI.md' ':!plugins/rethread/scripts/check-wiki')"
   if [ -z "$elsewhere" ]; then pass "only WIKI.md says: $phrase"
   else fail "only WIKI.md says: $phrase" "also in: $(echo $elsewhere)"; fi
 done

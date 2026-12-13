@@ -3,6 +3,7 @@
 # Cowork and filing are sent to it and nothing else is, it changes only when the
 # owner asks, and the shared instructions say "the owner". It is content:
 # tests/content.sh checks that git ignores it, tests/filing.sh that a backup holds it.
+# Guards: what an install receives: AGENTS.md on OWNER.md, and shipped text speaking of the owner as they.
 #
 #   tests/owner.sh
 set -uo pipefail
@@ -88,10 +89,10 @@ says "$needs" "WIKI.md, Writing an entry" "writing an entry reports what it left
 says "$(section plugins/rethread/rules/AGENTS.md 'Writing entries')" "AGENTS.md, Writing entries" "writing entries reads it before proposing" 'Read `OWNER.md`'
 
 # --- nothing else is sent to it ---------------------------------------------------------
-# Every tracked instruction, so a new one is covered too, the plugin's rules/
+# Every instruction that ships, so a new one is covered too, the plugin's rules/
 # among them. The rest of AGENTS.md may
-# name it as content or as the curator's to write; README.md, DEVELOPING.md and the recipe describe it.
-hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/rethread/rules/README.md' ':!DEVELOPING.md' ':!plugins/rethread/rules/templates' ':!plugins/rethread/rules/WIKI.md' ':!plugins/rethread/rules/prompts/adding-a-project.md' \
+# name it as content or as the curator's to write; README.md and the recipe describe it.
+hits="$(git grep -nF 'OWNER.md' -- 'plugins/*.md' ':!plugins/rethread/rules/README.md' ':!plugins/rethread/rules/templates' ':!plugins/rethread/rules/WIKI.md' ':!plugins/rethread/rules/prompts/adding-a-project.md' \
   | grep -vF -e '| **Curator** |' -e '**Read first, every session,**' -e '**The owner:**' -e '**Content stays out of git.**' -e '**Propose, before the lock.**' -e "$title")"
 [ -z "$hits" ] && pass "no other instruction sends a session to it" \
   || fail "no other instruction sends a session to it" "$hits"
@@ -122,11 +123,11 @@ done
 # --- the shared instructions say "the owner" -------------------------------------------
 # What is quoted in an instruction (what a session says, a search someone types) is
 # not the owner's "I"; what a helper prints is checked.
-# Nor is their own form, templates/OWNER.md, which is in their words. Every file git
-# tracks or would, so a new one is covered too; the tests hold the words they look for.
+# Nor is their own form, templates/OWNER.md, which is in their words. Every file
+# that ships, tracked or not yet, so a new one is covered too.
 files=()
 while IFS= read -r -d '' f; do files+=("$f"); done \
-  < <(git ls-files -z --cached --others --exclude-standard -- ':!tests' ':!plugins/rethread/rules/templates/OWNER.md')
+  < <(git ls-files -z --cached --others --exclude-standard -- plugins .claude-plugin ':!plugins/rethread/rules/templates/OWNER.md')
 hits="$(perl -ne '$l = $_; $l =~ s/"[^"]*"//g if $ARGV =~ /\.md$/;
   print "$ARGV:$.: $_" if $l =~ /(?<![\w\x27.+-])I(?![\w\/])|\b(my|mine|me|myself)\b/;
   close ARGV if eof' "${files[@]}")"

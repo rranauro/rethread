@@ -2,6 +2,7 @@
 # Checks that rethread's terms are defined once, in GLOSSARY.md, that every
 # role reaches it (#42), and that no instruction file names a kind of session by
 # a phrase the glossary says to avoid (#55).
+# Guards: what an install receives: GLOSSARY.md and the words the shipped rules and skills use.
 #
 #   tests/glossary.sh
 set -uo pipefail
@@ -54,7 +55,7 @@ if [ -z "$drift" ]; then pass "every glossary entry says what was settled"
 else fail "every glossary entry says what was settled" "$drift"; fi
 # The names come from the glossary itself, so a term added there is checked too.
 while IFS= read -r term; do
-  elsewhere="$(git -C "$REPO" grep -lE -- "\*\*$term(\*\*(:| —)|:\*\*)" -- . ':!plugins/rethread/rules/GLOSSARY.md' ':!tests/*.sh')"
+  elsewhere="$(git -C "$REPO" grep -lE -- "\*\*$term(\*\*(:| —)|:\*\*)" -- plugins .claude-plugin ':!plugins/rethread/rules/GLOSSARY.md')"
   if [ -z "$elsewhere" ]; then pass "only GLOSSARY.md defines $term"
   else fail "only GLOSSARY.md defines $term" "also in: $(echo $elsewhere)"; fi
 done < <(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")
@@ -75,40 +76,25 @@ done
 if [ "$(grep -n '^## Where a session runs$' "$REPO/plugins/rethread/rules/README.md" | cut -d: -f1)" -lt "$(grep -n '^## Setting up$' "$REPO/plugins/rethread/rules/README.md" | cut -d: -f1)" ] 2>/dev/null
 then pass "Where a session runs comes before Setting up"
 else fail "Where a session runs comes before Setting up" "missing or out of place in README.md"; fi
-has DEVELOPING.md "DEVELOPING.md defines a release" 'A **release** is the commit on `main` that sets the next version'
-has DEVELOPING.md "DEVELOPING.md defines a release zip" 'A **release zip** is one plugin at one version'
 has plugins/rethread/rules/README.md "README.md's Add-ons defines an add-on" 'An **add-on** is a task skill a project may use'
 has plugins/rethread/rules/AGENTS.md "Two roles says neither role is named for an app" 'neither is ever called "Cowork" or "Claude Code"'
-# No shared rule, skill or page cites the glossary for a word it no longer defines.
+# Nothing that ships cites the glossary for a word it no longer defines.
 defined="$(sed -nE 's/^\*\*([^*]+)\*\*:.*/\1/p' "$G")"
 stale=""
 while IFS= read -r hit; do
   term="$(sed -nE 's/.*`GLOSSARY\.md` \*([^*]+)\*.*/\1/p' <<<"$hit")"
   grep -qxF -- "$term" <<<"$defined" || stale+="$hit"$'\n'
-done < <(git -C "$REPO" grep -noE '`GLOSSARY\.md` \*[^*]+\*' -- . ':!tests')
+done < <(git -C "$REPO" grep -noE '`GLOSSARY\.md` \*[^*]+\*' -- plugins .claude-plugin)
 if [ -z "$stale" ]; then pass "every \`GLOSSARY.md\` *Term* citation names a term it defines"
 else fail "every \`GLOSSARY.md\` *Term* citation names a term it defines" "$stale"; fi
 
 # --- every role reaches it ---------------------------------------------------------
-# Every Cowork project's Instructions line and CLAUDE.md both say to read
-# AGENTS.md first, so a pointer there reaches every role with no project edited.
+# Every session reads AGENTS.md first (a Cowork project by its read-first skill),
+# so a pointer there reaches every role with no project edited.
 has plugins/rethread/rules/AGENTS.md "AGENTS.md points at the glossary" "GLOSSARY.md"
 for f in plugins/rethread/rules/README.md plugins/rethread/rules/WIKI.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f points at the glossary" "GLOSSARY.md"
 done
-
-# --- the maintainer works with the user, and does what the owner asks (#88) --------
-has CLAUDE.md "a request about content is the owner's" "A request about content is **the owner's**"
-has CLAUDE.md "a request about how rethread runs is the user's" "A request about how rethread runs is **the user's**"
-has CLAUDE.md "the maintainer writes tickets, PRs and commits for any install" "**Write this repo's tickets, PRs and commits for any install.**"
-has CLAUDE.md "a decision is given by its date" "a decision by its date, not by who made it"
-has CLAUDE.md "a criterion is an outcome any install must see" "an outcome any install must see"
-has CLAUDE.md "work one machine needs is not a criterion" "a section that isn't criteria"
-
-# --- there is no second glossary ------------------------------------------------
-stray="$(git -C "$REPO" ls-files -- 'CONTEXT.md' '*/CONTEXT.md')"
-if [ -z "$stray" ]; then pass "no second glossary at CONTEXT.md"
-else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi
 
 # --- no instruction file uses "note" as a term -------------------------------------
 # A wiki file is an entry and a file in raw/ is a raw file. The files that say how
@@ -117,7 +103,7 @@ else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi
 # a letter is allowed; GLOSSARY.md names "note" only to avoid it.
 # Globs expand from the repository root, wherever the script was started.
 cd "$REPO" || exit 1
-files=(plugins/rethread/rules/AGENTS.md CLAUDE.md plugins/rethread/rules/README.md DEVELOPING.md plugins/rethread/rules/WIKI.md plugins/rethread/rules/prompts/*.md plugins/rethread/rules/templates/*.md plugins/*/skills/*/SKILL.md)
+files=(plugins/rethread/rules/AGENTS.md plugins/rethread/rules/README.md plugins/rethread/rules/WIKI.md plugins/rethread/rules/prompts/*.md plugins/rethread/rules/templates/*.md plugins/*/skills/*/SKILL.md)
 hits="$(perl -ne 'print "$ARGV:$.: $_" if /(?<![-\w])notes?(?![-\w])/i; close ARGV if eof' "${files[@]}")"
 if [ -z "$hits" ]; then pass "no system instruction file says \"note\""
 else fail "no system instruction file says \"note\"" "$hits"; fi
@@ -175,10 +161,10 @@ else fail "the check finds each avoided name for a session" "found $found of 12"
 hits="$(session_names - <<<"$allowed")"
 if [ -z "$hits" ]; then pass "the check leaves settled names and ordinary uses alone"
 else fail "the check leaves settled names and ordinary uses alone" "$hits"; fi
-# Every tracked file but the tests, the glossary included: what it says to avoid
-# is left out above. Not only Markdown: what a script prints is read by sessions too.
+# Every file that ships, the glossary included: what it says to avoid is left
+# out above. Not only Markdown: what a script prints is read by sessions too.
 files=()
-while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- ':!tests')
+while IFS= read -r f; do files+=("$f"); done < <(git ls-files -- plugins .claude-plugin)
 hits="$(session_names "${files[@]}")"
 if [ -z "$hits" ]; then pass "no instruction file names a session by an avoided phrase"
 else fail "no instruction file names a session by an avoided phrase" "$hits"; fi

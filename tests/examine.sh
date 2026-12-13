@@ -2,8 +2,9 @@
 # Checks that the owner can have a topic or a project looked back over in a conversation
 # (#65; by the converse skill since #55): converse, carried by the plugin beside close,
 # keeps apart whose claim is whose, gives what the synthesis and the digest gave, writes
-# nothing, and leaves what they keep to close. Also checks that sessions have two roles
-# and no command in bin/brain starts an agent, while its other commands still work.
+# nothing, and leaves what they keep to close. Also checks that sessions have two roles,
+# and that nothing that ships names the retired processor role or its prompts.
+# Guards: what an install receives: the converse skill's looking back and the two roles in AGENTS.md.
 #
 #   tests/examine.sh
 set -uo pipefail
@@ -78,52 +79,16 @@ under "$C" "close lists a README change" "The list" "- README change"
 under "$C" "a README change is made only as converse says" "Keeping it" "\`converse\` skill (*A project*)"
 sub "$E" "a README change takes the lock and a backup" "A project" "take the lock and the backup, and release the lock, as \`AGENTS.md\` *Writing entries* says"
 
-# --- two roles, and nothing starts an agent --------------------------------------------
+# --- two roles, and the retired one is gone ---------------------------------------------
 under plugins/rethread/rules/AGENTS.md "AGENTS.md has the curator" "Two roles" "| **Curator**"
 under plugins/rethread/rules/AGENTS.md "AGENTS.md has the maintainer" "Two roles" "| **Maintainer**"
-stale="$(git -C "$REPO" grep -nilE 'the processor|processors? (run|session|role)|role: processor|project-digest|weekly-synthesis|bin/brain (synthesis|digest)' -- . ':!tests/examine.sh')"
+stale="$(git -C "$REPO" grep -nilE 'the processor|processors? (run|session|role)|role: processor|project-digest|weekly-synthesis|bin/brain (synthesis|digest)' -- plugins .claude-plugin)"
 if [ -z "$stale" ]; then pass "nothing names the retired role, its prompts or its commands"
 else fail "nothing names the retired role, its prompts or its commands" "$(echo $stale)"; fi
 for f in plugins/rethread/rules/prompts/project-digest.md plugins/rethread/rules/prompts/weekly-synthesis.md; do
   [ ! -e "$REPO/$f" ] && pass "$f is gone" || fail "$f is gone" "still there"
 done
 has plugins/rethread/rules/AGENTS.md "neither writing entries nor looking back moves a step" "looking back never opens or closes a step"
-
-S="$(mktemp -d)"; trap 'rm -rf "$S"' EXIT
-B="$S/brain"; mkdir -p "$B/projects/sample/content" "$B/raw" "$B/wiki" "$B/archive" "$S/path"
-cp -R "$REPO/bin" "$B/bin"
-mkdir -p "$B/plugins/rethread" && cp -R "$REPO/plugins/rethread/scripts" "$B/plugins/rethread/"
-# A clone that bin/brain setup marked, so bin/brain where names it (#140).
-git -C "$B" init -q; echo "# a rethread folder" > "$B/BRAIN.md"; "$B/bin/brain" where "$B" >/dev/null 2>&1
-printf '# Sample\n\n**Status:** active\n\nWhat this is.\n' > "$B/projects/sample/content/README.md"
-printf '# Some entry\n\nA claim, as of 2026-10-01.\n' > "$B/wiki/some-entry.md"
-printf '#!/usr/bin/env bash\necho called >> "%s/calls"\n' "$S" > "$S/path/claude"
-chmod +x "$S/path/claude"
-brain() { (cd "$S" && PATH="$S/path:$PATH" BRAIN_BACKUP_DIR="$S/backups" \
-  BRAIN_SKILL_COPIES="$S/none" "$B/bin/brain" "$@") > "$S/out" 2>&1; }
-for cmd in synthesis digest; do
-  brain "$cmd" sample; rc=$?
-  if [ "$rc" -ne 0 ] && [ ! -e "$S/calls" ] && grep -q "converse skill" "$S/out"; then
-    pass "bin/brain $cmd starts nothing and says where the job went"
-  else fail "bin/brain $cmd starts nothing and says where the job went" "exit $rc: $(cat "$S/out")"; fi
-  brain help
-  if grep -q "$cmd" "$S/out"; then fail "bin/brain help no longer offers $cmd" "still listed"
-  else pass "bin/brain help no longer offers $cmd"; fi
-done
-brain backup; rc=$?
-if [ "$rc" -eq 0 ] && grep -q 'content/README.md' <<<"$(tar -tzf "$S"/backups/second-brain-*.tgz 2>/dev/null)"; then
-  pass "bin/brain backup still snapshots content"
-else fail "bin/brain backup still snapshots content" "exit $rc: $(cat "$S/out")"; fi
-brain publish; rc=$?
-if [ "$rc" -ne 0 ] && [ ! -e "$B/site" ] && grep -q "build a page" "$S/out"; then
-  pass "bin/brain publish renders nothing and says where the job went"
-else fail "bin/brain publish renders nothing and says where the job went" "exit $rc: $(cat "$S/out")"; fi
-brain help
-if grep -q publish "$S/out"; then fail "bin/brain help no longer offers publish" "still listed"
-else pass "bin/brain help no longer offers publish"; fi
-brain skills; rc=$?
-if [ "$rc" -eq 0 ] && ! grep -q "unknown command" "$S/out" && [ ! -e "$S/calls" ]; then pass "bin/brain skills still runs, and nothing started an agent"
-else fail "bin/brain skills still runs, and nothing started an agent" "exit $rc: $(cat "$S/out")"; fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Checks Intake's end-of-chat project offer (#9), and that no other
 # project makes it.
+# Guards: what an install receives: INTAKE.md's end-of-chat project offer.
 #
 #   tests/intake-offer.sh
 set -uo pipefail
