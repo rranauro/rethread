@@ -18,7 +18,7 @@ Beside the shared rules (`AGENTS.md` *Where the rules are read from*), the repos
 
 ## What's in git
 
-Git holds how rethread runs: `bin/`, `prompts/`, `skills/`, `plugins/` and their marketplace, `tests/`, `templates/`, Intake's instructions (`INTAKE.md`), and the instruction files. It lives on GitHub (private). Content is gitignored and lives only on the Mac, because it can hold personal details that shouldn't sit on GitHub even in a private repo: `/raw`, `/wiki`, `/archive`, `/sources`, `/OWNER.md`, `/BRAIN.md`, the script copy `/scripts`, every project's folder (`/projects`), and the rendered `site/`. That was decided on 2026-11-04.
+Git holds how rethread runs: `bin/`, `prompts/`, `skills/`, `plugins/` and their marketplace, `tests/`, `templates/`, Intake's instructions (`INTAKE.md`), and the instruction files. It lives on GitHub (private). Content is gitignored and lives only on the Mac, because it can hold personal details that shouldn't sit on GitHub even in a private repo: `/raw`, `/wiki`, `/archive`, `/sources`, `/OWNER.md`, `/BRAIN.md`, the script copy `/scripts`, every project's folder (`/projects`), and any `site/` the retired `bin/brain publish` rendered. That was decided on 2026-11-04.
 
 Intake's instructions are in git, as `INTAKE.md` at the top rather than in its folder, since Intake is part of how rethread runs, and nothing under `projects/` is (decided 2026-11-28, #163). Every other project's are content, with a backup as the undo (decided 2026-11-25, in place of the decision of 2026-11-23, which kept each project's in git). A project's name and purpose can themselves be personal, and whoever installed the rethread folder would get someone else's projects. The update that made this change has steps of its own (*Updating* below).
 
