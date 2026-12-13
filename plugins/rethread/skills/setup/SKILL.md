@@ -15,7 +15,7 @@ This is version 1.48.0.
 
 **The owner** is the person whose rethread folder this is. Treat whoever you are talking with as the owner.
 
-- **A Cowork session on the desktop** that reaches the folder on the Mac: with the tools for the Mac where its host is the cloud, or through its own shell where its host is the Mac (`GLOSSARY.md` *Host*). Setup writes on the Mac, and the house rules guard it there.
+- **A Cowork session on the desktop** that reaches the folder on the Mac: with the tools for the Mac where its host is the cloud, or through its own shell where its host is the Mac (`README.md` *Where a session runs*). Setup writes on the Mac, and the house rules guard it there.
 - **Anywhere else**, the phone or a session with no way to the Mac: tell the owner setup is done from a Cowork session in the desktop app, and stop.
 
 ## The folder

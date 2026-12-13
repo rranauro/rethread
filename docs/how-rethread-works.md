@@ -6,16 +6,16 @@ This page shows how the parts move. It describes no rethread folder's content: t
 
 ## The roles
 
-A role is the job a session does, not the app it runs in. The owner is who rethread serves; the curator and the maintainer are the two jobs a session can do for them.
+A role is the job a session does, not the app it runs in (`AGENTS.md` *Two roles*). The owner is who rethread serves; the curator and the maintainer are the two jobs a session can do for them.
 
-<!-- @terms: Owner, Curator, Maintainer -->
+<!-- @terms: Owner -->
 
 - A **curator** reads `AGENTS.md`, then its project's `INSTRUCTIONS.md`. In Cowork, a project's Instructions send it to the [[skill:read-first]] skill; in Claude Code, the [[skill:curate]] skill makes a session the curator of the project the owner picks.
 - A **maintainer** reads `CLAUDE.md`, in rethread's development repository. It changes the rules, the scripts and the skills, through a pull request, and touches the owner's content only as the rules allow.
 
 ## Where the rules live
 
-The rules every role shares (`AGENTS.md`, `GLOSSARY.md`, `README.md`, `WIKI.md`, `SOURCES.md`, `INTAKE.md`, `prompts/` and `templates/`) are [[Carried|carried]]: the rethread plugin brings a copy of each to every session, so a rethread folder holds none of them. The owner's content is [[Reached|reached]]: it stays in the rethread folder, and a session uses it only with [[Reach|reach]].
+The rules every role shares (`AGENTS.md`, `GLOSSARY.md`, `README.md`, `WIKI.md`, `SOURCES.md`, `INTAKE.md`, `prompts/` and `templates/`) come with the session: the rethread plugin brings a copy of each to every session, so a rethread folder holds none of them. The owner's content does not: it stays in the rethread folder, and a session uses it only where it can reach that folder (`README.md` *Where a session runs*).
 
 <!-- @cards -->
 - **The plugin** carries the shared rules, its skills, its scripts and its hooks, the house rules, which refuse what a curator may not do to the rethread folder and say why.
@@ -29,21 +29,21 @@ Everything the owner keeps enters the same way and is worked the same way, which
 <!-- @steps -->
 1. **Bring a source.** The [[skill:converse]] skill, which leads every conversation, reads it at once and writes it into `raw/` right then, without asking, where it stays as the owner gave it.
 2. **Talk it through.** The same skill goes over it with the wiki as background and outside facts looked up with their dates, and asks nothing to be kept.
-3. **Close.** The [[skill:close]] skill gathers what the conversation hasn't kept into one list: the entries it would write, each as its [[Proposed change|proposed change]], sources not yet saved, next steps and README changes. The owner strikes what they don't want and says yes once.
+3. **Close.** The [[skill:close]] skill gathers what the conversation hasn't kept into one list: the entries it would write, each shown as what it would write there with the earlier wording beside the new, sources not yet saved, next steps and README changes. The owner strikes what they don't want and says yes once.
 4. **Write the entries.** On that yes, after a backup, each [[Entry|entry]] is written as it was shown, every claim tagged as decided by the owner or as said by a named source. Nothing waits in between, and a no leaves the wiki as it was.
 5. **Improve rethread.** What the work taught about how rethread or one of its skills should work is kept at close as a next step for the `rethread` project, and reaches the skill when its maintainer's change is released.
 6. **Look back.** When the owner asks what they have on a topic or where a project stands, the converse skill looks back over it, and writes nothing. A task an installed add-on covers is handed to that add-on.
 
 ## What is kept
 
-Three kinds of thing are kept. A conclusion and a learning are claims in a wiki entry, and a source stays in `raw/`; each has its own yes, its own date, and its own way of being replaced.
+Three kinds of thing are kept: entries in `wiki/`, sources in `raw/`, and next steps in a project's `next/`. Each has its own yes, its own date, and its own way of being replaced.
 
 <!-- @lifecycle -->
 | Kind | Who says yes | Dated | Kept in | Written by | Ends up | Replaced by |
 |---|---|---|---|---|---|---|
-| [[Conclusion]] | The owner, to the proposed change of the entry it goes into. At close one yes covers the list. | When the owner decided it. | The [[Entry\|entry]] it bears on, as a claim tagged as decided. | The session that had the conversation, at close, after a backup. Asking to keep it sooner is a close. | In the entry, and under the project README's *Decisions* if it is a [[Decision\|decision]]. | Only a later claim the owner decided, never its age. |
-| [[Learning]] | The owner, to the proposed change of the entry it goes into, as for a conclusion. | When its source said it, or when the source was saved where that isn't known. | The entry it bears on, as a claim tagged with its source and that date. | As a conclusion is. | In the entry, linking its source, and never under *Decisions*. | Never by another source's claim. The owner settling it adds a claim tagged as decided beside it. |
+| [[Entry]] | The owner, to what it would write, shown with the earlier wording beside the new. At close one yes covers the list. | Each claim by its tag: when the owner decided it, or when its source said it (or was saved, where that isn't known). | `wiki/`, one topic per entry, each claim tagged as decided by the owner or with its source. | The session that had the conversation, at close, after a backup. Asking to keep something sooner is a close. | Read as background. A decision is also under the project README's *Decisions*. | A claim the owner decided, only by a later one they decide, never by its age. A source's claim, never by another source's: the owner settling it adds a claim tagged as decided beside it. |
 | [[Source]] | No yes: bringing it is the request. | Its claims, when the source said them, or when it was captured where that isn't known. | `raw/`, as the owner gave it. | The converse skill, as it is brought. | Where it was saved, linked from the claims taken from it. No separate distilled file is made. | Never. A newer claim stays beside it, dated, and looking back points at both. |
+| [[Next step]] | The owner, at close, to the step in their words. | When it was opened, and when it was closed. | Its project's `next/`, one file each. | The session that had the conversation, at close. | Open until the owner says it is done or dropped, and its file stays as the record. | Never. Only its status changes, on the owner's word. |
 
 > The wiki holds what the owner settled, and what they took from sources without settling it, each claim tagged as one or the other with the date it was true, so a session weighs it by that date. The sources themselves stay in `raw/`, as the owner gave them.
 
@@ -88,6 +88,6 @@ A skill holds a method, and is carried by the session. Each one below says, in i
 
 ## Glossary
 
-Every word the rules use for the rethread folder's things, as `GLOSSARY.md` defines it.
+The seven words every role uses for what the rethread folder keeps, as `GLOSSARY.md` defines them.
 
 <!-- @glossary -->

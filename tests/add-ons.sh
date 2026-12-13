@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks add-ons (#5, GLOSSARY.md *Add-on*): each is a plugin of its own under
+# Checks add-ons (#5, README.md *Add-ons*): each is a plugin of its own under
 # add-ons/, listed in the same marketplace as Rethread's, and installed only by an
 # owner who wants it; Rethread's own plugin, the shared rules it carries included,
 # names none of them; and an add-on that reads the rethread folder says it needs
@@ -99,8 +99,12 @@ for want in "Add-on" "same marketplace" "only if"; do
   if grep -qiF -- "$want" <<<"$readme"; then pass "README.md's Add-ons says: $want"
   else fail "README.md's Add-ons says: $want" "not under '## Add-ons'"; fi
 done
-has GLOSSARY.md "the glossary defines an add-on as settled" \
-  "**Add-on**: A task skill a project may use, as a plugin of its own beside Rethread in the same marketplace, which an owner installs only if they want it. Rethread's own plugin holds its processes and names no add-on. An add-on that reads the rethread folder says it needs Rethread when Rethread isn't there."
+# Defined there since the glossary kept seven words (#56).
+for want in "An **add-on** is a task skill a project may use, kept as a plugin of its own beside \`rethread\` and offered in the same marketplace" \
+            "names no add-on" "an add-on that reads the rethread folder needs \`rethread\`, and says so where \`rethread\` isn't installed"; do
+  if grep -qF -- "$want" <<<"$readme"; then pass "README.md's Add-ons defines an add-on: $want"
+  else fail "README.md's Add-ons defines an add-on: $want" "not under '## Add-ons'"; fi
+done
 
 # --- what the maintainer is told --------------------------------------------------------
 has skills/README.md "skills/README.md says where an add-on's master is" 'add-ons/<name>/skills/<skill>/'

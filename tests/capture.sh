@@ -118,11 +118,11 @@ close="$(sed -n '/^## What isn.t on it/,/^## /p' "$REPO/plugins/rethread/skills/
 if [[ "$close" == *"never write it there twice"* ]]; then pass "close never writes a decision into Decisions twice"
 else fail "close never writes a decision into Decisions twice" "not under ## What isn't on it in the close skill"; fi
 
-# --- a learning is kept only on the owner's yes (#59) --------------------------------
-learned="$(sed -n '/^## A conclusion or a learning/,/^## /p' "$REPO/$SAVE")"
-for phrase in "writing it on their yes" "when its source said it" "with no source it isn't one"; do
+# --- what is taken from a source is kept only on the owner's yes (#59) ---------------
+learned="$(sed -n '/^## What the owner settles or takes from a source/,/^## /p' "$REPO/$SAVE")"
+for phrase in "writing it on their yes" "when its source said it" "with no source there is none"; do
   if [[ "$learned" == *"$phrase"* ]]; then pass "capture's learning rule says: $phrase"
-  else fail "capture's learning rule says: $phrase" "not under ## A conclusion or a learning in the converse skill"; fi
+  else fail "capture's learning rule says: $phrase" "not under ## What the owner settles or takes from a source in the converse skill"; fi
 done
 if sed -n '/^### A dropped file/,/^## /p' "$REPO/$SAVE" | grep -qF '`learning-`'; then
   pass "a dropped file can't take the learning- prefix"

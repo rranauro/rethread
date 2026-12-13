@@ -44,7 +44,7 @@ for part in 'projects/<name>/next/<opened YYYY-MM-DD>-<slug>.md' "status: open" 
             "any project, not only the session's own" "in any conversation, that it is done or dropped" \
             "Saying so is the request: there is no second yes" "it is never deleted or moved" \
             "right then runs \`python3 scripts/filing backup\`" "the backup asks for none" \
-            "A thread never closes one because it looks finished" "*Tickets in other repos*" \
+            "A conversation never closes one because it looks finished" "*Tickets in other repos*" \
             "Writing entries or looking back never opens or closes a step" "dated as they say, never by a guess"; do
   says "$section" "AGENTS.md, $rule" "the rule has: $part" "$part"
 done
