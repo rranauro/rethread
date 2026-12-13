@@ -32,7 +32,39 @@ says "how to tell which version is installed" "which version of rethread"
 says "where the newest version is" "Releases page"
 says "how a newer version is installed" "upload it the same way"
 says "what to do if Claude then shows two, or refuses it" "remove the installed one"
-says "where the fuller instructions are" '`rules/README.md` beside this file, *Setting up*'
+says "an account with the old house-rules plugin uninstalls it" 'old `house-rules` plugin, uninstall it'
+says "the folder must hold nothing" "It must hold nothing"
+says "a folder already set up is never set up again" "never set up again"
+says "to make Intake's project" "Make Intake's project"
+says "the recipe has the app's screens" '`rules/prompts/adding-a-project.md` beside this file'
+says "to make projects on the desktop, never the phone" "A project made on the phone never has your rethread folder"
+says "when the phone's behaviour was checked" "checked on the phone on 2026-11-28"
+says "a phone session starts with no folder connected" "starts with no folder connected"
+says "the phone session asks for access to the rethread folder" "asks for access to your rethread folder"
+says "it reaches the folder once the owner approves on the phone" "once you approve on the phone"
+says "a new phone session asks again after the owner declines" "a new session asks again"
+says "the guard check" "touch -c wiki/house-rules-check.md"
+says "setting up isn't done until the check is refused" "Setting up isn't done until it is refused"
+says "a failed check goes to the hooks README" '`hooks/README.md` *Installing them*'
+
+# --- it is the one account of setting up (#66) --------------------------------------
+# The shared README points to it, rather than numbering the steps again.
+shared="$(awk '$0=="## Setting up"{on=1;next} on&&/^## /{exit} on' "$REPO/$P/rules/README.md")"
+if grep -qE '^[0-9]+\. ' <<<"$shared"; then
+  fail "the shared README's Setting up numbers no steps of its own" "$(grep -E '^[0-9]+\. ' <<<"$shared" | cut -c1-80)"
+else pass "the shared README's Setting up numbers no steps of its own"; fi
+case "$shared" in *'`plugins/rethread/README.md` *Setting it up*'*) pass "the shared README's Setting up points here";;
+  *) fail "the shared README's Setting up points here" "no \`plugins/rethread/README.md\` *Setting it up* in $P/rules/README.md";; esac
+# Each workaround for how the app behaves is stated in one file, the one named.
+once() { # once <label> <file> <fixed string>
+  local found; found="$(git -C "$REPO" grep -lF -- "$3" -- plugins DEVELOPING.md 2>/dev/null)"
+  if [ "$found" = "$2" ]; then pass "$1 is stated once, in $2"
+  else fail "$1 is stated once, in $2" "found in: $(tr '\n' ' ' <<<"$found")"; fi
+}
+once "Safari's unzipping" "$P/README.md" "Open 'safe' files after downloading"
+once "a project made on the phone" "$P/README.md" "A project made on the phone never has your rethread folder"
+once "the Context panel not reordering" "$P/rules/prompts/adding-a-project.md" "doesn't reorder by dragging"
+once "one memory switch for the whole app" "$P/rules/prompts/adding-a-project.md" "in the **Cowork** panel"
 
 # --- it names no version, so no release rewrites it ---------------------------------
 if grep -qE '\b[0-9]+\.[0-9]+\.[0-9]+\b' "$README" 2>/dev/null; then

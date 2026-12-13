@@ -170,13 +170,16 @@ case "$skill" in *lesson*) fail "it reads nothing before it runs to override it 
   *) pass "it reads nothing before it runs to override it (#53)";; esac
 says "a failed script copy stops setup" "$skill" "stop: setup isn't done"
 says "it makes the stamped script copy, as AGENTS.md Scripts says" "$skill" "\`AGENTS.md\` *Scripts*"
-says "it tells the owner to make projects on the desktop" "$skill" "A project made on the phone never has your rethread folder"
+says "it tells the owner to make projects on the desktop" "$skill" "Make your rethread folder's projects on the desktop"
+says "it tells them what the plugin's README says of the phone" "$skill" "\`plugins/rethread/README.md\` *Setting it up*, step 4"
 # What a phone session does in a desktop-made project, as probed (#147): no folder at first, then it asks.
-says "it says when the phone's behaviour was checked" "$skill" "checked on the phone on 2026-11-28"
-says "a phone session starts with no folder connected" "$skill" "starts with no folder connected"
-says "the phone session asks for access to the rethread folder" "$skill" "asks for access to your rethread folder"
-says "it reaches the folder once the owner approves on the phone" "$skill" "reaches it once the owner approves on the phone"
-says "a new phone session asks again after the owner declines" "$skill" "a new session asks again"
+preadme="$(cat "$REPO/plugins/rethread/README.md")"
+says "the plugin's README: a project made on the phone never has the folder" "$preadme" "A project made on the phone never has your rethread folder"
+says "the plugin's README says when the phone's behaviour was checked" "$preadme" "checked on the phone on 2026-11-28"
+says "a phone session starts with no folder connected" "$preadme" "starts with no folder connected"
+says "the phone session asks for access to the rethread folder" "$preadme" "asks for access to your rethread folder"
+says "it reaches the folder once the owner approves on the phone" "$preadme" "once you approve on the phone"
+says "a new phone session asks again after the owner declines" "$preadme" "a new session asks again"
 case "$skill" in *"opened later on the phone, reads its folder"*) fail "it no longer promises the phone reads the folder unasked" "still says: opened later on the phone, reads its folder";; *) pass "it no longer promises the phone reads the folder unasked";; esac
 says "it ends with the guard check, naming one plugin" "$skill" "naming the \`rethread\` plugin alone"
 says "it needs only the plugin" "$skill" "It needs only this plugin"
