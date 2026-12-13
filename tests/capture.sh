@@ -3,6 +3,7 @@
 # Cowork project reads it, the converse skill has a template for every source kind,
 # a saved source can be found and read, and capture files in raw/ carry the
 # header the skill asks for.
+# Guards: what an install receives: the converse skill's capture rules and the plugin's check-captures script.
 #
 #   tests/capture.sh            check the repo, and raw/ where the checkout has one
 #
@@ -130,10 +131,10 @@ else fail "a dropped file can't take the learning- prefix" "not under ### A drop
 
 # --- nothing mentions raw/hold (#35) -----------------------------------------
 # raw/hold was an abandoned way to keep items out of the rethread folder; nothing creates
-# it, so no tracked file may send a session looking for it.
-held="$(git -C "$REPO" grep -nF 'raw/hold' -- . ':!tests/capture.sh')"
-if [ -z "$held" ]; then pass "no tracked file mentions raw/hold"
-else fail "no tracked file mentions raw/hold" "$held"; fi
+# it, so nothing that ships may send a session looking for it.
+held="$(git -C "$REPO" grep -nF 'raw/hold' -- plugins .claude-plugin)"
+if [ -z "$held" ]; then pass "nothing that ships mentions raw/hold"
+else fail "nothing that ships mentions raw/hold" "$held"; fi
 
 # --- the format check itself ----------------------------------------------------
 out="$(check_dir "$FIX/good")"

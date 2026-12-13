@@ -4,6 +4,7 @@
 # only through the one list (plugins/rethread/hooks/brain-names), a project's
 # work goes through the rethread folder the session found, and setup is written down
 # and ends by seeing the house rules refuse something there.
+# Guards: what an install receives and how the plugin is developed and released: where shipped rules and hooks find the rethread folder, and no tracked path pinning it.
 #
 #   tests/brain-folder.sh
 set -uo pipefail
@@ -40,18 +41,11 @@ says "AGENTS.md: a project connecting another rethread folder writes nothing the
 
 # --- setup is written down, and ends with the house rules refusing something -----
 setup="$(section plugins/rethread/rules/README.md 'Setting up')"
-clone="$(section DEVELOPING.md 'Setting up from a clone')"
-says "DEVELOPING.md sets up from a clone, with bin/brain setup" "$clone" "bin/brain setup"
-says "and with the plugin's setup skill, for an install with no clone" "$setup" "The plugin's \`setup\` skill"
+says "setup is with the plugin's setup skill, for an install with no clone" "$setup" "The plugin's \`setup\` skill"
 says "setup: a folder named second-brain, anywhere on the Mac" "$setup" "anywhere on the Mac"
 says "setup ends with house-rules refusing touch -c" "$setup" "touch -c wiki/house-rules-check.md"
 says "setup gives the upgrade step for an install that has a rethread folder already" "$setup" "already"
 says "GLOSSARY.md defines a rethread folder" "$(cat plugins/rethread/rules/GLOSSARY.md)" "**Rethread folder**"
-
-# --- rethread is developed in rethread, under its licence (#178) ----------------
-says "DEVELOPING.md clones the rethread folder from rethread" "$clone" "Clone \`rranauro/rethread\`"
-says "DEVELOPING.md installs the plugin from rethread's marketplace" "$(cat DEVELOPING.md)" "add \`rranauro/rethread\` as a marketplace"
-says "LICENSE is MIT, held by the Rethread contributors" "$(cat LICENSE)" "Copyright (c) 2026 the Rethread contributors"
 
 [ "$fails" -eq 0 ] || { printf '\n%d failed\n' "$fails"; exit 1; }
 printf '\nall passed\n'

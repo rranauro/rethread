@@ -4,6 +4,7 @@
 # talking writes nothing but the source brought, and close keeps nothing without a yes.
 # tests/save-skill.sh checks the plugin itself, tests/converse.sh how converse leads,
 # and tests/intake-offer.sh Intake's project choice.
+# Guards: what an install receives: the converse and close skills' talk-then-keep flow.
 #
 #   tests/discuss-close.sh
 set -uo pipefail

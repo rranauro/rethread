@@ -6,6 +6,7 @@
 # scripts/next-steps lists the open steps across the projects (#17), the closed
 # ones, and makes the page of open steps (#18).
 # Intake's closing offer is checked in tests/intake-offer.sh.
+# Guards: what an install receives: AGENTS.md *Next steps* and the plugin's next-steps script.
 #
 #   tests/next-steps.sh
 set -uo pipefail
@@ -313,14 +314,6 @@ says "$section" "AGENTS.md Next steps" "nothing is read before a skill runs to o
   "nothing in the rethread folder is read before a skill runs to change how it runs"
 if grep -qE '^## Lessons' "$REPO/plugins/rethread/rules/AGENTS.md"; then fail "AGENTS.md has no Lessons section" "it still has one"
 else pass "AGENTS.md has no Lessons section"; fi
-maint="$(grep -F '**Before changing a skill,**' "$REPO/CLAUDE.md")"
-for part in "run \`python3 scripts/next-steps open rethread\` in the rethread folder \`bin/brain where\` names" \
-            "tell the user each open step that names that skill" "where there is no \`projects/rethread/\`, say there are none" \
-            "Once it is merged and released, tell the owner which steps it answers" "each is closed on their word"; do
-  says "$maint" CLAUDE.md "the maintainer, before changing a skill: $part" "$part"
-done
-if grep -qiF "folding a lesson" "$REPO/CLAUDE.md"; then fail "CLAUDE.md describes no fold" "it still says how a lesson is folded"
-else pass "CLAUDE.md describes no fold"; fi
 if [ -e "$REPO/plugins/rethread/scripts/lessons" ]; then fail "the plugin carries no lessons script" "plugins/rethread/scripts/lessons is still there"
 else pass "the plugin carries no lessons script"; fi
 

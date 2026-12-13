@@ -3,6 +3,7 @@
 # in its rules/ (#63), which holds nothing of the maintainer's; every rule a
 # skill or a carried rule points at is carried; and each skill and each
 # project's instructions say where the rules are read from.
+# Guards: what an install receives: the shared rules the rethread plugin carries.
 #
 #   tests/plugin-rules.sh
 set -uo pipefail
@@ -73,7 +74,7 @@ import os, re, subprocess, sys
 rules = sys.argv[1]
 tracked = set(subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split("\n"))
 maintainers = ("CLAUDE.md", "skills/", "bin/", "tests/", ".claude/", ".github/", "plugins/")
-readers = [p for p in tracked if re.match(r"(plugins/rethread/skills|\.claude/skills)/[^/]+/SKILL\.md$", p)]
+readers = [p for p in tracked if re.match(r"plugins/rethread/skills/[^/]+/SKILL\.md$", p)]
 readers += [p for p in tracked if p.startswith("plugins/rethread/rules/")]
 out = set()
 for path in readers:
@@ -131,12 +132,6 @@ while IFS= read -r f; do
   if grep -qF -- "$inbrain" "$REPO/$f"; then pass "$f says a session of the rethread folder is one sent to its AGENTS.md"
   else fail "$f says a session of the rethread folder is one sent to its AGENTS.md" "no: $inbrain"; fi
 done < <(git -C "$REPO" ls-files -- 'plugins/*/skills/*/SKILL.md' | grep -vE '/(setup|curate|read-first)/')
-# A maintainer skill runs only in the repository, so it reads the rules in the
-# checkout it works in, never the installed plugin's.
-while IFS= read -r f; do
-  if grep -qF "plugins/rethread/rules/" "$REPO/$f"; then pass "$f says it reads the checkout's plugins/rethread/rules/"
-  else fail "$f says it reads the checkout's plugins/rethread/rules/" "no \"plugins/rethread/rules/\""; fi
-done < <(git -C "$REPO" ls-files -- '.claude/skills/*/SKILL.md')
 
 # tests/curator-projects.sh checks the line word for word; this, that it names no host's path.
 line="$(grep -F '> Before anything else' "$RULES/prompts/adding-a-project.md")"

@@ -5,6 +5,7 @@
 # A name can be an ordinary word, so it is looked for only in a linked worktree:
 # that is where rethread is developed (CLAUDE.md), and an owner who only uses it
 # has none. Anywhere else the check says it was skipped, and passes.
+# Guards: how the plugin is developed and released: no tracked file naming the owner.
 #
 #   tests/owner-name.sh
 #

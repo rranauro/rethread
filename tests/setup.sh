@@ -6,6 +6,7 @@
 # the stamped script copy (#121, #128). Then that the rethread plugin's setup
 # skill sets up a folder with no clone (#128): it refuses what bin/brain setup
 # does, all before any write, but needs no clone, and ends as bin/brain setup does.
+# Guards: what an install receives and how the plugin is developed and released: the plugin's setup skill and bin/brain setup.
 #
 #   tests/setup.sh
 set -uo pipefail

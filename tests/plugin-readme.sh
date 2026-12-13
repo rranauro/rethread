@@ -2,6 +2,7 @@
 # Checks the README at the top of the rethread plugin's folder, the owner's (#25;
 # DEVELOPING.md *The plugin*, *Its own README*). tests/what-ships.sh checks it
 # names no owner, project or home folder, as it checks every file there.
+# Guards: what an install receives: the rethread plugin's own README.
 #
 #   tests/plugin-readme.sh
 set -uo pipefail

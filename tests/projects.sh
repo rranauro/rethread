@@ -20,6 +20,7 @@
 # bin/skills.py: a home is `content` or who maintains it, two projects may not
 # give one skill two masters, and `repo`, a home no longer, is reported with what
 # to give instead (DEVELOPING.md, Skills; #64).
+# Guards: what an install receives: INTAKE.md and the project declarations the shipped recipe asks for.
 #
 #   tests/projects.sh            check INTAKE.md and the rethread folder's projects/
 #   tests/projects.sh <dir>      check another projects directory

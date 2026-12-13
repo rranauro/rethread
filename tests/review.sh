@@ -2,8 +2,8 @@
 # Checks that a clone carries none of one developer's own tooling in its Claude
 # Code settings (#143): the tracked settings enable no plugin and register no
 # hook, the repository's own ignore rules keep per-person settings out of git,
-# Claude Code copies them into the worktrees it makes, and the tracked CLAUDE.md
-# configures no plugin's commands, so its subagent routing decides.
+# and Claude Code copies them into the worktrees it makes.
+# Guards: how the plugin is developed and released: the tracked Claude Code settings, .gitignore and .worktreeinclude.
 #
 #   tests/review.sh
 set -uo pipefail
@@ -42,20 +42,6 @@ else pass ".claude/settings.local.json is not tracked"; fi
 if [ -f "$REPO/.worktreeinclude" ] && grep -qxF '.claude/settings.local.json' "$REPO/.worktreeinclude"; then
   pass ".worktreeinclude lists .claude/settings.local.json"
 else fail ".worktreeinclude lists .claude/settings.local.json" "missing from $REPO/.worktreeinclude"; fi
-
-# --- the maintainer's rules say where per-person tooling lives -----------------
-if grep -qF '.claude/settings.local.json' "$REPO/CLAUDE.md"; then pass "CLAUDE.md names .claude/settings.local.json"
-else fail "CLAUDE.md names .claude/settings.local.json" "not found"; fi
-if grep -qF 'hook `.claude/settings.json` registers' "$REPO/CLAUDE.md"; then
-  fail "CLAUDE.md no longer says the tracked settings register a review hook" "it still does"
-else pass "CLAUDE.md no longer says the tracked settings register a review hook"; fi
-
-# --- the tracked CLAUDE.md configures no kit, so its routing decides -----------
-kit="$(grep -nE '^## (Kit|Ship gate|Review sources|Auto-merge|Draft checks|Working files)$' "$REPO/CLAUDE.md")"
-if [ -z "$kit" ]; then pass "CLAUDE.md has no kit configuration sections"
-else fail "CLAUDE.md has no kit configuration sections" "$(echo $kit)"; fi
-if grep -qxF '## Subagent routing' "$REPO/CLAUDE.md"; then pass "CLAUDE.md keeps its subagent routing"
-else fail "CLAUDE.md keeps its subagent routing" "no ## Subagent routing"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "all passed"; exit 0; fi

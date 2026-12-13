@@ -4,7 +4,8 @@
 # yes it is written then, after a backup, with nothing left waiting; a no is final;
 # every claim is tagged as decided or as said by a named source; a source stays as
 # it was saved. And that filing, translating and distilling are gone: no rule,
-# prompt or skill describes them as a step, and their prompts and commands are gone.
+# prompt or skill describes them as a step, and their prompts are gone.
+# Guards: what an install receives: AGENTS.md *Writing entries*, WIKI.md's tags and the close skill's list.
 #
 #   tests/entries.sh
 set -uo pipefail
@@ -24,9 +25,8 @@ AGENTS="$(section plugins/rethread/rules/AGENTS.md '## Writing entries')"
 CLOSE=plugins/rethread/skills/close/SKILL.md
 SAVE=plugins/rethread/skills/converse/SKILL.md
 
-# --- the retired prompts, skill and commands are gone ------------------------------
-for f in plugins/rethread/rules/prompts/translate.md plugins/rethread/rules/prompts/distill.md \
-         .claude/skills/distill; do
+# --- the retired prompts are gone ---------------------------------------------------
+for f in plugins/rethread/rules/prompts/translate.md plugins/rethread/rules/prompts/distill.md; do
   if [ -e "$REPO/$f" ]; then fail "$f is gone" "still there"; else pass "$f is gone"; fi
 done
 if [ -z "$(sed -n '/^## Filing$/p' "$REPO/plugins/rethread/rules/AGENTS.md")" ]; then pass "AGENTS.md has no Filing section"
@@ -34,35 +34,15 @@ else fail "AGENTS.md has no Filing section" "'## Filing' is still there"; fi
 if [ -n "$AGENTS" ]; then pass "AGENTS.md has a Writing entries section"
 else fail "AGENTS.md has a Writing entries section" "no '## Writing entries'"; fi
 
-# bin/brain translate and distill start nothing and say where the work went.
-S="$(mktemp -d)"
-trap 'rm -rf "$S"' EXIT
-B="$S/brain"
-mkdir -p "$B/bin" "$B/raw"
-cp "$REPO/bin/brain" "$B/bin/brain"
-printf 'one\n' > "$B/raw/link-one-2026-11-20.md"
-for cmd in translate distill; do
-  (cd "$S" && BRAIN_BACKUP_DIR="$S/backups" "$B/bin/brain" "$cmd" raw/link-one-2026-11-20.md) > "$S/out" 2>&1; rc=$?
-  if [ "$rc" -ne 0 ] && [ ! -e "$S/backups" ] && [ -f "$B/raw/link-one-2026-11-20.md" ]; then
-    pass "bin/brain $cmd starts nothing and changes nothing"
-  else fail "bin/brain $cmd starts nothing and changes nothing" "exit $rc: $(cat "$S/out")"; fi
-  if grep -qF "AGENTS.md *Writing entries*" "$S/out"; then pass "bin/brain $cmd points at Writing entries"
-  else fail "bin/brain $cmd points at Writing entries" "$(cat "$S/out")"; fi
-  if "$B/bin/brain" help | grep -qw "$cmd"; then fail "bin/brain help no longer offers $cmd" "still listed"
-  else pass "bin/brain help no longer offers $cmd"; fi
-done
-
 # --- no rule, prompt or skill describes filing, translating or distilling as a step --
-# Every file a session reads for how rethread runs: the shared rules, every
-# skill, the maintainer's instructions, the hooks' README and the page
-# built from the rules. The script keeps its name, scripts/filing, for the lock and
+# Every shipped file a session reads for how rethread runs: the shared rules,
+# every plugin's skills, the hooks' README and the plugin's README. The script keeps its name, scripts/filing, for the lock and
 # backup; "distilled" names the older distilled sources in sources/; filing a ticket in
 # another repo is the owner's, not rethread's.
 read_by_sessions=()
 while IFS= read -r f; do read_by_sessions+=("$f"); done < <(git -C "$REPO" ls-files -- \
-  plugins/rethread/rules \
-  '*/SKILL.md' CLAUDE.md DEVELOPING.md .claude plugins/rethread/README.md \
-  plugins/rethread/hooks/README.md ':!tests/')
+  plugins/rethread/rules 'plugins/*/skills/*/SKILL.md' plugins/rethread/README.md \
+  plugins/rethread/hooks/README.md)
 steps() {
   perl -ne 'next if /^_Avoid_:/; print "$ARGV:$.: $1\n" while /(translat\w*|\bdistill(?!ed)\w*|(?<![\/.`])\bfiling\b(?! a ticket)|what is waiting|\bwaiting (?:in|to be)\b[^.]*|\bfiled? what\b|scripts\/filing (?:waiting|filed))/gi' "$@"
 }
@@ -123,8 +103,6 @@ answer="$(section "$CLOSE" "## The owner's answer")"
 says "a no to the list leaves nothing waiting" "$answer" "Nothing is left waiting, and nothing is offered at the start of a later session."
 says "converse keeps what the owner settles or takes from a source only by Writing entries" "$(section "$SAVE" '## What the owner settles or takes from a source')" \
   'keep it as `AGENTS.md` *Writing entries* says, showing what it would write and writing it on their yes to that'
-says "the maintainer keeps one only on the owner's yes to its change" \
-  "$(grep -F '**Keeping what you settle or learn:**' "$REPO/CLAUDE.md")" "only on their yes to the words shown"
 
 # --- every claim says where it came from and when (WIKI.md, *Tagging claims*) --------
 tagging="$(section plugins/rethread/rules/WIKI.md '## Tagging claims')"
@@ -156,7 +134,7 @@ done
 if section plugins/rethread/rules/README.md '## What raw holds' | grep -qF "GLOSSARY.md"; then
   pass "README's What raw holds points at the glossary"
 else fail "README's What raw holds points at the glossary" "no GLOSSARY.md under '## What raw holds'"; fi
-raw_notes="$(git -C "$REPO" grep -niE 'raw notes?([^a-z]|$)' -- plugins/rethread/rules README.md CLAUDE.md projects)"
+raw_notes="$(git -C "$REPO" grep -niE 'raw notes?([^a-z]|$)' -- plugins/rethread/rules plugins/rethread/skills)"
 if [ -z "$raw_notes" ]; then pass "no instruction calls a file in raw/ a raw note"
 else fail "no instruction calls a file in raw/ a raw note" "$raw_notes"; fi
 

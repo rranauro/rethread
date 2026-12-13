@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests for scripts/slugify and scripts/archive-file. Runs against a throwaway copy
 # of the plugin's scripts/ in a temp dir, so the real raw/ and archive/ are never touched.
+# Guards: what an install receives: the plugin's slugify and archive-file scripts.
 #
 #   tests/archive-file.sh
 set -uo pipefail

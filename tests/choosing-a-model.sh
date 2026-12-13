@@ -3,11 +3,11 @@
 # kept here once, word for word in the three places an owner meets it. The setup
 # skill says it once setting up is done, before the walkthrough; the plugin's own
 # README keeps it beside *Setting it up*, for an owner with only the zip; and the
-# repository's README, a shared rule every session reads first, keeps it so a
-# session asked which model to start on answers from it (tests/plugin-rules.sh
-# keeps the plugin's copy of it). Only formatting may differ, so each line is
+# shared rules' README (plugins/rethread/rules/README.md), which every session
+# reads first, keeps it so a session asked which model to start on answers from it. Only formatting may differ, so each line is
 # checked without its leading marker. To change the advice, change TEXT and the
 # three copies together. And no skill picks a model of its own.
+# Guards: what an install receives: the model advice in the setup skill and the plugin's READMEs.
 #
 #   tests/choosing-a-model.sh
 set -uo pipefail
@@ -47,10 +47,10 @@ has "$SKILL" "it is said, asking nothing and writing nothing to the rethread fol
 # --- each README keeps it in a section of its own -----------------------------------
 carries "the plugin's own README keeps it, for an owner with only the zip" \
   "plugins/rethread/README.md, under ## Choosing a model" "$(section plugins/rethread/README.md "Choosing a model")"
-carries "the repository's README keeps it, so every session can answer from it" \
-  "README.md, under ## Choosing a model" "$(section plugins/rethread/rules/README.md "Choosing a model")"
+carries "the shared rules' README keeps it, so every session can answer from it" \
+  "plugins/rethread/rules/README.md, under ## Choosing a model" "$(section plugins/rethread/rules/README.md "Choosing a model")"
 
-# --- no skill, Rethread's, an add-on's or a Cowork one's, names a model --------
+# --- no skill, Rethread's or an add-on's, names a model ---------------------------
 # Whether Cowork honours model: in a plugin skill is undocumented, so each runs on
 # whichever model the conversation has.
 named="$(python3 -I - "$REPO" <<'PY' 2>&1
@@ -58,8 +58,7 @@ import pathlib, sys
 repo = pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(repo / "plugins/rethread/scripts"))
 import frontmatter
-for s in sorted([*repo.glob("plugins/*/skills/*/SKILL.md"),
-                *repo.glob("skills/*/SKILL.md")]):
+for s in sorted(repo.glob("plugins/*/skills/*/SKILL.md")):
     if "model" in (frontmatter.split(s.read_text())[0] or {}):
         print(s.relative_to(repo))
 PY

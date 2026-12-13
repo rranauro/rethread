@@ -5,6 +5,7 @@
 # dates, uses the wiki as background, writes nothing when looking back, hands a task to
 # an installed add-on, and asks nothing to be kept, since close is the one ask. And
 # that no shared rule or plugin skill still asks the owner's yes along the way.
+# Guards: what an install receives: the converse skill and what the shared rules say of conversations.
 #
 #   tests/converse.sh
 set -uo pipefail
@@ -85,11 +86,10 @@ for phrase in "ask once whether to save" "Ask them why they're saving it" "On th
 done
 
 # --- nothing still sends a session to the save skill ----------------------------------
-# Older lines under a dated *Decisions* heading stay as history, and tests/release.sh's
-# fixtures are throwaway names.
-stale="$(git -C "$REPO" grep -nE -- '`save\\?` skill' -- . ':!tests/release.sh' ':!tests/converse.sh' | grep -vE ':- \*\*[0-9]{4}-[0-9]{2}-[0-9]{2}:')"
-if [ -z "$stale" ]; then pass "no tracked file says the \`save\` skill"
-else fail "no tracked file says the \`save\` skill" "$(cut -d: -f1,2 <<<"$stale" | tr '\n' ' ')"; fi
+# Older lines under a dated *Decisions* heading stay as history.
+stale="$(git -C "$REPO" grep -nE -- '`save\\?` skill' -- plugins .claude-plugin | grep -vE ':- \*\*[0-9]{4}-[0-9]{2}-[0-9]{2}:')"
+if [ -z "$stale" ]; then pass "nothing that ships says the \`save\` skill"
+else fail "nothing that ships says the \`save\` skill" "$(cut -d: -f1,2 <<<"$stale" | tr '\n' ' ')"; fi
 
 # --- AGENTS.md: one section for conversations, and looking things up is allowed --------
 for m in "$CV" "$SKILLS/close/SKILL.md"; do

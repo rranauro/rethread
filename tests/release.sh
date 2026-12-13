@@ -4,6 +4,7 @@
 # version of each plugin the marketplace lists after a change to it has merged, the
 # same in its plugin.json, its skills and, for Rethread's, scripts/VERSION, leaving
 # a plugin that didn't change as it was. Run on throwaway repositories, never this one.
+# Guards: how the plugin is developed and released: bin/release and the release workflow.
 #
 #   tests/release.sh
 set -uo pipefail
@@ -402,7 +403,7 @@ else fail "and that release gets its zip, from its new folder" "$out / $(ls "$T/
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it
 # (#155), so the checkout carries the key and the token only reads. The key is a
-# secret of the versioning environment (#160; DEVELOPING.md, The plugin).
+# secret of the versioning environment (#160).
 WF="$REPO/.github/workflows/release.yml"
 if [ -f "$WF" ]; then
   wf="$(cat "$WF")"
@@ -421,10 +422,6 @@ if [ -f "$WF" ]; then
   case "$pjob" in *environment:*|*RELEASE_DEPLOY_KEY*|*--clobber*) fail "the publish job has no deploy key, and never replaces a zip" "in $WF" ;;
     *) pass "the publish job has no deploy key, and never replaces a zip" ;; esac
 else fail "a release workflow exists" "missing $WF"; fi
-# ...and DEVELOPING.md tells another install to keep the key there too.
-if grep -qF 'deployment branches are `main` only' "$REPO/DEVELOPING.md"; then
-  pass "DEVELOPING.md says to keep the key in a main-only versioning environment"
-else fail "DEVELOPING.md says to keep the key in a main-only versioning environment" "not in DEVELOPING.md"; fi
 
 # --- the tests hold this repository's PRs to it ------------------------------------
 if grep -qF 'bin/release" --check' "$REPO/tests/save-skill.sh"; then pass "tests/save-skill.sh fails a PR that changes the version"

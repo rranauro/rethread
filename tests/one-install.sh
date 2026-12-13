@@ -6,6 +6,7 @@
 # says to report on #1, and a failed guard check is uninstalled; nothing a
 # session reading the shared rules reads offers /distill. And no developer-only
 # branch comes back into the rules, prompts, the plugin's skills or its hooks.
+# Guards: what an install receives: the shared rules, skills and hooks treating every install alike.
 #
 #   tests/one-install.sh
 set -uo pipefail

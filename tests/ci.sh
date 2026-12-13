@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Checks that a PR is gated on every test (#47): bin/test is the one list of
-# tests, and GitHub's workflow runs it.
+# tests, and GitHub's workflow runs it. And that every test says what it guards
+# (#67): what an install receives, or how the plugin is developed and released.
+# Guards: how the plugin is developed and released: bin/test, the tests workflow, and every test's Guards line.
 #
 #   tests/ci.sh
 set -uo pipefail
@@ -58,6 +60,17 @@ else fail "the workflow runs bin/test" "it runs '$runs'"; fi
 others="$(git -C "$REPO" grep -lE 'for [a-z]+ in [^;]*tests/\*\.sh' -- . ':!bin/test' ':!tests/ci.sh')"
 if [ -z "$others" ]; then pass "no other file keeps its own loop over tests/*.sh"
 else fail "no other file keeps its own loop over tests/*.sh" "$others"; fi
+
+# --- every test says what it guards (#67) ----------------------------------------
+# A test checks either what an install receives (anything under plugins/, and the
+# marketplace listing) or how the plugin is developed and released, and says which.
+unguarded=""
+for t in "$REPO"/tests/*.sh; do
+  grep -qE '^# Guards: (what an install receives|how the plugin is developed and released)' "$t" \
+    || unguarded+=" ${t#"$REPO"/}"
+done
+if [ -z "$unguarded" ]; then pass "every test has a Guards line saying what it guards"
+else fail "every test has a Guards line saying what it guards" "none in:$unguarded"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "all passed"; exit 0; fi

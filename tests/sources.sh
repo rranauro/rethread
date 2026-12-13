@@ -3,6 +3,7 @@
 # separate distilled file made (#54), that a later session can find it, and that
 # the older distilled sources in sources/ still hold to the form they were
 # written in (#38): dated, and listed once in sources/INDEX.md.
+# Guards: what an install receives: SOURCES.md and how a saved source is found.
 #
 #   tests/sources.sh            check the repo and the real sources/
 #   tests/sources.sh <dir>      check another sources directory
@@ -45,7 +46,7 @@ if [ -f "$REPO/plugins/rethread/rules/SOURCES.md" ]; then pass "SOURCES.md exist
 for f in plugins/rethread/rules/AGENTS.md plugins/rethread/rules/README.md plugins/rethread/skills/converse/SKILL.md; do
   has "$f" "$f points at SOURCES.md" 'SOURCES.md'
 done
-for f in plugins/rethread/rules/prompts/distill.md .claude/skills/distill/SKILL.md; do
+for f in plugins/rethread/rules/prompts/distill.md; do
   if [ -e "$REPO/$f" ]; then fail "$f is gone" "still there"; else pass "$f is gone"; fi
 done
 
