@@ -17,9 +17,9 @@
 # against the plugin's rules/INTAKE.md, as Intake's are read (AGENTS.md, For the curator).
 #
 # Each skill a project uses is declared as `<name>: <home>`, read by
-# bin/skills.py: a `repo` home must hold the skill's master at
-# skills/<name>/SKILL.md, and two projects may not give one skill two masters
-# (skills/README.md).
+# bin/skills.py: a home is `content` or who maintains it, two projects may not
+# give one skill two masters, and `repo`, a home no longer, is reported with what
+# to give instead (DEVELOPING.md, Skills; #64).
 #
 #   tests/projects.sh            check INTAKE.md and the rethread folder's projects/
 #   tests/projects.sh <dir>      check another projects directory
@@ -116,10 +116,12 @@ for p in sorted(x for x in d.iterdir() if x.is_dir()):
         if home == "plugin" or name in carried:
             print(f"{p.name}: skill '{name}' is the plugin's, which carries its skills to every project; list only the skills beyond those")
             continue
+        if home == "repo":  # retired with skills/ (#64)
+            print(f"{p.name}: skill '{name}': `repo` is no longer a home: give `content`, with its master in "
+                  f"projects/{p.name}/content/skills/{name}/, or who maintains it")
+            continue
         master = skills.master_dir(root, p, name, home)
         homes.setdefault(name, {}).setdefault(str(master or home), []).append(p.name)
-        if home == "repo" and not (master / "SKILL.md").is_file():
-            print(f"{p.name}: skill '{name}' is maintained in the repo, but {master.relative_to(root)}/SKILL.md is missing")
     for k, v in fields.items():
         for item in v if isinstance(v, list) else [v]:
             if "://" in item:
@@ -218,6 +220,10 @@ for p in "$FIX"/bad/*/; do
   if grep -q "^$name: " <<<"$bad"; then pass "bad case $name is caught"
   else fail "bad case $name is caught" "the check found nothing"; fi
 done
+
+want="skill-repo-home: skill 'sample-skill': \`repo\` is no longer a home: give \`content\`, with its master in projects/skill-repo-home/content/skills/sample-skill/, or who maintains it"
+if grep -qxF -- "$want" <<<"$bad"; then pass "a declaration that gives \`repo\` says what to give instead"
+else fail "a declaration that gives \`repo\` says what to give instead" "$(grep '^skill-repo-home: ' <<<"$bad")"; fi
 
 n="$(grep -c '^copies-a-shared-rule: ' <<<"$bad")"
 if [ "$n" -eq 2 ]; then pass "every copied stretch is reported, each once"

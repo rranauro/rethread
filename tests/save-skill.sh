@@ -176,17 +176,17 @@ for f in AGENTS.md CLAUDE.md README.md; do has "$f" "$f names the converse skill
 recipe=prompts/adding-a-project.md
 step="$(grep -E '^7\. \*\*Connectors and skills' "$REPO/$recipe")"
 case "$step" in
-  *rethread*skills/README.md*) pass "setup tells the owner how the plugin's skills get there" ;;
+  *rethread*plugins/rethread/README.md*) pass "setup tells the owner how the plugin's skills get there" ;;
   *) fail "setup tells the owner how the plugin's skills get there" "step 7 of $recipe: $step" ;;
 esac
 if grep -E '^9\. ' "$REPO/$recipe" | grep -qF "which version of rethread"; then pass "setup's final check asks for the skill's version"
 else fail "setup's final check asks for the skill's version" "not in step 9 of $recipe"; fi
 
 # --- one place says how it is installed, updated and checked --------------------------
-delivery="$(awk '/^## The plugin/{on=1;next} on&&/^## /{exit} on' "$REPO/skills/README.md")"
+delivery="$(awk '/^## The plugin/{on=1;next} on&&/^## /{exit} on' "$REPO/DEVELOPING.md")"
 for phrase in "Sync automatically" "bin/brain skills" "which version of rethread" "release workflow" "leaves the version alone"; do
-  if grep -qF -- "$phrase" <<<"$delivery"; then pass "skills/README.md, The plugin, says: $phrase"
-  else fail "skills/README.md, The plugin, says: $phrase" "not under '## The plugin'"; fi
+  if grep -qF -- "$phrase" <<<"$delivery"; then pass "DEVELOPING.md, The plugin, says: $phrase"
+  else fail "DEVELOPING.md, The plugin, says: $phrase" "not under '## The plugin'"; fi
 done
 
 echo

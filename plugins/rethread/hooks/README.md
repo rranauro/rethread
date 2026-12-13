@@ -55,7 +55,7 @@ So before `Read`, `Glob`, `Grep` and the shell of a Cowork session whose host is
 
 ## Installing them (the owner)
 
-They come with the `rethread` plugin, installed once for the account (`skills/README.md`, *The plugin*, says how it is installed and updated). There is nothing else to install.
+They come with the `rethread` plugin, installed once for the account (the plugin's own README, *Setting it up* and *Updating it*, says how it is installed and updated). There is nothing else to install.
 
 **An account that installed `house-rules` before 1.8.0** uninstalls it at claude.ai/plugins, so the same hooks don't run twice. Until then a refusal says so twice, once naming `house-rules` 1.2.0 and once the `rethread` plugin: that is the old plugin still installed, not a failure of the check below.
 
@@ -73,4 +73,4 @@ Then in Claude Code on the Mac, after a release has reached it:
 
 If any of these goes another way, uninstall the `rethread` plugin and stop. The hooks can't be uninstalled apart from the plugin's skills.
 
-**Changing them** is changing the plugin, version included (`skills/README.md`, *The plugin*).
+**Changing them** is changing the plugin, version included (Rethread's repository, `DEVELOPING.md` *The plugin*).

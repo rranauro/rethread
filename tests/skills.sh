@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Checks `bin/brain skills`, the drift report for rethread-owned skills
-# (skills/README.md). It builds a throwaway brain with one skill homed in the
-# repo, one homed in a project's content/, one carried by the plugin, and one
-# maintained elsewhere, then installs copies of them and checks what the report
-# says about each.
+# (DEVELOPING.md, Skills). It builds a throwaway brain with two skills homed in a
+# project's content/, one carried by the plugin, and one maintained elsewhere,
+# then installs copies of them and checks what the report says about each.
 #
 #   tests/skills.sh
 set -uo pipefail
@@ -28,12 +27,12 @@ account_memory: off
 mounts: []
 connectors: []
 skills:
-  - shared: repo
+  - shared: content
   - private: content
   - pdf: Anthropic, built in
 ---
 EOF
-skill "$T/brain/skills/shared" "shared master"
+skill "$T/brain/projects/p/content/skills/shared" "shared master"
 skill "$T/brain/projects/p/content/skills/private" "private master"
 skill "$T/brain/plugins/rethread/skills/carried" "carried master"
 
@@ -88,7 +87,7 @@ has "a file only in the copy is drift" 'notes.md only in the copy'
 # --- same size and timestamp, different words ------------------------------------
 # A shallow compare trusts matching size and mtime; the report must read the bytes.
 skill "$T/stamp/s/skills/shared" "shared masteR"
-touch -r "$T/brain/skills/shared/SKILL.md" "$T/stamp/s/skills/shared/SKILL.md"
+touch -r "$T/brain/projects/p/content/skills/shared/SKILL.md" "$T/stamp/s/skills/shared/SKILL.md"
 report "$T/stamp"
 has "a copy with the master's size and timestamp is still read" '^DRIFT +shared'
 
@@ -171,37 +170,35 @@ rm -rf "$T/brain/add-ons" "$T/brain/.claude-plugin"
 
 # --- two projects give one skill two homes ----------------------------------------
 mkdir -p "$T/brain/projects/q"
-sed -e 's/^name: P/name: Q/' -e 's/  - shared: repo/  - shared: content/' \
+sed -e 's/^name: P/name: Q/' -e '/  - private: content/d' \
   "$T/brain/projects/p/INSTRUCTIONS.md" > "$T/brain/projects/q/INSTRUCTIONS.md"
 report "$T/none"
-has "a skill with two homes is reported, not picked" '^TWO MASTERS +shared'
-has "two projects' own content homes are two masters too" '^TWO MASTERS +private'
+has "a skill two projects keep in their own content/ is reported, not picked" '^TWO MASTERS +shared'
+lacks "a skill only one of them declares has one master" '^TWO MASTERS +private'
 [ "$status" -ne 0 ] && pass "two homes exits non-zero" || fail "two homes exits non-zero" "exit 0"
 rm -rf "$T/brain/projects/q"
 
 # --- a declared master that isn't there ------------------------------------------
-rm -rf "$T/brain/skills/shared"
+rm -rf "$T/brain/projects/p/content/skills/shared"
 report "$T/none"
 has "a missing master is reported" '^NO MASTER +shared'
 [ "$status" -ne 0 ] && pass "a missing master exits non-zero" || fail "a missing master exits non-zero" "exit 0"
 
 # --- bin/brain runs it -----------------------------------------------------------
-# From a clone of its own, on the rethread folder that clone names (#140): the masters
-# are the clone's, the projects that declare skills are the rethread folder's.
-skill "$T/brain/skills/shared" "shared master"
+# From a clone of its own, on the rethread folder that clone names (#140): the plugin's
+# masters are the clone's, the projects that declare skills are the rethread folder's.
 R="$T/repo"; mkdir -p "$R/plugins/rethread"
 cp -R "$REPO/bin" "$R/bin"
 cp -R "$REPO/plugins/rethread/scripts" "$T/brain/plugins/rethread/skills" "$R/plugins/rethread/"
-cp -R "$T/brain/skills" "$R/skills"
 git -C "$R" init -q
 out="$(BRAIN_SKILL_COPIES="$T/none" "$R/bin/brain" skills 2>&1)"
 [ $? -ne 0 ] && pass "bin/brain skills fails with no rethread folder set" || fail "bin/brain skills fails with no rethread folder set" "$out"
 has "and says how to set one" 'bin/brain where <folder>'
 echo "# a rethread folder" > "$T/brain/BRAIN.md"
 "$R/bin/brain" where "$T/brain" >/dev/null 2>&1
-rm -rf "$T/brain/skills/shared"
+rm -rf "$T/brain/plugins/rethread/skills/carried"
 out="$(BRAIN_SKILL_COPIES="$T/none" "$R/bin/brain" skills 2>&1)"
-has "bin/brain skills runs the report, with a repo skill's master from the clone" '^not installed +shared'
+has "bin/brain skills runs the report, with the plugin's master from the clone" '^not installed +carried'
 has "and a project's declaration and content master from the rethread folder" '^not installed +private'
 
 echo

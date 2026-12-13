@@ -357,7 +357,7 @@ else fail "with everything published, --zips writes nothing" "$status: $out"; fi
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it
 # (#155), so the checkout carries the key and the token only reads. The key is a
-# secret of the versioning environment (#160; skills/README.md, The plugin).
+# secret of the versioning environment (#160; DEVELOPING.md, The plugin).
 WF="$REPO/.github/workflows/release.yml"
 if [ -f "$WF" ]; then
   wf="$(cat "$WF")"
@@ -376,10 +376,10 @@ if [ -f "$WF" ]; then
   case "$pjob" in *environment:*|*RELEASE_DEPLOY_KEY*|*--clobber*) fail "the publish job has no deploy key, and never replaces a zip" "in $WF" ;;
     *) pass "the publish job has no deploy key, and never replaces a zip" ;; esac
 else fail "a release workflow exists" "missing $WF"; fi
-# ...and skills/README.md tells another install to keep the key there too.
-if grep -qF 'deployment branches are `main` only' "$REPO/skills/README.md"; then
-  pass "skills/README.md says to keep the key in a main-only versioning environment"
-else fail "skills/README.md says to keep the key in a main-only versioning environment" "not in skills/README.md"; fi
+# ...and DEVELOPING.md tells another install to keep the key there too.
+if grep -qF 'deployment branches are `main` only' "$REPO/DEVELOPING.md"; then
+  pass "DEVELOPING.md says to keep the key in a main-only versioning environment"
+else fail "DEVELOPING.md says to keep the key in a main-only versioning environment" "not in DEVELOPING.md"; fi
 
 # --- the tests hold this repository's PRs to it ------------------------------------
 if grep -qF 'bin/release" --check' "$REPO/tests/save-skill.sh"; then pass "tests/save-skill.sh fails a PR that changes the version"

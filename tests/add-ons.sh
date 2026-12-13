@@ -107,7 +107,7 @@ for want in "An **add-on** is a task skill a project may use, kept as a plugin o
 done
 
 # --- what the maintainer is told --------------------------------------------------------
-has skills/README.md "skills/README.md says where an add-on's master is" 'add-ons/<name>/skills/<skill>/'
+has DEVELOPING.md "DEVELOPING.md says where an add-on's master is" 'add-ons/<name>/skills/<skill>/'
 has DEVELOPING.md "DEVELOPING.md says what add-ons/ holds" '`/add-ons`'
 
 echo
