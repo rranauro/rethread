@@ -10,7 +10,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-V=add-ons/make-video/skills/make-video/SKILL.md
+V=plugins/make-video/skills/make-video/SKILL.md
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }

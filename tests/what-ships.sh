@@ -81,11 +81,11 @@ in_file "the marketplace listing is checked, but for who made it" .claude-plugin
   '{\n  "owner": {"name": "Examplia"},\n  "description": "For Examplia."\n}\n' 'named .claude-plugin/marketplace.json:3'
 in_file "what doesn't ship isn't checked" docs/x.md 'Examplia at /Users/examplia/x.\n' ''
 # Every plugin the listing names ships, an add-on's as much as Rethread's (#5).
-printf '{\n  "plugins": [{"name": "rethread", "source": "./%s"}, {"name": "clip", "source": "./add-ons/clip"}]\n}\n' "$P" > "$W/.claude-plugin/marketplace.json"
-in_file "an add-on the marketplace lists is checked too" add-ons/clip/skills/clip/SKILL.md 'For Acme Shop.\n' "named add-ons/clip/skills/clip/SKILL.md:1"
-in_file "an add-on's home folders are checked too" add-ons/clip/x.md 'cd /Users/someone/dev\n' "home add-ons/clip/x.md:1"
+printf '{\n  "plugins": [{"name": "rethread", "source": "./%s"}, {"name": "clip", "source": "./plugins/clip"}]\n}\n' "$P" > "$W/.claude-plugin/marketplace.json"
+in_file "an add-on the marketplace lists is checked too" plugins/clip/skills/clip/SKILL.md 'For Acme Shop.\n' "named plugins/clip/skills/clip/SKILL.md:1"
+in_file "an add-on's home folders are checked too" plugins/clip/x.md 'cd /Users/someone/dev\n' "home plugins/clip/x.md:1"
 git -C "$W" checkout -q -- .claude-plugin/marketplace.json
-in_file "a folder the marketplace doesn't list isn't checked" add-ons/clip/x.md 'For Acme Shop.\n' ''
+in_file "a folder the marketplace doesn't list isn't checked" plugins/clip/x.md 'For Acme Shop.\n' ''
 in_file "a home folder is found, even where it says who made the plugin" $P/.claude-plugin/plugin.json \
   '{\n  "author": {\n    "url": "file:/Users/someone/x"\n  }\n}\n' "home $P/.claude-plugin/plugin.json:3"
 in_file "a home folder is found" $P/x.md 'cd /Users/someone/dev\nls /home/someone\n' "home $P/x.md:1

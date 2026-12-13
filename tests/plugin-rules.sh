@@ -57,7 +57,7 @@ done
 # name the repository and its masters on purpose (AGENTS.md *Where the rules are
 # read from*). The repository's own instructions (CLAUDE.md) say the rest there.
 repo='(brain|rethread)'"'"'s (own )?repository|\bmasters\b|\bgit tracks?\b'
-hits="$(git -C "$REPO" ls-files -z -- 'plugins/rethread/skills/*/SKILL.md' 'add-ons/*/skills/*/SKILL.md' | (cd "$REPO" && xargs -0 grep -nHiE -- "$dev|$repo"))"
+hits="$(git -C "$REPO" ls-files -z -- 'plugins/*/skills/*/SKILL.md' | (cd "$REPO" && xargs -0 grep -nHiE -- "$dev|$repo"))"
 if [ -z "$hits" ]; then pass "no skill the plugin carries says what only rethread's repository uses"
 else fail "no skill the plugin carries says what only rethread's repository uses" "$hits"; fi
 for line in 'in a Claude Code session in rethread'"'"'s repository, the rethread folder `bin/brain where` names' \
@@ -146,7 +146,7 @@ while IFS= read -r f; do
   esac
   if hits="$(grep -nF -- "/mnt/skills/" "$REPO/$f")"; then fail "$f names no path only one host has" "$hits"
   else pass "$f names no path only one host has"; fi
-done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md' 'add-ons/*/skills/*/SKILL.md' \
+done < <(git -C "$REPO" ls-files -- 'plugins/*/skills/*/SKILL.md' \
            INTAKE.md templates/project-INSTRUCTIONS.md)
 
 # --- the read-first skill: what a project's Instructions line sends a session to (#27) ---
@@ -167,7 +167,7 @@ inbrain="- **In the rethread folder:** a session whose instructions send it to t
 while IFS= read -r f; do
   if grep -qF -- "$inbrain" "$REPO/$f"; then pass "$f says a session of the rethread folder is one sent to its AGENTS.md"
   else fail "$f says a session of the rethread folder is one sent to its AGENTS.md" "no: $inbrain"; fi
-done < <(git -C "$REPO" ls-files -- 'plugins/rethread/skills/*/SKILL.md' 'add-ons/*/skills/*/SKILL.md' | grep -vE '/(setup|curate|read-first)/')
+done < <(git -C "$REPO" ls-files -- 'plugins/*/skills/*/SKILL.md' | grep -vE '/(setup|curate|read-first)/')
 # A maintainer skill runs only in the repository, so it names only the masters.
 while IFS= read -r f; do
   if grep -qF "repository's masters" "$REPO/$f"; then pass "$f says it reads the repository's masters"

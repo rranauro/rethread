@@ -32,7 +32,9 @@ root = repo / sys.argv[2]
 m = json.loads((repo / ".claude-plugin/marketplace.json").read_text())
 ours = [x for x in m["plugins"] if x["name"] == "rethread"]
 assert len(ours) == 1, [x["name"] for x in m["plugins"]]
-assert sorted(d.name for d in (repo / "plugins").iterdir()) == ["rethread"], "plugins/ holds another plugin"
+# plugins/ holds the plugins the listing names, each add-on beside Rethread's (#65).
+assert sorted(f"./plugins/{d.name}" for d in (repo / "plugins").iterdir()) == sorted(x["source"] for x in m["plugins"]), \
+    "plugins/ holds a folder the listing doesn't name"
 assert (repo / ours[0]["source"]).resolve() == root.resolve(), f"source is {ours[0]['source']}"
 meta = json.loads((root / ".claude-plugin/plugin.json").read_text())
 assert meta["name"] == "rethread", meta["name"]

@@ -117,7 +117,7 @@ else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi
 # a letter is allowed; GLOSSARY.md names "note" only to avoid it.
 # Globs expand from the repository root, wherever the script was started.
 cd "$REPO" || exit 1
-files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md WIKI.md prompts/*.md templates/*.md plugins/rethread/skills/*/SKILL.md add-ons/*/skills/*/SKILL.md)
+files=(AGENTS.md CLAUDE.md README.md DEVELOPING.md WIKI.md prompts/*.md templates/*.md plugins/*/skills/*/SKILL.md)
 hits="$(perl -ne 'print "$ARGV:$.: $_" if /(?<![-\w])notes?(?![-\w])/i; close ARGV if eof' "${files[@]}")"
 if [ -z "$hits" ]; then pass "no system instruction file says \"note\""
 else fail "no system instruction file says \"note\"" "$hits"; fi

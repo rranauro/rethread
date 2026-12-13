@@ -154,19 +154,19 @@ cp "$T/p.before" "$p"
 # --- an add-on the marketplace lists says what it carries too (#5) -------------------
 # Its skill's copies are those inside an installed copy of that add-on, not Rethread's.
 mkdir -p "$T/brain/.claude-plugin"
-printf '{"plugins": [{"name": "rethread", "source": "./plugins/rethread"}, {"name": "clip", "source": "./add-ons/clip"}]}\n' \
+printf '{"plugins": [{"name": "rethread", "source": "./plugins/rethread"}, {"name": "clip", "source": "./plugins/clip"}]}\n' \
   > "$T/brain/.claude-plugin/marketplace.json"
-skill "$T/brain/add-ons/clip/skills/clipping" "clipping master"
+skill "$T/brain/plugins/clip/skills/clipping" "clipping master"
 report "$T/none"
 has "an add-on's skill is checked" '^not installed +clipping'
 plugin "$T/addon/x/clip" clip; skill "$T/addon/x/clip/skills/clipping" "clipping master"
 plugin "$T/addon/x/rethread" rethread; skill "$T/addon/x/rethread/skills/clipping" "clipping, in another plugin"
 report "$T/addon"
 has "an add-on's skill counts only that add-on's installed copies" '^in sync +clipping  \(1 installed\)'
-skill "$T/brain/add-ons/clip/skills/carried" "carried master"
+skill "$T/brain/plugins/clip/skills/carried" "carried master"
 report "$T/none"
 has "a skill two listed plugins carry has two masters" '^TWO MASTERS +carried'
-rm -rf "$T/brain/add-ons" "$T/brain/.claude-plugin"
+rm -rf "$T/brain/plugins/clip" "$T/brain/.claude-plugin"
 
 # --- two projects give one skill two homes ----------------------------------------
 mkdir -p "$T/brain/projects/q"

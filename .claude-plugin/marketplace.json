@@ -22,7 +22,7 @@
         "name": "Ron Ranauro"
       },
       "category": "productivity",
-      "source": "./add-ons/make-video"
+      "source": "./plugins/make-video"
     }
   ]
 }
