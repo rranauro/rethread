@@ -75,8 +75,8 @@ done
 if [ "$(grep -n '^## Where a session runs$' "$REPO/README.md" | cut -d: -f1)" -lt "$(grep -n '^## Setting up$' "$REPO/README.md" | cut -d: -f1)" ] 2>/dev/null
 then pass "Where a session runs comes before Setting up"
 else fail "Where a session runs comes before Setting up" "missing or out of place in README.md"; fi
-has skills/README.md "skills/README.md defines a release" 'A **release** is the commit on `main` that sets the next version'
-has skills/README.md "skills/README.md defines a release zip" 'A **release zip** is one plugin at one version'
+has DEVELOPING.md "DEVELOPING.md defines a release" 'A **release** is the commit on `main` that sets the next version'
+has DEVELOPING.md "DEVELOPING.md defines a release zip" 'A **release zip** is one plugin at one version'
 has README.md "README.md's Add-ons defines an add-on" 'An **add-on** is a task skill a project may use'
 has AGENTS.md "Two roles says neither role is named for an app" 'neither is ever called "Cowork" or "Claude Code"'
 # No shared rule, skill or page cites the glossary for a word it no longer defines.

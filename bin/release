@@ -246,12 +246,12 @@ def check(top, base):
         now = version_of((top / p.meta).read_text())
         if was is None and now != FIRST:
             print(f"{p.name} is new on this branch at {now}. An add-on's first manifest is its first release, "
-                  f"so it starts at {FIRST} (skills/README.md, The plugin).")
+                  f"so it starts at {FIRST} (DEVELOPING.md, Add-ons).")
             bad = 1
             continue
         if was is not None and was != now:
             print(f"this branch changes the {p.name} plugin's version from {was} to {now}. A PR leaves it "
-                  f"alone: the release workflow sets it on main after the merge (skills/README.md, The plugin).")
+                  f"alone: the release workflow sets it on main after the merge (DEVELOPING.md, The plugin).")
             bad = 1
             continue
         wrong = [(w, v) for w, v in off(stamps(p, read(top, p)), now) if v is None or not new_since(w)]

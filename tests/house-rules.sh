@@ -1008,7 +1008,7 @@ report "run as shipped, the hooks refuse what they should, and a broken one lets
 recipe=prompts/adding-a-project.md
 has "$recipe" "setting up a project says the guard comes with the plugin" "come with the \`rethread\` plugin"
 has "$recipe" "setting up a project says where the guard is described" "plugins/rethread/hooks/README.md"
-has skills/README.md "the plugin's README says what its hooks do" "plugins/rethread/hooks/README.md"
+has DEVELOPING.md "DEVELOPING.md's The plugin says where its hooks are described" "plugins/rethread/hooks/README.md"
 has README.md "setting up installs one plugin" "Install the account's plugin, \`rethread\`"
 has "$recipe" "the final check confirms it is active" "touch -c"
 has AGENTS.md "Cowork is told what the refusals are" "house rules"

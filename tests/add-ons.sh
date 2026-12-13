@@ -113,7 +113,7 @@ for want in "An **add-on** is a task skill a project may use, kept as a plugin o
 done
 
 # --- what the maintainer is told --------------------------------------------------------
-has skills/README.md "skills/README.md says where an add-on's master is" 'plugins/<name>/skills/<skill>/'
+has DEVELOPING.md "DEVELOPING.md says where an add-on's master is" 'plugins/<name>/skills/<skill>/'
 has DEVELOPING.md "DEVELOPING.md says what plugins/ holds" '`/plugins` — every plugin the marketplace'
 has DEVELOPING.md "DEVELOPING.md says where an add-on is" 'one plugin each, at `plugins/<name>/`'
 

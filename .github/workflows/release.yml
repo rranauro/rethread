@@ -50,14 +50,14 @@ jobs:
           if [ "$(git rev-parse HEAD)" = "$before" ]; then exit 0; fi
           # Without the key, checkout used the read-only token, which can't push.
           if [ "$HAS_DEPLOY_KEY" != true ]; then
-            echo "::error::No RELEASE_DEPLOY_KEY secret in the versioning environment, so the release can't be pushed. Add a write deploy key and store its private key as that environment's secret (skills/README.md, The plugin)."
+            echo "::error::No RELEASE_DEPLOY_KEY secret in the versioning environment, so the release can't be pushed. Add a write deploy key and store its private key as that environment's secret (DEVELOPING.md, The plugin)."
             exit 1
           fi
           git push origin HEAD:main
 
   # Each plugin's last release as a zip on a GitHub Release, for an owner whose
   # Claude can't reach the marketplace and installs by Upload plugin (#22;
-  # skills/README.md, The plugin). It runs after the release job, checking main out
+  # DEVELOPING.md, The plugin). It runs after the release job, checking main out
   # afresh so it sees a release pushed seconds earlier, and decides from main's
   # history too: every release since the newest GitHub Release that has its zip
   # gets one, so a publish that failed is caught by the next run, even after a
@@ -91,7 +91,7 @@ jobs:
             tag="$name-v$version" file="$(basename "$zip")"
             if ! assets="$(gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null)"; then
               gh release create "$tag" "$zip" --target "$commit" --title "$name $version" --latest="$latest" \
-                --notes "The $name plugin at $version, to install where Claude can't reach the marketplace: download $file and, in Claude, Customize > Add > Upload plugin, without unzipping it. skills/README.md, The plugin, says how to install, tell and update it."
+                --notes "The $name plugin at $version, to install where Claude can't reach the marketplace: download $file and, in Claude, Customize > Add > Upload plugin, without unzipping it. The README.md at the top of the rethread zip says how to set a plugin up, tell which version you have and update it."
               echo "published $tag"
             elif ! grep -qxF "$file" <<<"$assets"; then
               gh release upload "$tag" "$zip"

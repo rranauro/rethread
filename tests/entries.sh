@@ -61,7 +61,7 @@ done
 read_by_sessions=()
 while IFS= read -r f; do read_by_sessions+=("$f"); done < <(git -C "$REPO" ls-files -- \
   AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md INTAKE.md prompts templates plugins/rethread/rules \
-  '*/SKILL.md' CLAUDE.md DEVELOPING.md skills/README.md .claude plugins/rethread/README.md \
+  '*/SKILL.md' CLAUDE.md DEVELOPING.md .claude plugins/rethread/README.md \
   plugins/rethread/hooks/README.md ':!tests/')
 steps() {
   perl -ne 'next if /^_Avoid_:/; print "$ARGV:$.: $1\n" while /(translat\w*|\bdistill(?!ed)\w*|(?<![\/.`])\bfiling\b(?! a ticket)|what is waiting|\bwaiting (?:in|to be)\b[^.]*|\bfiled? what\b|scripts\/filing (?:waiting|filed))/gi' "$@"
