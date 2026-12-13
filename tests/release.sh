@@ -161,9 +161,9 @@ g checkout -q main
 # Rethread's plugin and an add-on beside it: each gets a version of its own, raised
 # only when it changed, and a release of both is one commit naming each.
 A="$T/addons"; ga() { git -C "$A" -c user.name=t -c user.email=t@t "$@"; }
-RP="$A/plugins/rethread"; AP="$A/add-ons/clip"
+RP="$A/plugins/rethread"; AP="$A/plugins/clip"
 mkdir -p "$RP/.claude-plugin" "$RP/skills/save" "$RP/scripts" "$AP/.claude-plugin" "$AP/skills/clip" "$A/.claude-plugin"
-printf '{\n  "plugins": [\n    {"name": "rethread", "source": "./plugins/rethread"},\n    {"name": "clip", "source": "./add-ons/clip"}\n  ]\n}\n' > "$A/.claude-plugin/marketplace.json"
+printf '{\n  "plugins": [\n    {"name": "rethread", "source": "./plugins/rethread"},\n    {"name": "clip", "source": "./plugins/clip"}\n  ]\n}\n' > "$A/.claude-plugin/marketplace.json"
 printf '{\n  "name": "rethread",\n  "version": "2.3.0"\n}\n' > "$RP/.claude-plugin/plugin.json"
 printf -- '---\nname: save\n---\n\nThis is version 2.3.0.\n' > "$RP/skills/save/SKILL.md"; printf '2.3.0\n' > "$RP/scripts/VERSION"
 git init -q -b main "$A" && ga add -A && ga commit -qm start
@@ -186,34 +186,34 @@ else case "$out" in *clip*1.0.0*) pass "a PR that adds an add-on at another vers
   *) fail "a PR that adds an add-on at another version fails, and says it starts at 1.0.0" "$out" ;; esac; fi
 ga checkout -q -- "$AP" && ga checkout -q main && ga merge -q --no-ff -m "Merge add-clip" add-clip
 before="$(ga rev-list --count HEAD)"; out="$(arelease)"
-if [ "$(ga rev-list --count HEAD)" = "$before" ] && [ "$(astamps add-ons/clip)" = "1.0.0" ]; then
+if [ "$(ga rev-list --count HEAD)" = "$before" ] && [ "$(astamps plugins/clip)" = "1.0.0" ]; then
   pass "an add-on's first manifest is its first release: merging it releases nothing"
-else fail "an add-on's first manifest is its first release: merging it releases nothing" "$out / $(astamps add-ons/clip)"; fi
+else fail "an add-on's first manifest is its first release: merging it releases nothing" "$out / $(astamps plugins/clip)"; fi
 
-landed clip-one add-ons/clip/skills/clip/notes.md "one"; out="$(arelease)"
-if [ "$(astamps add-ons/clip)" = "1.1.0" ] && [ "$(astamps plugins/rethread)" = "2.3.0" ]; then
+landed clip-one plugins/clip/skills/clip/notes.md "one"; out="$(arelease)"
+if [ "$(astamps plugins/clip)" = "1.1.0" ] && [ "$(astamps plugins/rethread)" = "2.3.0" ]; then
   pass "a change to the add-on raises its version, and leaves Rethread's as it was"
-else fail "a change to the add-on raises its version, and leaves Rethread's as it was" "$out / clip $(astamps add-ons/clip), rethread $(astamps plugins/rethread)"; fi
-if [ "$(ga diff --name-only HEAD^ HEAD | sort | xargs)" = "add-ons/clip/.claude-plugin/plugin.json add-ons/clip/skills/clip/SKILL.md" ]; then
+else fail "a change to the add-on raises its version, and leaves Rethread's as it was" "$out / clip $(astamps plugins/clip), rethread $(astamps plugins/rethread)"; fi
+if [ "$(ga diff --name-only HEAD^ HEAD | sort | xargs)" = "plugins/clip/.claude-plugin/plugin.json plugins/clip/skills/clip/SKILL.md" ]; then
   pass "an add-on's release changes only its stamps, and it has no scripts' stamp"
 else fail "an add-on's release changes only its stamps, and it has no scripts' stamp" "$(ga diff --name-only HEAD^ HEAD | xargs)"; fi
 
 landed save-one plugins/rethread/skills/save/notes.md "one"; out="$(arelease)"
-if [ "$(astamps plugins/rethread)" = "2.4.0" ] && [ "$(astamps add-ons/clip)" = "1.1.0" ]; then
+if [ "$(astamps plugins/rethread)" = "2.4.0" ] && [ "$(astamps plugins/clip)" = "1.1.0" ]; then
   pass "a change to Rethread alone raises its version, and leaves the add-on's as it was"
-else fail "a change to Rethread alone raises its version, and leaves the add-on's as it was" "$out / rethread $(astamps plugins/rethread), clip $(astamps add-ons/clip)"; fi
+else fail "a change to Rethread alone raises its version, and leaves the add-on's as it was" "$out / rethread $(astamps plugins/rethread), clip $(astamps plugins/clip)"; fi
 
-landed both-a plugins/rethread/skills/save/notes.md "two"; landed both-b add-ons/clip/skills/clip/notes.md "two"
+landed both-a plugins/rethread/skills/save/notes.md "two"; landed both-b plugins/clip/skills/clip/notes.md "two"
 before="$(ga rev-list --count HEAD)"; out="$(arelease)"
 subject="$(ga log -1 --format=%s)"
-if [ "$(ga rev-list --count HEAD)" = "$((before + 1))" ] && [ "$(astamps plugins/rethread)" = "2.5.0" ] && [ "$(astamps add-ons/clip)" = "1.2.0" ] \
+if [ "$(ga rev-list --count HEAD)" = "$((before + 1))" ] && [ "$(astamps plugins/rethread)" = "2.5.0" ] && [ "$(astamps plugins/clip)" = "1.2.0" ] \
   && [[ "$subject" == *rethread*2.5.0* ]] && [[ "$subject" == *clip*1.2.0* ]]; then
   pass "both changed: one release commit raises each, and names each plugin it released"
 else fail "both changed: one release commit raises each, and names each plugin it released" "$out / $subject"; fi
 
-landed clip-leak add-ons/clip/skills/clip/notes.md "As Examplia said."
+landed clip-leak plugins/clip/skills/clip/notes.md "As Examplia said."
 before="$(ga rev-list --count HEAD)"; out="$(arelease)"
-if [ "$(ga rev-list --count HEAD)" = "$before" ] && [[ "$out" == *"add-ons/clip/skills/clip/notes.md:1"* ]] && [[ "$out" != *Examplia* ]]; then
+if [ "$(ga rev-list --count HEAD)" = "$before" ] && [[ "$out" == *"plugins/clip/skills/clip/notes.md:1"* ]] && [[ "$out" != *Examplia* ]]; then
   pass "an add-on that names the owner isn't released, nor is anything else"
 else fail "an add-on that names the owner isn't released, nor is anything else" "$out"; fi
 printf 'As the owner said.\n' > "$AP/skills/clip/notes.md"; ga commit -qam unleak
@@ -235,33 +235,33 @@ ga checkout -q -- "$RP/scripts/VERSION"
 # is checked for what ships and for its stamps as a release would be.
 arelease >/dev/null  # release what waits, so the new add-on is all that is left
 ga checkout -q -b add-reel main
-mkdir -p "$A/add-ons/reel/.claude-plugin" "$A/add-ons/reel/skills/reel"
-printf '{\n  "name": "reel",\n  "version": "1.0.0"\n}\n' > "$A/add-ons/reel/.claude-plugin/plugin.json"
-printf -- '---\nname: reel\n---\n\nThis is version 1.0.0. As Examplia said.\n' > "$A/add-ons/reel/skills/reel/SKILL.md"
+mkdir -p "$A/plugins/reel/.claude-plugin" "$A/plugins/reel/skills/reel"
+printf '{\n  "name": "reel",\n  "version": "1.0.0"\n}\n' > "$A/plugins/reel/.claude-plugin/plugin.json"
+printf -- '---\nname: reel\n---\n\nThis is version 1.0.0. As Examplia said.\n' > "$A/plugins/reel/skills/reel/SKILL.md"
 python3 -I - "$A/.claude-plugin/marketplace.json" <<'EOF'
 import json, sys
-m = json.load(open(sys.argv[1])); m["plugins"].append({"name": "reel", "source": "./add-ons/reel"})
+m = json.load(open(sys.argv[1])); m["plugins"].append({"name": "reel", "source": "./plugins/reel"})
 open(sys.argv[1], "w").write(json.dumps(m))
 EOF
 ga add -A && ga commit -qm add-reel && ga checkout -q main && ga merge -q --no-ff -m "Merge add-reel" add-reel
 out="$(arelease)"; status=$?
-if [ "$status" != 0 ] && [[ "$out" == *"add-ons/reel/skills/reel/SKILL.md:5"* ]]; then
+if [ "$status" != 0 ] && [[ "$out" == *"plugins/reel/skills/reel/SKILL.md:5"* ]]; then
   pass "a new add-on that names the owner is refused on the run after its merge"
 else fail "a new add-on that names the owner is refused on the run after its merge" "$status: $out"; fi
-printf -- '---\nname: reel\n---\n\nThis is version 1.0.0.\n' > "$A/add-ons/reel/skills/reel/SKILL.md"; ga commit -qam "reel unleak"
+printf -- '---\nname: reel\n---\n\nThis is version 1.0.0.\n' > "$A/plugins/reel/skills/reel/SKILL.md"; ga commit -qam "reel unleak"
 arelease >/dev/null
 ga checkout -q -b add-spool main
-mkdir -p "$A/add-ons/spool/.claude-plugin" "$A/add-ons/spool/skills/spool"
-printf '{\n  "name": "spool",\n  "version": "1.0.0"\n}\n' > "$A/add-ons/spool/.claude-plugin/plugin.json"
-printf -- '---\nname: spool\n---\n\nThis is version 1.2.0.\n' > "$A/add-ons/spool/skills/spool/SKILL.md"
+mkdir -p "$A/plugins/spool/.claude-plugin" "$A/plugins/spool/skills/spool"
+printf '{\n  "name": "spool",\n  "version": "1.0.0"\n}\n' > "$A/plugins/spool/.claude-plugin/plugin.json"
+printf -- '---\nname: spool\n---\n\nThis is version 1.2.0.\n' > "$A/plugins/spool/skills/spool/SKILL.md"
 python3 -I - "$A/.claude-plugin/marketplace.json" <<'EOF'
 import json, sys
-m = json.load(open(sys.argv[1])); m["plugins"].append({"name": "spool", "source": "./add-ons/spool"})
+m = json.load(open(sys.argv[1])); m["plugins"].append({"name": "spool", "source": "./plugins/spool"})
 open(sys.argv[1], "w").write(json.dumps(m))
 EOF
 ga add -A && ga commit -qm add-spool && ga checkout -q main && ga merge -q --no-ff -m "Merge add-spool" add-spool
 before="$(ga rev-list --count HEAD)"; out="$(arelease)"; status=$?
-if [ "$status" != 0 ] && [ "$(ga rev-list --count HEAD)" = "$before" ] && [[ "$out" == *"add-ons/spool/skills/spool/SKILL.md 1.2.0"* ]]; then
+if [ "$status" != 0 ] && [ "$(ga rev-list --count HEAD)" = "$before" ] && [[ "$out" == *"plugins/spool/skills/spool/SKILL.md 1.2.0"* ]]; then
   pass "a new add-on whose stamps disagree is refused, and nothing is written"
 else fail "a new add-on whose stamps disagree is refused, and nothing is written" "$status: $out"; fi
 
@@ -270,9 +270,9 @@ else fail "a new add-on whose stamps disagree is refused, and nothing is written
 # commit that set its version: the folder as git tracks it there, under one
 # top-level folder named for the plugin, checked for what ships first.
 Z="$T/zips"; gz() { git -C "$Z" -c user.name=t -c user.email=t@t "$@"; }
-ZR="$Z/plugins/rethread"; ZC="$Z/add-ons/clip"
+ZR="$Z/plugins/rethread"; ZC="$Z/plugins/clip"
 mkdir -p "$ZR/.claude-plugin" "$ZR/skills/save" "$ZR/scripts" "$ZC/.claude-plugin" "$ZC/skills/clip" "$ZC/scripts" "$Z/.claude-plugin"
-printf '{\n  "plugins": [\n    {"name": "rethread", "source": "./plugins/rethread"},\n    {"name": "clip", "source": "./add-ons/clip"}\n  ]\n}\n' > "$Z/.claude-plugin/marketplace.json"
+printf '{\n  "plugins": [\n    {"name": "rethread", "source": "./plugins/rethread"},\n    {"name": "clip", "source": "./plugins/clip"}\n  ]\n}\n' > "$Z/.claude-plugin/marketplace.json"
 printf '{\n  "name": "rethread",\n  "version": "2.0.0"\n}\n' > "$ZR/.claude-plugin/plugin.json"
 printf -- '---\nname: save\n---\n\nThis is version 2.0.0.\n' > "$ZR/skills/save/SKILL.md"; printf '2.0.0\n' > "$ZR/scripts/VERSION"
 printf '{\n  "name": "clip",\n  "version": "1.0.0"\n}\n' > "$ZC/.claude-plugin/plugin.json"
@@ -326,7 +326,7 @@ if [ -z "$(gz status --porcelain -- . ':!plugins/rethread/skills/save/untracked.
 else fail "--zips changes nothing in the repository" "$(gz status --porcelain)"; fi
 # The names grow when the owner adds a project, so each zip is checked again.
 out="$(BRAIN_NAMES="$(printf 'Examplia\nZorblat')" zips "$T/leaked")"; status=$?
-if [ "$status" != 0 ] && [ ! -e "$T/leaked" ] && [[ "$out" == *"add-ons/clip/skills/clip/SKILL.md:5"* ]] && [[ "$out" != *Zorblat* ]]; then
+if [ "$status" != 0 ] && [ ! -e "$T/leaked" ] && [[ "$out" == *"plugins/clip/skills/clip/SKILL.md:5"* ]] && [[ "$out" != *Zorblat* ]]; then
   pass "a release that now names the owner gets no zip, nor does any other, and the refusal says where, not what"
 else fail "a release that now names the owner gets no zip, nor does any other, and the refusal says where, not what" "$status: $out"; fi
 out="$(BRAIN_NAMES= zips "$T/nameless")"; status=$?
@@ -353,6 +353,51 @@ else fail "a plugin with nothing published gets its newest release alone" "$out 
 out="$(cd "$Z" && "$RELEASE" --zips "$T/all" clip-v1.3.0 rethread-v2.0.0 2>&1)"; status=$?
 if [ "$status" = 0 ] && [ -z "$out" ] && [ -z "$(ls "$T/all" 2>/dev/null)" ]; then pass "with everything published, --zips writes nothing"
 else fail "with everything published, --zips writes nothing" "$status: $out"; fi
+
+# --- a plugin whose folder moves is the plugin it was (#65) --------------------------
+# As make-video moved from add-ons/ to plugins/: the folder and its listing's source
+# change in one PR, the name and version don't. The PR's check finds it at the
+# merge-base by its name; on main the move releases nothing and zips nothing already
+# published, and its next change is its next minor version.
+zcheck() { (cd "$Z" && "$RELEASE" --check main 2>&1); }
+zstamps() { (cd "$Z" && "$RELEASE" --stamps 2>/dev/null) | grep -F "$1" | cut -d' ' -f1 | sort -u | xargs; }
+gz checkout -q -b move-clip main && mkdir -p "$Z/kit" && gz mv plugins/clip kit/clip
+sed -i.bak 's#"./plugins/clip"#"./kit/clip"#' "$Z/.claude-plugin/marketplace.json" && rm "$Z/.claude-plugin/marketplace.json.bak"
+gz add -A && gz commit -qm move-clip
+ZK="$Z/kit/clip"
+out="$(zcheck)"; status=$?
+if [ "$status" = 0 ] && [[ "$out" == *"clip plugin's version is 1.3.0, as at the merge-base, where it was at plugins/clip"* ]]; then
+  pass "a PR that moves a plugin's folder, its version unchanged, passes, and says where it was"
+else fail "a PR that moves a plugin's folder, its version unchanged, passes, and says where it was" "$status: $out"; fi
+sed -i.bak 's/1\.3\.0/1.4.0/' "$ZK/.claude-plugin/plugin.json" "$ZK/skills/clip/SKILL.md" && find "$ZK" -name '*.bak' -delete
+if out="$(zcheck)"; then fail "a PR that moves a plugin and changes its version fails" "passed"
+else case "$out" in *clip*1.3.0*1.4.0*) pass "a PR that moves a plugin and changes its version fails, and says from what to what" ;;
+  *) fail "a PR that moves a plugin and changes its version fails, and says from what to what" "$out" ;; esac; fi
+gz checkout -q -- kit
+sed -i.bak 's/1\.3\.0/1.1.0/' "$ZK/skills/clip/SKILL.md" && rm "$ZK/skills/clip/SKILL.md.bak"
+if out="$(zcheck)"; then fail "a moved skill main has that states another version fails" "passed"
+else pass "a moved skill main has that states another version fails"; fi
+gz checkout -q -- kit
+gz checkout -q main && gz merge -q --no-ff -m "Merge move-clip" move-clip
+before="$(gz rev-list --count HEAD)"; out="$(cd "$Z" && "$RELEASE" 2>&1)"; status=$?
+if [ "$status" = 0 ] && [ "$(gz rev-list --count HEAD)" = "$before" ] && [ "$(zstamps kit/clip)" = "1.3.0" ] \
+  && [[ "$out" == *"nothing to release for clip"* ]]; then
+  pass "on main, a plugin's move releases nothing"
+else fail "on main, a plugin's move releases nothing" "$status: $out / $(zstamps kit/clip)"; fi
+out="$(cd "$Z" && "$RELEASE" --zips "$T/moved" clip-v1.3.0 rethread-v2.0.0 2>&1)"; status=$?
+if [ "$status" = 0 ] && [ -z "$out" ] && [ -z "$(ls "$T/moved" 2>/dev/null)" ]; then
+  pass "a moved plugin's published version gets no zip again"
+else fail "a moved plugin's published version gets no zip again" "$status: $out / $(ls "$T/moved" 2>&1 | xargs)"; fi
+gz checkout -q -b clip-four main && printf 'four\n' > "$ZK/skills/clip/four.md" && gz add -A && gz commit -qm clip-four \
+  && gz checkout -q main && gz merge -q --no-ff -m "Merge clip-four" clip-four
+out="$(cd "$Z" && "$RELEASE" 2>&1)"
+if [ "$(zstamps kit/clip)" = "1.4.0" ] && [ "$(zstamps plugins/rethread)" = "2.0.0" ]; then
+  pass "a moved plugin's next change releases its next minor version"
+else fail "a moved plugin's next change releases its next minor version" "$out / clip $(zstamps kit/clip), rethread $(zstamps plugins/rethread)"; fi
+out="$(cd "$Z" && "$RELEASE" --zips "$T/after" clip-v1.3.0 rethread-v2.0.0 2>&1)"
+if [ "$(cd "$T/after" 2>/dev/null && ls | xargs)" = "clip-1.4.0.zip" ] && inzip "$T/after/clip-1.4.0.zip" | grep -qx 'clip/skills/clip/four.md'; then
+  pass "and that release gets its zip, from its new folder"
+else fail "and that release gets its zip, from its new folder" "$out / $(ls "$T/after" 2>&1 | xargs)"; fi
 
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
 # The main ruleset refuses the built-in token's push and lets deploy keys bypass it

@@ -6,7 +6,7 @@
 Everything that acts on "the plugin" acts on each one this gives: the release
 (bin/release), the check on what ships (bin/leaks.py), the version checks a PR
 runs, and the drift report (bin/skills.py). Adding an add-on is its folder under
-add-ons/ and its line in .claude-plugin/marketplace.json, and nothing else.
+plugins/ and its line in .claude-plugin/marketplace.json, and nothing else.
 
 A repository with no listing, such as a test's throwaway, has Rethread's alone.
 """
@@ -24,7 +24,13 @@ def plugins(top):
     file = pathlib.Path(top, LISTING)
     if not file.is_file():
         return list(DEFAULT)
-    listed = json.loads(file.read_text(encoding="utf-8")).get("plugins") or []
+    return parse(file.read_text(encoding="utf-8"))
+
+
+def parse(text):
+    """[(name, folder)] for each plugin a listing's text names, Rethread's first.
+    Also how bin/release reads the listing at an earlier commit."""
+    listed = json.loads(text).get("plugins") or []
     found = []
     for p in listed:
         if not isinstance(p.get("source"), str):

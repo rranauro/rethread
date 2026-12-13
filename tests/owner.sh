@@ -97,8 +97,8 @@ hits="$(git grep -nF 'OWNER.md' -- '*.md' ':!plugins/rethread/rules' ':!README.m
 
 # --- what every session carries serves any owner (#90) --------------------------------
 # A carried skill may have no reach, so it says who the owner is itself.
-skills=(plugins/rethread/skills/*/SKILL.md add-ons/*/skills/*/SKILL.md)
-[ -f "${skills[0]}" ] || fail "the carried skills were found" "none in plugins/rethread/skills"
+skills=(plugins/*/skills/*/SKILL.md)
+[ -f "${skills[0]}" ] || fail "the carried skills were found" "none in plugins/*/skills"
 for s in "${skills[@]}"; do
   n="$(basename "$(dirname "$s")")"
   says "$(section "$s" 'Where this applies')" "$s, Where this applies" "$n says who the owner is" \

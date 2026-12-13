@@ -58,7 +58,7 @@ import pathlib, sys
 repo = pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(repo / "plugins/rethread/scripts"))
 import frontmatter
-for s in sorted([*repo.glob("plugins/rethread/skills/*/SKILL.md"), *repo.glob("add-ons/*/skills/*/SKILL.md"),
+for s in sorted([*repo.glob("plugins/*/skills/*/SKILL.md"),
                 *repo.glob("skills/*/SKILL.md")]):
     if "model" in (frontmatter.split(s.read_text())[0] or {}):
         print(s.relative_to(repo))
