@@ -5,6 +5,8 @@
 # names none of them; and an add-on that reads the rethread folder says it needs
 # Rethread where Rethread isn't there. tests/release.sh checks that each plugin is
 # released on its own, and tests/what-ships.sh that each is checked for what ships.
+# Each listed plugin's description is at most 500 characters, which claude.ai's
+# marketplace sync requires.
 # Guards: what an install receives: the marketplace listing and each add-on plugin's layout and skills.
 #
 #   tests/add-ons.sh
@@ -64,6 +66,26 @@ PY
 )"
 if [ "$nameless" = refused ]; then pass "a listed plugin with no name is an error, not a plugin with an empty one"
 else fail "a listed plugin with no name is an error, not a plugin with an empty one" "${nameless:-accepted}"; fi
+
+# --- each listed plugin's description fits claude.ai's limit ---------------------------
+# claude.ai's marketplace sync refuses a plugin whose description is over 500
+# characters, and keeps the last version it accepted (found 2026-12-13).
+long="$(python3 -I - "$REPO" <<'PY' 2>&1
+import json, pathlib, sys
+repo = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(repo / "bin"))
+import listing
+listed = {x.get("name"): x for x in json.loads((repo / listing.LISTING).read_text())["plugins"]}
+for name, folder in listing.plugins(repo):
+    manifest = f"{folder}/.claude-plugin/plugin.json"
+    for file, d in ((listing.LISTING, listed[name].get("description", "")),
+                    (manifest, json.loads((repo / manifest).read_text()).get("description", ""))):
+        if len(d) > 500:
+            print(f"{file}: {name}'s description is {len(d)} characters; claude.ai's marketplace sync refuses one over 500 and keeps the last version it accepted")
+PY
+)"
+if [ -z "$long" ]; then pass "every listed plugin's description, in the listing and its plugin.json, is at most 500 characters"
+else fail "every listed plugin's description, in the listing and its plugin.json, is at most 500 characters" "$long"; fi
 
 # --- Rethread's own plugin names no add-on ---------------------------------------------
 # By its plugin's name or a skill's, as a whole word, anywhere in Rethread's folder:
