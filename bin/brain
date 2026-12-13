@@ -133,12 +133,12 @@ EOF
     info "bin/brain where now names this folder"
   fi
   # Intake's folder, which git no longer brings (#163), for its Cowork project to
-  # put first in Context (README.md, Setting up).
+  # put first in Context (the recipe, prompts/adding-a-project.md, step 5).
   mkdir -p "$ROOT/projects/$intake"
   # The first script copy, as a session makes it before its first script (#121).
   local copied; copied="$(copy_scripts "$ROOT" "$ROOT")" || die "the marker is there, but the script copy failed: run bin/brain setup again"
   info "$copied"
-  info "last, check the house rules (the rethread plugin's hooks) guard this folder: in a new Cowork session of one of its projects, ask it to run touch -c wiki/house-rules-check.md in the rethread folder. It should be refused, naming the rethread plugin and its version (README.md, Setting up)."
+  info "last, check the house rules (the rethread plugin's hooks) guard this folder: in a new Cowork session of one of its projects, ask it to run touch -c wiki/house-rules-check.md in the rethread folder. It should be refused, naming the rethread plugin and its version (plugins/rethread/README.md, Setting it up)."
 }
 
 # The names what the plugin ships is checked for (#161): the owner's and each of

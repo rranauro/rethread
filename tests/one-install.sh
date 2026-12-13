@@ -63,9 +63,9 @@ else fail "refusing a change to how rethread runs or to Intake's: it can't be do
 hooks="$(sed -n '/^## Installing them/,/^## /p' "$REPO/plugins/rethread/hooks/README.md")"
 has "a failed guard check: uninstall the plugin and stop" "$hooks" \
   "If any of these goes another way, uninstall the \`rethread\` plugin and stop."
-setup="$(sed -n '/^## Setting up/,/^## /p' "$REPO/plugins/rethread/rules/README.md")"
+setup="$(sed -n '/^## Setting it up/,/^## /p' "$REPO/plugins/rethread/README.md")"
 has "setting up sends a failed check to the hooks README" "$setup" \
-  "\`plugins/rethread/hooks/README.md\` *Installing them* goes another way, do what that section says."
+  "do what \`hooks/README.md\` *Installing them* says"
 
 # --- where a rule is read from (#16) --------------------------------------------------
 # A session looked for a prompt in the rethread folder, found none, and told the
