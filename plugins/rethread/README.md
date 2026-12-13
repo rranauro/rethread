@@ -1,6 +1,8 @@
 # Rethread
 
-Rethread keeps your second brain: one folder on your Mac, your rethread folder, of what you save, settle and learn. You talk with Claude in Cowork, and what you agree is worth keeping is written into that folder, dated, so later sessions start from it. This plugin carries what does that: the skills every session uses, the shared rules they follow, and the house rules, which refuse what a session may not do to your rethread folder.
+Rethread lets each new conversation start from what you've already worked out, so you don't have to explain it again. It keeps plain files in one folder on your Mac, your rethread folder, your second brain, organized by project: the sources you bring (links, transcripts, documents), saved as you gave them, what you settle, and next steps you can ask about project by project. What you work out is kept only on your yes to the exact words, asked once at the end of a conversation, and every claim kept says whether you decided it or a source said it, and when. It stays out of your other conversations unless you mention your rethread folder, your second brain or one of its projects.
+
+This plugin carries what does that: the skills every session uses, the shared rules they follow, and the house rules. The house rules are why the plugin can run code without asking: in a session working on your rethread folder, they check each change Claude is about to make to a file, and refuse one the folder's rules don't allow, such as editing a source you saved, and say why; anything else on your Mac is left alone. Rethread needs a Mac and the Claude desktop app; a phone reaches the folder only while the desktop app is open, and Windows isn't supported. Optional add-ons install beside it.
 
 This file is for you, the owner. Nothing else in this folder needs reading: the rest is for Claude.
 
