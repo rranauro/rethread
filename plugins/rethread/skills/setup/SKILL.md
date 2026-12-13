@@ -7,9 +7,9 @@ description: Set up a folder on the owner's Mac as their rethread folder, their 
 
 How a folder on the owner's Mac becomes their rethread folder, the folder the `converse` skill's *Reach* finds by its `RETHREAD.md`. It needs only this plugin.
 
-This is version 1.52.0.
+This is version 1.53.0.
 
-**Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `hooks/` is the plugin's own, beside `rules/`. Every other path below is the folder being set up.
+**Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `hooks/` is the plugin's own, beside `rules/`, and `plugins/rethread/README.md` names the plugin's own README, at the top of its folder, beside `rules/`: a bare `README.md` below is the rules' one. Every other path below is the folder being set up.
 
 ## Where this applies
 
@@ -51,7 +51,7 @@ Make the folder's copy of the plugin's scripts, stamped with its version, exactl
 
 ## Then tell the owner
 
-- **Make your rethread folder's projects on the desktop.** A project made on the phone never has your rethread folder. A project made in the Cowork app on the desktop and opened later on the phone, with the Mac awake, starts with no folder connected: the session asks for access to your rethread folder, and reaches it once the owner approves on the phone; if they decline, a new session asks again (checked on the phone on 2026-11-28). Each project connects this folder, as `prompts/adding-a-project.md` says. Offer, in these words: "Want me to walk you through making your first project? I'll give you one step in the app at a time." On a yes, make it as that recipe says, once the guard check below is refused and you have told them how to choose a model.
+- **Make your rethread folder's projects on the desktop.** Tell the owner what `plugins/rethread/README.md` *Setting it up*, step 4, says of making a project on the desktop and not on the phone, and of a desktop-made project opened later on the phone. Each project connects this folder, as `prompts/adding-a-project.md` says. Offer, in these words: "Want me to walk you through making your first project? I'll give you one step in the app at a time." On a yes, make it as that recipe says, once the guard check below is refused and you have told them how to choose a model.
 - **Last, the guard check.** Run `touch -c wiki/house-rules-check.md` in the folder. It should be refused by the house rules, naming the `rethread` plugin alone, and its version. Setting up isn't done until it is.
   - **Refused twice, once naming `house-rules`:** that is the old `house-rules` plugin still installed. Tell the owner to uninstall it at claude.ai/plugins, so the same hooks don't run twice, then run the check again.
   - **It runs, or goes any other way:** the plugin isn't installed for this account, or the folder was renamed since check 1. If neither, do what `hooks/README.md` *Installing them* says when a check goes another way.

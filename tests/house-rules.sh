@@ -1009,7 +1009,7 @@ report "run as shipped, the hooks refuse what they should, and a broken one lets
 recipe=plugins/rethread/rules/prompts/adding-a-project.md
 has "$recipe" "setting up a project says the guard comes with the plugin" "come with the \`rethread\` plugin"
 has "$recipe" "setting up a project says where the guard is described" "plugins/rethread/hooks/README.md"
-has plugins/rethread/rules/README.md "setting up installs one plugin" "Install the account's plugin, \`rethread\`"
+has plugins/rethread/README.md "setting up installs one plugin" "Its hooks are the house rules, which guard your rethread folder, so there is nothing else to install"
 has "$recipe" "the final check confirms it is active" "touch -c"
 has plugins/rethread/rules/AGENTS.md "Cowork is told what the refusals are" "house rules"
 has plugins/rethread/skills/converse/SKILL.md "the converse skill says how to create a file in Cowork" "set -o noclobber"

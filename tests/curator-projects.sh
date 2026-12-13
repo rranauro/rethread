@@ -57,12 +57,14 @@ line_has() {
   done
   pass "$2"
 }
-line_has '^6\. \*\*Memory' "the memory step matches the declaration per project, and turns one app-wide switch off, saying why" \
-  "per project, set it to match the declaration's \`account_memory\`" "one switch for the whole app" "turn it off" "Intake declares \`off\`"
-line_has "^- \`account_memory\`" "the declaration's account_memory says memory is off on an app-wide switch, though recorded" \
-  "one switch for the whole app" "still recorded" "memory is off"
-line_has "^   - \*\*Account memory:\*\*" "the account-memory question says memory is off on an app-wide switch, though recorded" \
-  "one switch for the whole app" "still recorded" "memory is off"
+# Step 6 is the one place it is described (#66); the other two point to it.
+line_has '^6\. \*\*Memory' "the memory step matches the declaration per project, and turns one app-wide switch off, saying why, though recorded" \
+  "per project, set it to match the declaration's \`account_memory\`" "one switch for the whole app" "turn it off" "still recorded" "memory is off" "Intake declares \`off\`"
+line_has "^- \`account_memory\`" "the declaration's account_memory points to step 6 for an app-wide switch" \
+  "one memory switch for the whole app" "*In the Cowork desktop app*, step 6"
+line_has "^   - \*\*Account memory:\*\*" "the account-memory question has the owner told what step 6 says of an app-wide switch" \
+  "one memory switch for the whole app" "*In the Cowork desktop app*, step 6" "whether or not they know their app yet"
+lacks "$recipe" "only step 6 says the answer is still recorded" "the answer is still recorded"
 lacks "$recipe" "the project page no longer promises exactly four panels" "with four panels"
 
 # --- what git tracks, and the undo, are recorded --------------------------------

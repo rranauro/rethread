@@ -43,8 +43,10 @@ says "AGENTS.md: a project connecting another rethread folder writes nothing the
 setup="$(section plugins/rethread/rules/README.md 'Setting up')"
 says "setup is with the plugin's setup skill, for an install with no clone" "$setup" "The plugin's \`setup\` skill"
 says "setup: a folder named second-brain, anywhere on the Mac" "$setup" "anywhere on the Mac"
-says "setup ends with house-rules refusing touch -c" "$setup" "touch -c wiki/house-rules-check.md"
-says "setup gives the upgrade step for an install that has a rethread folder already" "$setup" "already"
+steps="$(section plugins/rethread/README.md 'Setting it up')"
+says "the shared README points to the plugin's README for the steps" "$setup" "\`plugins/rethread/README.md\` *Setting it up*"
+says "setup ends with house-rules refusing touch -c" "$steps" "touch -c wiki/house-rules-check.md"
+says "setup gives the upgrade step for an install that has a rethread folder already" "$steps" "already set up"
 says "GLOSSARY.md defines a rethread folder" "$(cat plugins/rethread/rules/GLOSSARY.md)" "**Rethread folder**"
 
 [ "$fails" -eq 0 ] || { printf '\n%d failed\n' "$fails"; exit 1; }
