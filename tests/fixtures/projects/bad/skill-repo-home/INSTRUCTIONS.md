@@ -5,7 +5,7 @@ account_memory: on
 mounts: []
 connectors: []
 skills:
-  - no-such-skill: repo
+  - sample-skill: repo
 ---
 
 # Sample

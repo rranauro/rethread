@@ -29,7 +29,7 @@ for f in AGENTS.md GLOSSARY.md README.md WIKI.md SOURCES.md INTAKE.md \
   else fail "the plugin carries $f" "no $RULES/$f"; fi
 done
 
-for f in CLAUDE.md DEVELOPING.md skills/README.md bin/brain tests/plugin-rules.sh projects; do
+for f in CLAUDE.md DEVELOPING.md bin/brain tests/plugin-rules.sh projects; do
   if [ -e "$RULES/$f" ]; then fail "the plugin doesn't carry $f" "it is the maintainer's, not a shared rule"
   else pass "the plugin doesn't carry $f"; fi
 done

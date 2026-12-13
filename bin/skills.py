@@ -2,8 +2,8 @@
 
     python3 bin/skills.py [<repo> [<brain-folder>]]
 
-<repo> holds the plugin's skills and the `repo` masters (rethread's repository,
-by default this script's), and <brain-folder> the projects that declare skills
+<repo> holds the plugins' skills (rethread's repository, by default this
+script's), and <brain-folder> the projects that declare skills
 (by default <repo>, as in a test's throwaway brain): bin/brain skills passes the
 rethread folder that bin/brain where names (#140).
 
@@ -11,8 +11,7 @@ Each plugin the marketplace lists (bin/listing.py), Rethread's and each add-on,
 carries its skills to every project that has it, so its own folder says which
 they are: the master of each is <its folder>/skills/<name>/, such as
 plugins/rethread/skills/<name>/. A project declares the skills it uses beyond
-those as `<name>: <home>` (skills/README.md). A `repo`
-skill's master is skills/<name>/, and a `content` skill's is
+those as `<name>: <home>` (DEVELOPING.md, Skills). A `content` skill's master is
 projects/<project>/content/skills/<name>/. Any other home is maintained outside
 the rethread folder, so it has no master here and is not checked.
 
@@ -60,8 +59,6 @@ def master_dir(root, project, name, home):
     """Where a rethread-owned skill's master lives, or None if the rethread folder doesn't own it.
 
     <root> is the repository and <project> the declaring project's folder."""
-    if home == "repo":
-        return root / "skills" / name
     if home == "plugin":  # whichever listed plugin carries it, else where Rethread's would
         here = [m for n, _, m in carried(root) if n == name]
         return here[0] if here else root / listing.RETHREAD_FOLDER / "skills" / name
@@ -81,7 +78,7 @@ def masters(root, brain):
 
     plugin names the listed plugin that carries it, and is None for any other home.
 
-    <root> holds the plugin and the `repo` masters, <brain> the declaring projects.
+    <root> holds the plugins, <brain> the declaring projects.
 
     More than one master means a declaration disagrees with another, or with the
     plugin, which main reports."""

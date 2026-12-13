@@ -7,7 +7,6 @@ mounts:
 connectors:
   - Google Sheets
 skills:
-  - sample-skill: repo
   - private-skill: content
   - pdf: Anthropic, built in
 ---

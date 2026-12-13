@@ -170,7 +170,7 @@ else pass "copy-scripts refuses a folder that isn't there"; fi
 # --- the instructions name the copy ----------------------------------------------
 # Every file a session reads that runs a curator script names scripts/<script>,
 # never the bin/ or tests/ path it had before.
-readers="AGENTS.md README.md CLAUDE.md WIKI.md SOURCES.md GLOSSARY.md prompts plugins/rethread/skills plugins/rethread/hooks INTAKE.md skills/README.md templates .claude/skills"
+readers="AGENTS.md README.md CLAUDE.md WIKI.md SOURCES.md GLOSSARY.md prompts plugins/rethread/skills plugins/rethread/hooks INTAKE.md DEVELOPING.md templates .claude/skills"
 old="$(cd "$REPO" && grep -rnE 'bin/(filing|archive-file|lessons|slugify|frontmatter\.py)|tests/(wiki|sources)\.sh' $readers 2>/dev/null |
   grep -vF 'The tests that check real content (`tests/wiki.sh`')"  # the maintainer's tests, named as such
 if [ -z "$old" ]; then pass "no instruction runs a curator script from bin/ or tests/"
