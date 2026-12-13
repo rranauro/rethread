@@ -1,6 +1,6 @@
 ---
 name: read-first
-description: Start a session of a Cowork project in the owner's rethread folder, their second brain, by reading the rethread plugin's shared rules, then the project's own instructions and README, before anything else. Use only in Cowork, at the start of a session, when the project's Instructions say to use it, on either host. Never in Claude Code, where the curate skill does this, or in a session that has already read them.
+description: Starts each Cowork session from where your project stands. Start a session of a Cowork project in the owner's rethread folder, their second brain, by reading the rethread plugin's shared rules, then the project's own instructions and README, before anything else. Use only in Cowork, at the start of a session, when the project's Instructions say to use it, on either host. Never in Claude Code, where the curate skill does this, or in a session that has already read them.
 ---
 
 # Read first

@@ -1,6 +1,6 @@
 ---
 name: close
-description: Close a conversation by gathering what it hasn't kept yet (the wiki entries it would write, sources it read that aren't saved, next steps, rethread's own among them, and changes to a project's README) into one list, and keeping what the owner says yes to. Use only in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code), when the owner asks to close, wrap up or keep what came of the conversation, or to offer it, once in a conversation, as the talk winds down with something not kept or a choice to make.
+description: Keeps only what you say yes to, at the end of a conversation. Close a conversation by gathering what it hasn't kept yet (the wiki entries it would write, sources it read that aren't saved, next steps, rethread's own among them, and changes to a project's README) into one list, and keeping what the owner says yes to. Use only in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code), when the owner asks to close, wrap up or keep what came of the conversation, or to offer it, once in a conversation, as the talk winds down with something not kept or a choice to make.
 ---
 
 # Close
