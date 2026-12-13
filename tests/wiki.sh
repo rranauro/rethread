@@ -160,26 +160,5 @@ else fail "WIKI.md's command lists every unsettled learning, and only those" "${
 $out"; fi
 rm -rf "$S"
 
-# --- publish doesn't list the index as an entry --------------------------------
-# It renders the rethread folder it is given (#140), which holds no copy of bin/.
-S="$(mktemp -d)"
-mkdir -p "$S/wiki" "$S/projects" "$S/archive"
-printf '# Some entry\n\nA claim, as of 2026-10-01.\n' > "$S/wiki/some-entry.md"
-printf '# Wiki index\n\n- [Some entry](some-entry.md) — a claim · updated 2026-10-01\n' > "$S/wiki/INDEX.md"
-python3 "$REPO/bin/publish.py" "$S" >/dev/null 2>&1
-if [ -f "$S/site/wiki.html" ]; then pass "publish renders into the rethread folder it is given"
-else fail "publish renders into the rethread folder it is given" "no $S/site"; fi
-if grep -q "Some entry" "$S/site/wiki.html" 2>/dev/null; then pass "publish lists ordinary entries"
-else fail "publish lists ordinary entries" "Some entry missing from wiki.html"; fi
-if grep -q "Wiki index" "$S/site/wiki.html" 2>/dev/null; then
-  fail "publish does not list the index as an entry" "Wiki index card found in wiki.html"
-else pass "publish does not list the index as an entry"; fi
-rm -rf "$S"
-S="$(mktemp -d)"; mkdir -p "$S/wiki"
-printf '# Some entry\n\nA claim, as of 2026-10-01.\n' > "$S/wiki/some-entry.md"
-if python3 "$REPO/bin/publish.py" "$S" >/dev/null 2>&1 && [ -f "$S/site/index.html" ]; then pass "publish renders a rethread folder with no projects/ or archive/ yet"
-else fail "publish renders a rethread folder with no projects/ or archive/ yet" "$(python3 "$REPO/bin/publish.py" "$S" 2>&1 | tail -2)"; fi
-rm -rf "$S"
-
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

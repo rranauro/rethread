@@ -115,9 +115,12 @@ if [ "$rc" -eq 0 ] && grep -q 'content/README.md' <<<"$(tar -tzf "$S"/backups/se
   pass "bin/brain backup still snapshots content"
 else fail "bin/brain backup still snapshots content" "exit $rc: $(cat "$S/out")"; fi
 brain publish; rc=$?
-if [ "$rc" -eq 0 ] && grep -q "Some entry" "$B/site/index.html" 2>/dev/null && grep -q "Sample" "$B/site/index.html"; then
-  pass "bin/brain publish still renders the view"
-else fail "bin/brain publish still renders the view" "exit $rc: $(cat "$S/out")"; fi
+if [ "$rc" -ne 0 ] && [ ! -e "$B/site" ] && grep -q "build a page" "$S/out"; then
+  pass "bin/brain publish renders nothing and says where the job went"
+else fail "bin/brain publish renders nothing and says where the job went" "exit $rc: $(cat "$S/out")"; fi
+brain help
+if grep -q publish "$S/out"; then fail "bin/brain help no longer offers publish" "still listed"
+else pass "bin/brain help no longer offers publish"; fi
 brain skills; rc=$?
 if [ "$rc" -eq 0 ] && ! grep -q "unknown command" "$S/out" && [ ! -e "$S/calls" ]; then pass "bin/brain skills still runs, and nothing started an agent"
 else fail "bin/brain skills still runs, and nothing started an agent" "exit $rc: $(cat "$S/out")"; fi

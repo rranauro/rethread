@@ -197,7 +197,6 @@ brain — scripts for the rethread folder
   bin/brain setup            mark this folder as a rethread folder (RETHREAD.md) and copy its scripts, once, after cloning
   bin/brain where [<folder>] name the rethread folder this clone works on (with <folder>: set it first)
   bin/brain backup           tar snapshot of the rethread folder, named for it -> ~/Backups (override: BRAIN_BACKUP_DIR)
-  bin/brain publish          render a browsable HTML view of the rethread folder -> its site/
   bin/brain skills           compare installed copies of rethread's skills with their masters
   bin/brain rules [--check]  copy the shared rules into the rethread plugin (--check: say if they drifted)
   bin/brain names            store the names what the plugin ships is checked for as the Actions secret BRAIN_NAMES
@@ -215,7 +214,7 @@ case "${1:-help}" in
   setup)     cmd_setup ;;
   where)     shift; cmd_where "$@" ;;
   backup)    cmd_backup ;;
-  publish)   need_brain; info "rendering $BRAIN/site/"; python3 "$ROOT/bin/publish.py" "$BRAIN" ;;
+  publish) retired "$1" "ask a session of the rethread folder to build a page of what it holds, which it makes on request and never keeps up" ;;
   skills)    need_brain; python3 "$ROOT/bin/skills.py" "$ROOT" "$BRAIN" ;;
   rules)     shift; cmd_rules "$@" ;;
   names)     cmd_names ;;
