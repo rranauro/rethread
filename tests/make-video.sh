@@ -10,7 +10,7 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-V=add-ons/make-video/skills/make-video/SKILL.md
+V=plugins/make-video/skills/make-video/SKILL.md
 fails=0
 pass() { printf 'ok   %s\n' "$1"; }
 fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
@@ -67,7 +67,7 @@ lacks "$V" "nothing is read before the skill runs to override it" "lessons"
 
 # --- the old skill is gone -----------------------------------------------------------------
 [ ! -e "$REPO/skills/simplrstudio-video" ] && pass "the old skill's master is gone" || fail "the old skill's master is gone" "still there"
-named="$(git -C "$REPO" grep -lF "simplrstudio-video" -- . ':!tests/make-video.sh' ':!skills/README.md')"
+named="$(git -C "$REPO" grep -lF "simplrstudio-video" -- . ':!tests/make-video.sh' ':!DEVELOPING.md')"
 if [ -z "$named" ]; then pass "nothing but its history names the old skill"
 else fail "nothing but its history names the old skill" "$(echo $named)"; fi
 

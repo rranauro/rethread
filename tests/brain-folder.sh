@@ -50,7 +50,7 @@ says "GLOSSARY.md defines a rethread folder" "$(cat plugins/rethread/rules/GLOSS
 
 # --- rethread is developed in rethread, under its licence (#178) ----------------
 says "DEVELOPING.md clones the rethread folder from rethread" "$clone" "Clone \`rranauro/rethread\`"
-says "skills/README.md installs the plugin from rethread's marketplace" "$(cat skills/README.md)" "add \`rranauro/rethread\` as a marketplace"
+says "DEVELOPING.md installs the plugin from rethread's marketplace" "$(cat DEVELOPING.md)" "add \`rranauro/rethread\` as a marketplace"
 says "LICENSE is MIT, held by the Rethread contributors" "$(cat LICENSE)" "Copyright (c) 2026 the Rethread contributors"
 
 [ "$fails" -eq 0 ] || { printf '\n%d failed\n' "$fails"; exit 1; }

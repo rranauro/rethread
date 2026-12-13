@@ -1,6 +1,6 @@
 {
   "name": "rethread",
-  "version": "1.49.0",
+  "version": "1.51.0",
   "description": "Rethread keeps the owner's second brain: a folder on their Mac, the rethread folder, of what they save, settle and learn. Its skills are carried by every session on the account, and its house rules refuse what a curator may not do to the rethread folder. The skills act only in the rethread folder's own sessions, or where the owner names it or their second brain; the house rules act on Cowork's tools for the Mac, in a Cowork session whose host is the Mac, and otherwise in Claude Code only in a session the curate skill made a project's curator.",
   "author": {
     "name": "Ron Ranauro"

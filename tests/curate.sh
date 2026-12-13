@@ -110,7 +110,6 @@ under plugins/rethread/rules/AGENTS.md "in Claude Code a backup stands in for th
 under plugins/rethread/rules/AGENTS.md "a session in the development repository is still the maintainer" "Two roles" "A session in rethread's development repository is the maintainer"
 
 # --- the plugin's list of skills names it ------------------------------------------
-has skills/README.md "skills/README.md lists curate" "\`close\`, \`curate\`, \`read-first\` and \`setup\`"
 has DEVELOPING.md "DEVELOPING.md lists curate" "\`close\`, \`curate\`, \`read-first\` and \`setup\`"
 
 echo

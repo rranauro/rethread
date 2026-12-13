@@ -31,4 +31,4 @@ Installed by upload, it never updates itself, and nothing tells it a newer versi
 
 ## More
 
-The `rules/README.md` beside this file, *Setting up*, says more about each step. Where you can reach Rethread's repository, its `skills/README.md` *The plugin* says more about installing and updating the plugin.
+The `rules/README.md` beside this file, *Setting up*, says more about each step. Where you can reach Rethread's repository, its `DEVELOPING.md` *The plugin* says more about installing and updating the plugin.

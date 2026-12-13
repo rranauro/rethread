@@ -32,7 +32,9 @@ root = repo / sys.argv[2]
 m = json.loads((repo / ".claude-plugin/marketplace.json").read_text())
 ours = [x for x in m["plugins"] if x["name"] == "rethread"]
 assert len(ours) == 1, [x["name"] for x in m["plugins"]]
-assert sorted(d.name for d in (repo / "plugins").iterdir()) == ["rethread"], "plugins/ holds another plugin"
+# plugins/ holds the plugins the listing names, each add-on beside Rethread's (#65).
+assert sorted(f"./plugins/{d.name}" for d in (repo / "plugins").iterdir()) == sorted(x["source"] for x in m["plugins"]), \
+    "plugins/ holds a folder the listing doesn't name"
 assert (repo / ours[0]["source"]).resolve() == root.resolve(), f"source is {ours[0]['source']}"
 meta = json.loads((root / ".claude-plugin/plugin.json").read_text())
 assert meta["name"] == "rethread", meta["name"]
@@ -1006,7 +1008,7 @@ report "run as shipped, the hooks refuse what they should, and a broken one lets
 recipe=plugins/rethread/rules/prompts/adding-a-project.md
 has "$recipe" "setting up a project says the guard comes with the plugin" "come with the \`rethread\` plugin"
 has "$recipe" "setting up a project says where the guard is described" "plugins/rethread/hooks/README.md"
-has skills/README.md "the plugin's README says what its hooks do" "plugins/rethread/hooks/README.md"
+has DEVELOPING.md "DEVELOPING.md's The plugin says where its hooks are described" "plugins/rethread/hooks/README.md"
 has plugins/rethread/rules/README.md "setting up installs one plugin" "Install the account's plugin, \`rethread\`"
 has "$recipe" "the final check confirms it is active" "touch -c"
 has plugins/rethread/rules/AGENTS.md "Cowork is told what the refusals are" "house rules"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the README at the top of the rethread plugin's folder, the owner's (#25;
-# skills/README.md *The plugin*, *Its own README*). tests/what-ships.sh checks it
+# DEVELOPING.md *The plugin*, *Its own README*). tests/what-ships.sh checks it
 # names no owner, project or home folder, as it checks every file there.
 #
 #   tests/plugin-readme.sh

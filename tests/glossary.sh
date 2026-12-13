@@ -75,8 +75,8 @@ done
 if [ "$(grep -n '^## Where a session runs$' "$REPO/plugins/rethread/rules/README.md" | cut -d: -f1)" -lt "$(grep -n '^## Setting up$' "$REPO/plugins/rethread/rules/README.md" | cut -d: -f1)" ] 2>/dev/null
 then pass "Where a session runs comes before Setting up"
 else fail "Where a session runs comes before Setting up" "missing or out of place in README.md"; fi
-has skills/README.md "skills/README.md defines a release" 'A **release** is the commit on `main` that sets the next version'
-has skills/README.md "skills/README.md defines a release zip" 'A **release zip** is one plugin at one version'
+has DEVELOPING.md "DEVELOPING.md defines a release" 'A **release** is the commit on `main` that sets the next version'
+has DEVELOPING.md "DEVELOPING.md defines a release zip" 'A **release zip** is one plugin at one version'
 has plugins/rethread/rules/README.md "README.md's Add-ons defines an add-on" 'An **add-on** is a task skill a project may use'
 has plugins/rethread/rules/AGENTS.md "Two roles says neither role is named for an app" 'neither is ever called "Cowork" or "Claude Code"'
 # No shared rule, skill or page cites the glossary for a word it no longer defines.
@@ -117,7 +117,7 @@ else fail "no second glossary at CONTEXT.md" "tracked: $(echo $stray)"; fi
 # a letter is allowed; GLOSSARY.md names "note" only to avoid it.
 # Globs expand from the repository root, wherever the script was started.
 cd "$REPO" || exit 1
-files=(plugins/rethread/rules/AGENTS.md CLAUDE.md plugins/rethread/rules/README.md DEVELOPING.md plugins/rethread/rules/WIKI.md plugins/rethread/rules/prompts/*.md plugins/rethread/rules/templates/*.md plugins/rethread/skills/*/SKILL.md add-ons/*/skills/*/SKILL.md)
+files=(plugins/rethread/rules/AGENTS.md CLAUDE.md plugins/rethread/rules/README.md DEVELOPING.md plugins/rethread/rules/WIKI.md plugins/rethread/rules/prompts/*.md plugins/rethread/rules/templates/*.md plugins/*/skills/*/SKILL.md)
 hits="$(perl -ne 'print "$ARGV:$.: $_" if /(?<![-\w])notes?(?![-\w])/i; close ARGV if eof' "${files[@]}")"
 if [ -z "$hits" ]; then pass "no system instruction file says \"note\""
 else fail "no system instruction file says \"note\"" "$hits"; fi

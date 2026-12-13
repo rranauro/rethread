@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks add-ons (#5, README.md *Add-ons*): each is a plugin of its own under
-# add-ons/, listed in the same marketplace as Rethread's, and installed only by an
+# plugins/ beside Rethread's (#65), listed in the same marketplace as Rethread's, and installed only by an
 # owner who wants it; Rethread's own plugin, the shared rules it carries included,
 # names none of them; and an add-on that reads the rethread folder says it needs
 # Rethread where Rethread isn't there. tests/release.sh checks that each plugin is
@@ -21,7 +21,7 @@ has() { # has <file> <label> <fixed string>
 # add_ons: "<name> <folder>" for each listed plugin but Rethread's.
 add_ons="$(python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1] + "/bin"); import listing
 for n, f in listing.add_ons(sys.argv[1]): print(n, f)' "$REPO")"
-case "$add_ons" in *"make-video add-ons/make-video"*) pass "the marketplace lists make-video as an add-on of its own" ;;
+case "$add_ons" in *"make-video plugins/make-video"*) pass "the marketplace lists make-video as an add-on of its own" ;;
   *) fail "the marketplace lists make-video as an add-on of its own" "listed: $add_ons" ;; esac
 layout="$(python3 -I - "$REPO" <<'PY' 2>&1
 import json, pathlib, sys
@@ -29,7 +29,7 @@ repo = pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(repo / "bin"))
 import listing
 for name, folder in listing.add_ons(repo):
-    assert folder.startswith("add-ons/"), f"{name} is at {folder}, not under add-ons/"
+    assert folder == f"plugins/{name}", f"{name} is at {folder}, not plugins/{name}"
     meta = json.loads((repo / folder / ".claude-plugin/plugin.json").read_text())
     assert meta["name"] == name, f"{folder}'s plugin.json names {meta['name']}"
     assert not (repo / folder / "hooks").exists(), f"{name} carries hooks: the house rules are Rethread's"
@@ -38,12 +38,18 @@ for name, folder in listing.add_ons(repo):
     assert skills, f"{name} carries no skill"
     for s in skills:
         assert not (repo / "plugins/rethread/skills" / s).exists(), f"Rethread's plugin carries {s} too"
-assert sorted(d.name for d in (repo / "add-ons").iterdir() if d.is_dir()) == sorted(n for n, _ in listing.add_ons(repo)), \
-    "a folder in add-ons/ isn't listed, or one listed isn't there"
+assert sorted(d.name for d in (repo / "plugins").iterdir() if d.is_dir()) == sorted(n for n, _ in listing.plugins(repo)), \
+    "a folder in plugins/ isn't listed, or one listed isn't there"
+assert sorted(f for _, f in listing.plugins(repo)) == sorted(f"plugins/{n}" for n, _ in listing.plugins(repo)), \
+    "a listed plugin isn't at plugins/<its name>"
+import subprocess
+# What git tracks, not the folder: a pull leaves add-ons/ behind where it holds an untracked file.
+assert not subprocess.run(["git", "-C", str(repo), "ls-files", "add-ons"], capture_output=True, text=True).stdout, \
+    "git tracks a top-level add-ons/ again: every plugin is under plugins/ (#65)"
 PY
 )"
-if [ -z "$layout" ]; then pass "each add-on is a plugin of its own under add-ons/, with its skills, and no hooks or rules"
-else fail "each add-on is a plugin of its own under add-ons/, with its skills, and no hooks or rules" "$layout"; fi
+if [ -z "$layout" ]; then pass "every listed plugin is under plugins/, each add-on with its skills and no hooks or rules"
+else fail "every listed plugin is under plugins/, each add-on with its skills and no hooks or rules" "$layout"; fi
 
 nameless="$(python3 -I - "$REPO" <<'PY' 2>&1
 import json, pathlib, sys, tempfile
@@ -51,11 +57,11 @@ sys.path.insert(0, sys.argv[1] + "/bin")
 import listing
 with tempfile.TemporaryDirectory() as d:
     (pathlib.Path(d) / ".claude-plugin").mkdir()
-    (pathlib.Path(d) / listing.LISTING).write_text(json.dumps({"plugins": [{"source": "./add-ons/x"}]}))
+    (pathlib.Path(d) / listing.LISTING).write_text(json.dumps({"plugins": [{"source": "./plugins/x"}]}))
     try:
         listing.plugins(d)
     except ValueError as e:
-        print("refused" if "add-ons/x" in str(e) else e)
+        print("refused" if "plugins/x" in str(e) else e)
 PY
 )"
 if [ "$nameless" = refused ]; then pass "a listed plugin with no name is an error, not a plugin with an empty one"
@@ -107,8 +113,9 @@ for want in "An **add-on** is a task skill a project may use, kept as a plugin o
 done
 
 # --- what the maintainer is told --------------------------------------------------------
-has skills/README.md "skills/README.md says where an add-on's master is" 'add-ons/<name>/skills/<skill>/'
-has DEVELOPING.md "DEVELOPING.md says what add-ons/ holds" '`/add-ons`'
+has DEVELOPING.md "DEVELOPING.md says where an add-on's master is" 'plugins/<name>/skills/<skill>/'
+has DEVELOPING.md "DEVELOPING.md says what plugins/ holds" '`/plugins` — every plugin the marketplace'
+has DEVELOPING.md "DEVELOPING.md says where an add-on is" 'one plugin each, at `plugins/<name>/`'
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

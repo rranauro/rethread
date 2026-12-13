@@ -18,7 +18,9 @@ and a run with nothing to release does nothing.
                                 if a plugin new since then doesn't start at 1.0.0,
                                 or if a stamp disagrees (a skill new since then
                                 may state an older version: the next release
-                                restamps it)
+                                restamps it). A plugin is found at the merge-base
+                                by its name in the listing there, so one whose
+                                folder moved keeps its version (#65)
     bin/release --stamps        list every version each plugin states, and fail
                                 if one isn't that plugin's plugin.json's
     bin/release --zips <dir> [<tag>...]
@@ -145,7 +147,9 @@ def named(wrong):
 
 def changed(p):
     """Whether p changed since its last release, whether that release is its first
-    manifest (an add-on's, added with no earlier version), and that version."""
+    manifest (an add-on's, added with no earlier version), and that version. A plugin
+    whose folder moved reads as a first manifest too, at the version it kept, until
+    its next release (#65)."""
     last, was = last_release(p)
     first = version_at(f"{last}^", p.meta) is None
     return git("diff", "--quiet", last, "HEAD", "--", p.folder, check=False).returncode != 0, first, was
@@ -212,29 +216,42 @@ def next_minor(v):
     return f"{major}.{minor + 1}.0"
 
 
+def folders_at(rev):
+    """{name: folder} for each plugin the listing names at a commit, or Rethread's
+    alone where it has no listing."""
+    r = git("show", f"{rev}:{listing.LISTING}", check=False)
+    return dict(listing.parse(r.stdout) if r.returncode == 0 else listing.DEFAULT)
+
+
 def check(top, base):
     mb = git("merge-base", "HEAD", base, check=False)
     if mb.returncode != 0:
         sys.exit(f"release: no merge-base with {base}")
     mb = mb.stdout.strip()
-
-    # A skill the merge-base lacks was stamped before a release that landed
-    # since; the next release restamps it, so only a stamp line is asked of it.
-    def new_since(where):
-        return where.endswith("/SKILL.md") and git("cat-file", "-e", f"{mb}:{where}", check=False).returncode != 0
+    then = folders_at(mb)
 
     bad = 0
     for p in listed(top):
-        was = version_at(mb, p.meta)
+        # Where the merge-base's listing put it, so a plugin that moved is the
+        # plugin it was (#65); one it doesn't name, at its own folder.
+        old = then.get(p.name, p.folder)
+
+        # A skill the merge-base lacks was stamped before a release that landed
+        # since; the next release restamps it, so only a stamp line is asked of it.
+        def new_since(where):
+            at = old + where[len(p.folder):] if where.startswith(p.folder + "/") else where
+            return where.endswith("/SKILL.md") and git("cat-file", "-e", f"{mb}:{at}", check=False).returncode != 0
+
+        was = version_at(mb, f"{old}/.claude-plugin/plugin.json")
         now = version_of((top / p.meta).read_text())
         if was is None and now != FIRST:
             print(f"{p.name} is new on this branch at {now}. An add-on's first manifest is its first release, "
-                  f"so it starts at {FIRST} (skills/README.md, The plugin).")
+                  f"so it starts at {FIRST} (DEVELOPING.md, Add-ons).")
             bad = 1
             continue
         if was is not None and was != now:
             print(f"this branch changes the {p.name} plugin's version from {was} to {now}. A PR leaves it "
-                  f"alone: the release workflow sets it on main after the merge (skills/README.md, The plugin).")
+                  f"alone: the release workflow sets it on main after the merge (DEVELOPING.md, The plugin).")
             bad = 1
             continue
         wrong = [(w, v) for w, v in off(stamps(p, read(top, p)), now) if v is None or not new_since(w)]
@@ -243,6 +260,8 @@ def check(top, base):
             bad = 1
             continue
         since = "as at the merge-base" if was else "its first release, new on this branch"
+        if was and old != p.folder:
+            since += f", where it was at {old}"
         print(f"the {p.name} plugin's version is {now}, {since}, and every stamp agrees")
     return bad
 

@@ -93,7 +93,7 @@ else fail "the rethread project's purpose copies no shared rule" "$copied"; fi
 # Nothing is read before a skill runs to override it, and nothing is folded (#53).
 while IFS= read -r f; do
   lacks "$f" "$f reads no lessons before it runs" "lessons"
-done < <(cd "$REPO" && ls $SKILLS/*/SKILL.md add-ons/*/skills/*/SKILL.md)
+done < <(cd "$REPO" && ls plugins/*/skills/*/SKILL.md)
 under "$C" "nothing is kept without a yes" "The owner's answer" "Keep nothing without the owner's yes"
 under "$C" "a yes given before the list isn't one" "The owner's answer" "before they saw the list"
 under "$C" "striking an item keeps the rest" "The owner's answer" "Striking an item keeps the rest"
