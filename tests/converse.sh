@@ -48,6 +48,29 @@ S="A source the owner brings"
 under "$CV" "a source brought is read at once" "$S" "read it at once"
 under "$CV" "a source brought is saved without asking" "$S" "without asking whether to"
 under "$CV" "the owner's reason is never asked for" "Sources" "Don't ask for it"
+# Saving a source from a project adds its line to the project's README (#3, decided 2026-12-14).
+under "$CV" "a saved source gets a line in the project's README" "$S" "add one line for it to that project's \`projects/<name>/content/README.md\`, under its \`## Sources\` section"
+under "$CV" "not from outside, which has no project" "$S" "not *Named from outside*, which has none"
+under "$CV" "the Sources section is made before Related where there is none" "$S" "make one just before \`## Related\`"
+under "$CV" "the line goes newest first" "$S" "at the top of the list, newest first"
+under "$CV" "the line links the file in raw/" "$S" "(../../../raw/<file name>)"
+under "$CV" "the line needs no yes" "$S" "It needs no yes, like a decision"
+under "$CV" "the README is read and merged" "$S" "Read the README first and merge, and change nothing else in it"
+under "$CV" "a line that couldn't be written is said so" "$S" "Where the README's line couldn't be written"
+under "$CV" "the README line is read back too" "After writing" "read its line in the project's README back too"
+under "$CV" "the README line is among what is written without asking" "Leading" "its line under the project README's *Sources*"
+has plugins/rethread/rules/templates/project-README.md "the README template has a Sources section" "## Sources"
+tmpl="$(grep -nxE '## (Sources|Related)' "$REPO/plugins/rethread/rules/templates/project-README.md" | cut -d: -f2 | tr '\n' ' ')"
+[ "$tmpl" = "## Sources ## Related " ] && pass "the template's Sources section comes just before Related" \
+  || fail "the template's Sources section comes just before Related" "$tmpl"
+has plugins/rethread/rules/AGENTS.md "AGENTS.md says saving a source adds its README line" "adds its line under that project README's *Sources*"
+has plugins/rethread/rules/AGENTS.md "AGENTS.md's README rule names Sources" "each source saved from the project under *Sources* as it is saved"
+# A next step is never opened mid-conversation (#3).
+under "$CV" "a step asked for now is a close" "Leading" "So is asking to add a next step now, or a *Next* item to a README"
+under "$CV" "no next/ file is written outside close, and no Next line at all" "Leading" "Never write a file in a \`next/\` folder outside close, and never a *Next* line in a README at all"
+# A dated README line is dated by the event (#3).
+under "$CV" "a dated README line carries the day of the event" "What the owner has" "carries the day what it says happened or was settled, not the day it is written"
+under "$CV" "a day the conversation doesn't show is asked or marked" "What the owner has" "ask on the close item, or mark it"
 
 # --- outside facts are looked up, cited and dated -------------------------------------
 O="Outside facts"

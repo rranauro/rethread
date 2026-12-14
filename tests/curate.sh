@@ -42,6 +42,16 @@ under "$K" "a session already a curator isn't made one again" "Where this applie
 
 # --- it finds the rethread folder, and the owner picks the project ----------------------------
 under "$K" "it finds the rethread folder by save's Reach" "Finding the rethread folder" "*Reach*"
+F="Finding the rethread folder"
+under "$K" "it looks at the top of the home folder before asking" "$F" "before asking the owner for it, look at the top of the owner's home folder"
+under "$K" "it looks for the names brain-names lists" "$F" "\`plugins/rethread/hooks/brain-names\`"
+under "$K" "a name may carry a suffix" "$F" "followed by \`-<suffix>\`"
+under "$K" "it checks each for a marker" "$F" "(\`RETHREAD.md\` or \`BRAIN.md\`)"
+under "$K" "it looks no deeper" "$F" "Look nowhere deeper than that top level"
+under "$K" "one found is named in a line" "$F" "Tell the owner, in a line, which folder you found, and go on"
+under "$K" "two or more are asked about" "$F" "ask the owner which"
+under "$K" "none found, it asks" "$F" "ask the owner for their rethread folder"
+under "$K" "with no reach it says it can't" "$F" "I can't reach your rethread folder from here"
 under "$K" "it lists the rethread folder's projects" "Picking the project" "\`projects/\`"
 under "$K" "the owner picks it, by name or by its folder" "Picking the project" "\`projects/<name>/\`"
 under "$K" "it never guesses the project" "Picking the project" "Never guess"
@@ -66,6 +76,8 @@ if [ -n "$b_line" ] && [ -n "$first_after" ] && [ "$first_after" -gt "$b_line" ]
 else fail "no script runs before the boundaries are checked" "lines: $order"; fi
 lacks "$K" "reading in reports nothing waiting" "scripts/filing waiting"
 under "$K" "it needs no Cowork transcript" "Reading in" "no transcript"
+under "$K" "it loads converse while reading in" "Reading in" "Before telling the owner where the project stands, use the \`converse\` skill"
+under "$K" "converse is loaded then, not when a source comes up" "Reading in" "not when a source first comes up"
 
 # --- from then on it is that project's curator -------------------------------------
 under "$K" "the other skills act in it as in Cowork" "From then on" "as they do in a Cowork session"

@@ -28,6 +28,13 @@ _nothing yet_
 
 <!-- Next steps are files of their own in ../next/: see AGENTS.md "Next steps". -->
 
+## Sources
+
+<!-- Newest first. One line per source saved from this project, added as it
+     is saved (the converse skill). -->
+
+_nothing yet_
+
 ## Related
 
 <!-- Links to /wiki entries -->

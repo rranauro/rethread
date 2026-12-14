@@ -24,7 +24,13 @@ This is version 1.55.0.
 
 ## Finding the rethread folder
 
-Find the rethread folder by the `converse` skill's *Reach*, asking the owner for their rethread folder where this session has none. With no reach, tell the owner: "I can't reach your rethread folder from here, so I can't work on its projects." Then stop, and read or write nothing of the rethread folder's.
+Find the rethread folder by the `converse` skill's *Reach*. Where this session has none, before asking the owner for it, look at the top of the owner's home folder for folders named as `plugins/rethread/hooks/brain-names` lists, or one of those names followed by `-<suffix>`, and check each for a marker (`RETHREAD.md` or `BRAIN.md`), as *Reach* says. Look nowhere deeper than that top level.
+
+- **One holds a marker:** that is the rethread folder. Tell the owner, in a line, which folder you found, and go on.
+- **Two or more do:** ask the owner which, as *Reach* says.
+- **None does:** ask the owner for their rethread folder.
+
+With no reach, tell the owner: "I can't reach your rethread folder from here, so I can't work on its projects." Then stop, and read or write nothing of the rethread folder's.
 
 ## Picking the project
 
@@ -49,6 +55,8 @@ Once the session is marked, and not before, check the rethread folder's copy of 
 ## Reading in
 
 Then read the rest of what `AGENTS.md` *For the curator* says to read first, as a Cowork session in the project does, the instructions already read: the owner's file, `projects/<name>/content/README.md`, `wiki/INDEX.md` and what the instructions' *Reading* lists.
+
+Before telling the owner where the project stands, use the `converse` skill: it leads every conversation from then on (`AGENTS.md` *Conversations*), so it is loaded now, not when a source first comes up.
 
 Start from what the project has kept, and from nothing else: no transcript of a Cowork conversation is needed, or read. Tell the owner, in a few lines, where the README says the project stands and what it says is next, and ask what they want to work on.
 

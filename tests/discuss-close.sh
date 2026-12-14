@@ -54,11 +54,26 @@ C=$SKILLS/close/SKILL.md
 under "$C" "close says a save outside is named as converse says" "Where this applies" "or one of its projects, as the \`converse\` skill's *Named from outside* says"
 under "$C" "an unasked offer is made at most once" "When to close" "at most once in a conversation"
 under "$C" "no hook starts it" "When to close" "Nothing else starts it"
-for kind in "entry" "source" "next step for rethread" "next step" "README change"; do
+for kind in "entry" "source" "next step for rethread" "next step" "README change" "content change"; do
   under "$C" "the list marks a $kind as one" "The list" "- $kind"
 done
 # What the work taught about how rethread runs is a next step for the rethread project (#53).
 under "$C" "a step for rethread is one for the rethread project" "The list" "as a next step for the \`rethread\` project"
+# What the walk of #3 found close leaving out.
+under "$C" "close goes through each source the conversation discussed" "The list" "Go through each source the conversation discussed, saved in it or earlier"
+under "$C" "what the owner took from one is a per claim" "The list" "list as a \`per\` claim each thing the owner took up from it"
+under "$C" "a source with nothing taken from it gives no claim" "The list" "a source discussed with nothing taken from it gives no claim"
+under "$C" "only what they took up is included" "The list" "Include only what they took up"
+under "$C" "a content change is for this session's own project" "The list" "for this session's own project, each file in its \`content/\`, README included"
+under "$C" "it covers what the conversation made untrue" "The list" "says something this conversation has since made untrue"
+under "$C" "a fact corrected in the wiki is fixed in the project's content too" "The list" "a fact the owner corrected, in the wiki too"
+under "$C" "close searches the project's content for them" "The list" "search the project's \`content/\` for what the conversation did or corrected"
+under "$C" "a dated README line carries the day of the event" "The list" "carries the day what it says happened or was settled, not the day of the close"
+under "$C" "content changes are written under the README changes' lock and backup" "Keeping it" "under the same lock and backup as step 4"
+under "$C" "a content change changes only what was shown" "Keeping it" "change only what they were shown"
+under "$C" "a step's file name is read back before anything links it" "Keeping it" "read each step's file name back: anything that links to it uses that name"
+case "$(description close)" in *"other content the conversation made stale"*) pass "close's description names content it made stale" ;;
+  *) fail "close's description names content it made stale" "$(description close)" ;; esac
 under "$C" "a step for rethread names the skill by its own name" "The list" "Name the skill it is about by its own name"
 under "$C" "a step for rethread carries no client, personal or project details" "The list" "no client, personal or project details"
 under "$C" "a listed step for rethread says no more than the owner said or agreed to (#148)" "The list" "no more than the owner said or agreed to"
