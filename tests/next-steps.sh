@@ -46,7 +46,9 @@ for part in 'projects/<name>/next/<opened YYYY-MM-DD>-<slug>.md' "status: open" 
             "Saying so is the request: there is no second yes" "it is never deleted or moved" \
             "right then runs \`python3 scripts/filing backup\`" "the backup asks for none" \
             "A conversation never closes one because it looks finished" "*Tickets in other repos*" \
-            "Writing entries or looking back never opens or closes a step" "dated as they say, never by a guess"; do
+            "Writing entries or looking back never opens or closes a step" "dated as they say, never by a guess" \
+            "a *Next* item to a README, is a close" "never write a file in \`next/\` outside one, and never a *Next* line in a README at all" \
+            "links its file by its full name, date included, as written and read back, or doesn't link it"; do
   says "$section" "AGENTS.md, $rule" "the rule has: $part" "$part"
 done
 for gone in "next_step:" "Suggested by translate" "## Done or dropped\` holds" "under *Next* in its own project's README"; do

@@ -25,7 +25,7 @@ The rules (this file, `AGENTS.md`, `GLOSSARY.md`, `WIKI.md`, `SOURCES.md`, Intak
 
 ## The Loop
 
-1. The owner brings a source: drops, links or pastes it. It is read at once and saved into `/raw` right then, with its content and their reason where they gave one, without asking (the `converse` skill). It stays there as they gave it.
+1. The owner brings a source: drops, links or pastes it. It is read at once and saved into `/raw` right then, with its content and their reason where they gave one, without asking, and given a line under its project README's *Sources* (the `converse` skill). It stays there as they gave it.
 2. They talk it through, in any project, with what the wiki holds on the topic as background and outside facts looked up with their dates (the `converse` skill, which leads every conversation). Nothing in the conversation asks to keep anything.
 3. At the end they can close the conversation (the `close` skill): one list of what it hasn't kept yet (the entries it would write, sources not yet saved, next steps, a change to a project's README), they strike what they don't want, and say yes once. Each entry on it is shown as what it would write there, with the earlier wording beside the new, and on their yes it is written right then, after a backup, with every claim tagged as decided or as said by a named source (`AGENTS.md` *Writing entries*). Nothing waits in between, and a no leaves the wiki as it was.
 4. What the work taught about how rethread or one of its skills should work: the owner keeps it at close as a next step for the `rethread` project, and the maintainer takes it up in rethread's repository. A skill changes only when that change is released, never by anything kept in the rethread folder (`AGENTS.md` *Next steps*).
