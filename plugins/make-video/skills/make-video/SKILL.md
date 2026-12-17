@@ -135,4 +135,4 @@ Give the owner a checklist of what to capture, shot by shot:
 
 ## After the video
 
-What making it taught about how this skill should work is kept as a next step for the `rethread` project, with the owner's yes: the `close` skill lists it, and its maintainer takes it up in the skill. Outside the rethread folder there is no close, so nothing is kept there. Add it nowhere else. What only this video, its project or its client needs stays in that project's `content/`, and never comes into this skill.
+What making it taught about how this skill should work is kept as a next step for the `rethread` project, with the owner's yes: the `close` skill lists it, and it stays in the owner's rethread folder (`AGENTS.md` *Next steps*). Outside the rethread folder there is no close, so nothing is kept there. Add it nowhere else. What only this video, its project or its client needs stays in that project's `content/`, and never comes into this skill.

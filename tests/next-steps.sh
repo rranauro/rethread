@@ -314,6 +314,16 @@ says "$section" "AGENTS.md Next steps" "a rethread folder with no projects/rethr
   "A rethread folder with no \`projects/rethread/\` gets one the first time such a step is kept"
 says "$section" "AGENTS.md Next steps" "nothing is read before a skill runs to override it" \
   "nothing in the rethread folder is read before a skill runs to change how it runs"
+# --- it stays in the owner's rethread folder, and nothing sends it anywhere (#79) ---
+says "$section" "AGENTS.md Next steps" "a step for rethread is the owner's own record" \
+  "It is the owner's own record, kept in their rethread folder like any step"
+says "$section" "AGENTS.md Next steps" "nothing sends a step for rethread anywhere" \
+  "nothing sends it anywhere, and no one else reads it there"
+says "$curator" "AGENTS.md For the curator" "the curator says a step for rethread stays in the owner's folder" \
+  "kept in the owner's rethread folder"
+promised="$(git -C "$REPO" grep -nE "takes (it|them) up|for its maintainer|for the maintainer to take up" -- plugins)"
+if [ -z "$promised" ]; then pass "nothing that ships promises the maintainer takes a step up"
+else fail "nothing that ships promises the maintainer takes a step up" "$promised"; fi
 if grep -qE '^## Lessons' "$REPO/plugins/rethread/rules/AGENTS.md"; then fail "AGENTS.md has no Lessons section" "it still has one"
 else pass "AGENTS.md has no Lessons section"; fi
 if [ -e "$REPO/plugins/rethread/scripts/lessons" ]; then fail "the plugin carries no lessons script" "plugins/rethread/scripts/lessons is still there"
