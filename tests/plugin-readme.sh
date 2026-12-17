@@ -24,7 +24,7 @@ if [ -n "$(git -C "$REPO" ls-files -- "$P/README.md")" ]; then
 else fail "the plugin's folder has a README at its top, which git tracks, so every zip carries it" "no $P/README.md"; fi
 
 # --- what an owner with only the zip needs ----------------------------------------
-says "what Rethread is" "second brain"
+says "what Rethread is" "start from what you've already worked out"
 says "to install it by uploading the zip" "Upload plugin"
 says "not to unzip it before uploading" "Don't unzip"
 says "to make an empty folder named rethread in Finder" 'empty folder named `rethread` in Finder'

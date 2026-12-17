@@ -1,6 +1,6 @@
 ---
 name: make-video
-description: Make a video of any kind on any topic (an explainer or a tutorial, with voice or with music only), from settling what it is, through script, music, stills, a scripted build and review, to publishing. Use in a session of the rethread folder, the owner's second brain (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner wants to start a video or go on with one. In any other session, use it only when the owner names the rethread folder or their second brain.
+description: Make a video of any kind on any topic (an explainer or a tutorial, with voice or with music only), from settling what it is, through script, music, stills, a scripted build and review, to publishing. Use in a session of the rethread folder (one whose instructions send it to the rethread folder's AGENTS.md, as a Cowork project's do, or the curate skill's in Claude Code) when the owner wants to start a video or go on with one. In any other session, use it only when the owner names the rethread folder ("rethread" or "the rethread folder").
 ---
 
 # Make a video
@@ -13,7 +13,7 @@ This is version 1.4.0.
 
 ## Needs Rethread
 
-This skill needs Rethread, the `rethread` plugin, installed beside it. Before anything else, check that this session carries the `rethread` plugin's `read-first` skill, in Cowork on either host and in Claude Code alike. Where they aren't, tell the owner: "Making a video needs Rethread, the plugin that keeps your second brain. Install it from the same marketplace as this one, then start a new session." Then do nothing else: read nothing, write nothing, and make no part of the video.
+This skill needs Rethread, the `rethread` plugin, installed beside it. Before anything else, check that this session carries the `rethread` plugin's `read-first` skill, in Cowork on either host and in Claude Code alike. Where they aren't, tell the owner: "Making a video needs Rethread, the plugin that keeps your rethread folder. Install it from the same marketplace as this one, then start a new session." Then do nothing else: read nothing, write nothing, and make no part of the video.
 
 ## Where this applies
 
