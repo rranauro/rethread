@@ -1,6 +1,6 @@
 ---
 name: curate
-description: Opens a project of your rethread folder in Claude Code. Make a Claude Code session on the Mac the curator of one of the projects in the owner's rethread folder, their second brain, the one the owner picks, so the conversation carries on there as in a Cowork session of that project, and back again. Use only in Claude Code, when the owner asks to work on their rethread folder or second brain, or on one of its projects, or runs it by name. Never in a session that is already rethread's maintainer, or already a project's curator.
+description: Opens a project of your rethread folder in Claude Code. Make a Claude Code session on the Mac the curator of one of the projects in the owner's rethread folder, the one the owner picks, so the conversation carries on there as in a Cowork session of that project, and back again. Use only in Claude Code, when the owner asks to work on their rethread folder, or on one of its projects, or runs it by name. Never in a session that is already rethread's maintainer, or already a project's curator.
 ---
 
 # Curate

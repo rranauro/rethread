@@ -105,11 +105,12 @@ under "outside the rethread folder it reads only the entries a change touches" "
 # Outside the rethread folder's sessions, a save is named by the folder's name or
 # one of its projects' (#10), and the rule has a subsection of its own.
 case "$desc" in
-  *'names the rethread folder ("rethread" or "second brain") or one of its projects'*) pass "the description answers to both the rethread folder's names, and its projects', outside it" ;;
+  *'names the rethread folder ("rethread" or "the rethread folder") or one of its projects'*) pass "the description answers to both the rethread folder's names, and its projects', outside it" ;;
   *) fail "the description answers to both the rethread folder's names, and its projects', outside it" "$desc" ;;
 esac
 under "anywhere else points to how a save is named from outside" "Where this applies" "*Named from outside*"
 under "the rethread folder's name saves as before, with Reach's request" "### Named from outside" "the request for the folder under *Reach* included"
+under "no other name for the rethread folder counts from outside" "### Named from outside" "No other name for it counts here"
 under "a project's name counts only where the session already has the folder" "### Named from outside" "among the folders this session already has"
 under "a session outside reads nothing of a project but its name" "### Named from outside" "read nothing inside them"
 under "a project's name matches ignoring case and hyphens" "### Named from outside" "ignoring case and reading a hyphen as a space"

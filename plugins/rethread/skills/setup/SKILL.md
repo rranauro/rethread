@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Sets up your rethread folder, and offers to walk you through your first project. Set up a folder on the owner's Mac as their rethread folder, their second brain, with only the rethread plugin installed. Use only when the owner asks to set up, start or make their rethread folder or their second brain, or to finish setting one up, in a Cowork session on the desktop that reaches the folder on the Mac.
+description: Sets up your rethread folder, and offers to walk you through your first project. Set up a folder on the owner's Mac as their rethread folder, with only the rethread plugin installed. Use only when the owner asks to set up, start or make their rethread folder, or to finish setting one up, in a Cowork session on the desktop that reaches the folder on the Mac.
 ---
 
 # Setup

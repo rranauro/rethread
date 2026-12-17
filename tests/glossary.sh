@@ -18,7 +18,7 @@ has() {
   else fail "$2" "not found in $1: $3"; fi
 }
 
-# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5), 2026-11-30 (#16, #17, #22) and 2026-12-12 (#54, #56)
+# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5), 2026-11-30 (#16, #17, #22), 2026-12-12 (#54, #56) and 2026-12-17 (#76)
 G="$REPO/plugins/rethread/rules/GLOSSARY.md"
 if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "missing"; G=/dev/null; fi
 # The wording was settled, so every entry is checked as written: changing or adding
@@ -33,7 +33,7 @@ The seven words every role uses for what the rethread folder keeps. Each one mea
 _Avoid_: user (whoever is typing, in any session), client (the owner's customers), the owner's name
 
 **Rethread folder**: The folder on the owner's Mac that holds their rethread content. It is named `rethread` or `rethread-<suffix>` (`rethread-studio`, say), or, set up before the rename, `second-brain` or `second-brain-<suffix>`. The owner chooses the name, and may change it within those patterns. It may be anywhere, and it is known by the `RETHREAD.md` or `BRAIN.md` at its top, which setup writes, not by its name or its `AGENTS.md`.
-_Avoid_: the brain, brain folder, second brain (positioning only, never the folder's name)
+_Avoid_: the brain, brain folder, second brain (a framing rethread doesn't take on, for itself or for the folder)
 
 **Project**: One line of the owner's work, kept in the rethread folder as `projects/<name>/`: its `INSTRUCTIONS.md` says what it is for, what it reads and its boundaries, its `content/` holds its README (its memory) and what is made for it, and its `next/` holds its next steps. The Cowork project is that folder registered in the app. Intake is the project for whatever has no project of its own.
 _Avoid_: workspace, space, the Cowork project (when the folder is meant)

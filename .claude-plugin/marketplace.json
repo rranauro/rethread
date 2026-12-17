@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "rethread",
-  "description": "The rethread plugin, which keeps the owner's second brain, and the add-ons an owner may install beside it.",
+  "description": "The rethread plugin, which keeps the owner's rethread folder, and the add-ons an owner may install beside it.",
   "owner": {
     "name": "Ron Ranauro"
   },
