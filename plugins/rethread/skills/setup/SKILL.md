@@ -7,7 +7,7 @@ description: Sets up your rethread folder, and offers to walk you through your f
 
 How a folder on the owner's Mac becomes their rethread folder, the folder the `converse` skill's *Reach* finds by its `RETHREAD.md`. It needs only this plugin.
 
-This is version 1.56.0.
+This is version 1.57.0.
 
 **Where its rules are read from.** The shared rules this skill names (`AGENTS.md` and those its *Where the rules are read from* lists) are the `rethread` plugin's copies, in its `rules/`, two folders up from this skill's folder, in Cowork on either host and in Claude Code alike. A path under `hooks/` is the plugin's own, beside `rules/`, and `plugins/rethread/README.md` names the plugin's own README, at the top of its folder, beside `rules/`: a bare `README.md` below is the rules' one. Every other path below is the folder being set up.
 
