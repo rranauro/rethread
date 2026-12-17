@@ -68,7 +68,8 @@ for event, groups in hooks.items():
     for name in ("Read", "Grep", "Glob", "mcp__github__x", "mcp__workspace__web_fetch", "Agent", "WebFetch", "") + (("Write", "Edit", "MultiEdit") if event == "PostToolUse" else ()):
         assert not any(hooked(g["matcher"], name) for g in groups), f"the house rules' {event} hooks {name!r}"
 # One copy of each: a file in hooks/ named as one in scripts/ would be a second (#14).
-twins = {f.name for f in (root / "hooks").iterdir()} & {f.name for f in (root / "scripts").iterdir()}
+# Python's __pycache__/, which running the tests may leave in both, is no copy.
+twins = ({f.name for f in (root / "hooks").iterdir()} & {f.name for f in (root / "scripts").iterdir()}) - {"__pycache__"}
 assert not twins, f"hooks/ has a copy of the plugin's scripts/{sorted(twins)}"
 sys.path.insert(0, str(root / "hooks")); sys.dont_write_bytecode = True
 import brain, house_rules
