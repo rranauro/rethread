@@ -74,6 +74,8 @@ under "$C" "a content change changes only what was shown" "Keeping it" "change o
 under "$C" "a step's file name is read back before anything links it" "Keeping it" "read each step's file name back: anything that links to it uses that name"
 case "$(description close)" in *"other content the conversation made stale"*) pass "close's description names content it made stale" ;;
   *) fail "close's description names content it made stale" "$(description close)" ;; esac
+under "$C" "close tells the owner a step for rethread stays in their rethread folder (#79)" "The list" "Say on the item that it stays in this rethread folder, the owner's own record: nothing sends it to rethread's maintainer"
+under "$C" "the rethread project's purpose says its steps stay in the folder (#79)" "The rethread project" "They stay in this rethread folder: nothing sends them to rethread's maintainer."
 under "$C" "a step for rethread names the skill by its own name" "The list" "Name the skill it is about by its own name"
 under "$C" "a step for rethread carries no client, personal or project details" "The list" "no client, personal or project details"
 under "$C" "a listed step for rethread says no more than the owner said or agreed to (#148)" "The list" "no more than the owner said or agreed to"
