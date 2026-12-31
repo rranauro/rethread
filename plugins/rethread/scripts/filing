@@ -9,7 +9,7 @@ the house rules know the lock by them.
                                         left by a run that died, and is taken over.
   python3 scripts/filing unlock "<who>" release it, if <who> holds it; someone else's lock
                                         is left alone. Neither lock nor unlock needs to
-                                        delete anything, which a Cowork session can't (#57).
+                                        delete anything, which a Cowork session can't.
   python3 scripts/filing backup         snapshot the rethread folder into backups/ inside it, where a
                                         Cowork session can reach it too. A held lock is
                                         re-stamped, so a long run never looks abandoned.

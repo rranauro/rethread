@@ -3,12 +3,12 @@
 # covers every entry once, every section carries a date or an Unresolved mark,
 # every entry's frontmatter is valid, every claim's tag is in one of the two forms
 # WIKI.md gives (#54), every learned claim, the older form, is labelled in the one
-# form WIKI.md gives (#59) — and that the site renderer doesn't list
+# form WIKI.md gives — and that the site renderer doesn't list
 # the index as an entry.
 # Guards: what an install receives: WIKI.md and the plugin's check-wiki script.
 #
 #   tests/wiki.sh            check the real wiki/, the rethread folder's that
-#                            bin/brain where names (#140)
+#                            bin/brain where names
 #   tests/wiki.sh <dir>      check another wiki directory
 #
 # The checks of the wiki itself are scripts/check-wiki's, in the plugin, which a
@@ -44,7 +44,7 @@ done
 if [ -n "$KINDS" ]; then pass "WIKI.md defines atom kinds: $KINDS"
 else fail "WIKI.md defines atom kinds" "no '  - \`kind\`' bullets under *Frontmatter*"; fi
 # The check carries the definition itself, since a rethread folder may have no
-# WIKI.md to read it from (#121), so it must say what WIKI.md says.
+# WIKI.md to read it from, so it must say what WIKI.md says.
 defn="$(python3 -I "$CHECK" --definition 2>&1)"
 if [ "$(sed -n 1p <<<"$defn" | tr ' ' '\n' | sort | xargs)" = "$KEYS" ] &&
    [ "$(sed -n 2p <<<"$defn" | xargs)" = "$KINDS" ]; then

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes the rethread folder's scripts/ a copy of these, the plugin's (#121). A
+# Makes the rethread folder's scripts/ a copy of these, the plugin's. A
 # session runs the rethread folder's scripts from that copy, and the copy is stamped by
 # VERSION, the plugin's version. Where the copy's VERSION is this one's, nothing is
 # copied. Otherwise every file here is copied byte for byte, each checked, and

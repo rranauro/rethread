@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Checks bin/brain setup (#93): it writes RETHREAD.md, the file that marks a folder
+# Checks bin/brain setup: it writes RETHREAD.md, the file that marks a folder
 # as a rethread folder, only in a clone whose folder is named as
 # plugins/rethread/hooks/brain-names lists, or that name followed by -<suffix>, wherever that folder is, spaces in
 # its path included; it never overwrites one; git never tracks it; and it makes
-# the stamped script copy (#121, #128). Then that the rethread plugin's setup
-# skill sets up a folder with no clone (#128): it refuses what bin/brain setup
+# the stamped script copy. Then that the rethread plugin's setup
+# skill sets up a folder with no clone: it refuses what bin/brain setup
 # does, all before any write, but needs no clone, and ends as bin/brain setup does.
 # Guards: what an install receives and how the plugin is developed and released: the plugin's setup skill and bin/brain setup.
 #
@@ -44,7 +44,7 @@ then pass "it makes the script copy, stamped with the plugin's version"
 else fail "it makes the script copy, stamped with the plugin's version" "$(ls "$good/scripts" 2>&1)"; fi
 if [ -z "$(git -C "$good" status --porcelain -- RETHREAD.md)" ]; then pass "git ignores the marker"
 else fail "git ignores the marker" "$(git -C "$good" status --porcelain)"; fi
-# git tracks nothing under projects/ (#163), so setup makes Intake's folder, for
+# git tracks nothing under projects/, so setup makes Intake's folder, for
 # README step 4 to put first in Context.
 if [ -d "$good/projects/intake" ]; then pass "it makes Intake's folder, projects/intake"
 else fail "it makes Intake's folder, projects/intake" "$(ls "$good/projects" 2>&1)"; fi
@@ -91,7 +91,7 @@ out="$(setup "$copy")"; code=$?
 if [ "$code" -ne 0 ] && [ ! -e "$copy/RETHREAD.md" ]; then pass "it refuses a folder that isn't a clone"
 else fail "it refuses a folder that isn't a clone" "exit $code: $out"; fi
 
-# A rethread folder may be named second-brain-<suffix> too (#126).
+# A rethread folder may be named second-brain-<suffix> too.
 suffixed="$T/Studio/second-brain-studio"
 brain "$suffixed"
 out="$(setup "$suffixed")"; code=$?
@@ -111,7 +111,7 @@ if [ "$code" -ne 0 ] && [ ! -e "$nested/RETHREAD.md" ]; then pass "it refuses a 
 else fail "it refuses a clone inside a second-brain-<suffix> folder" "exit $code: $out"; fi
 
 # A folder of the pattern that already holds someone's files, and no marker,
-# is never taken over (#126). Its own content is gitignored, so a folder from
+# is never taken over. Its own content is gitignored, so a folder from
 # before the marker is still set up.
 occupied="$T/Notes/rethread"
 brain "$occupied"; mkdir -p "$T/Notes/rethread-2"
@@ -149,7 +149,7 @@ out="$(setup "$T/Studio/second-brain-work")"; code=$?
 if [ "$code" -eq 0 ] && [ -f "$T/Studio/second-brain-work/RETHREAD.md" ]; then pass "renamed within the pattern, it is still set up"
 else fail "renamed within the pattern, it is still set up" "exit $code: $out"; fi
 
-# --- the plugin's setup skill: no clone needed (#128) ------------------------------
+# --- the plugin's setup skill: no clone needed ------------------------------
 SKILL="$REPO/plugins/rethread/skills/setup/SKILL.md"
 if [ -f "$SKILL" ]; then pass "the plugin carries a setup skill"
 else fail "the plugin carries a setup skill" "no $SKILL"; fi
@@ -173,7 +173,7 @@ says "a failed script copy stops setup" "$skill" "stop: setup isn't done"
 says "it makes the stamped script copy, as AGENTS.md Scripts says" "$skill" "\`AGENTS.md\` *Scripts*"
 says "it tells the owner to make projects on the desktop" "$skill" "Make your rethread folder's projects on the desktop"
 says "it tells them what the plugin's README says of the phone" "$skill" "\`plugins/rethread/README.md\` *Setting it up*, step 4"
-# What a phone session does in a desktop-made project, as probed (#147): no folder at first, then it asks.
+# What a phone session does in a desktop-made project, as probed: no folder at first, then it asks.
 preadme="$(cat "$REPO/plugins/rethread/README.md")"
 says "the plugin's README: a project made on the phone never has the folder" "$preadme" "A project made on the phone never has your rethread folder"
 says "the plugin's README says when the phone's behaviour was checked" "$preadme" "checked on the phone on 2026-11-28"

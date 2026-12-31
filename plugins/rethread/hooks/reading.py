@@ -112,7 +112,7 @@ class Reading:
                 self.creations.append((path, text))
 
     def copy_to(self, op, path, exact):
-        """Whether op on a file in scripts/ is judged by what the whole command leaves there (#125).
+        """Whether op on a file in scripts/ is judged by what the whole command leaves there.
 
         Any of its writes may be the one that runs, so a file's bytes are known
         only where every write the command may make there agrees. A file is
@@ -198,7 +198,7 @@ class Reading:
     def proven(cmds):
         """The numbers of the commands that this whole call's success proves succeeded.
 
-        A call that fails has no PostToolUse (#1). So each is the last, or has
+        A call that fails has no PostToolUse. So each is the last, or has
         nothing after it but &&, and nothing before it that could skip it.
         """
         out = set()
@@ -272,7 +272,7 @@ class Reading:
 
     def redirects(self, cmd, given):
         """Each file it writes; given is cat's input, (operator, Word), whose text it writes if it writes one file."""
-        # One output sent to another, closed or moved (2>&1, >&-, 1>&2-) writes no file (#158).
+        # One output sent to another, closed or moved (2>&1, >&-, 1>&2-) writes no file.
         moved, targets = False, []
         for op, w in cmd.redirects:
             values = self.values(w) if op == ">&" else []
@@ -437,7 +437,7 @@ class Reading:
             self.python(text, args[1:]) if python else read(text)
 
     def copier(self, path):
-        """Whether a script file is the plugin's copy-scripts, where the hook can read it (#171).
+        """Whether a script file is the plugin's copy-scripts, where the hook can read it.
 
         It copies the files beside it, so it must be in the plugin's own scripts/, as well as its bytes.
         """

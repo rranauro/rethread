@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the plugins' release (#136, #5): a PR leaves every plugin's version alone,
+# Checks the plugins' release (#5): a PR leaves every plugin's version alone,
 # and bin/release, which the release workflow runs on main, sets the next minor
 # version of each plugin the marketplace lists after a change to it has merged, the
 # same in its plugin.json, its skills and, for Rethread's, scripts/VERSION, leaving
@@ -10,7 +10,7 @@
 set -uo pipefail
 # bin/release commits, and a CI runner has no git identity of its own.
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-# The names a release checks what ships for (bin/leaks.py, #161): no one's.
+# The names a release checks what ships for (bin/leaks.py): no one's.
 export BRAIN_NAMES=Examplia
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -90,7 +90,7 @@ if [ "$(stamps)" = "1.9.0 1.9.0 1.9.0 1.9.0 1.9.0" ] && grep -qF "Claude Code 2.
   pass "a version a skill cites in prose is left alone, and doesn't stop the release"
 else fail "a version a skill cites in prose is left alone, and doesn't stop the release" "$out / $(stamps)"; fi
 
-# --- a plugin that names the developer's isn't released (#161) ---------------------
+# --- a plugin that names the developer's isn't released ---------------------
 branch leak plugins/rethread/skills/save/notes.md "As Examplia said, in /Users/someone/x."; merge leak
 before="$(commits)"; out="$(release)"
 if [ "$(commits)" = "$before" ] && [ "$(stamps)" = "1.9.0 1.9.0 1.9.0 1.9.0 1.9.0" ] \
@@ -401,9 +401,9 @@ if [ "$(cd "$T/after" 2>/dev/null && ls | xargs)" = "clip-1.4.0.zip" ] && inzip 
 else fail "and that release gets its zip, from its new folder" "$out / $(ls "$T/after" 2>&1 | xargs)"; fi
 
 # --- the workflow runs it on main, one at a time, and pushes as the deploy key -------
-# The main ruleset refuses the built-in token's push and lets deploy keys bypass it
-# (#155), so the checkout carries the key and the token only reads. The key is a
-# secret of the versioning environment (#160).
+# The main ruleset refuses the built-in token's push and lets deploy keys bypass it,
+# so the checkout carries the key and the token only reads. The key is a
+# secret of the versioning environment.
 WF="$REPO/.github/workflows/release.yml"
 if [ -f "$WF" ]; then
   wf="$(cat "$WF")"

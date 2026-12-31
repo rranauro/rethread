@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that saving is a carried skill (#61; the converse skill's since #55): the rethread plugin in the
+# Checks that saving is a carried skill (the converse skill's since #55): the rethread plugin in the
 # brain's marketplace holds it, it is the one master of the capture rules, it
 # names no project, it says which version it is, and the instructions that used
 # to name a prompt send every session to it. tests/capture.sh checks the capture
@@ -48,7 +48,7 @@ for s in sorted(root.glob("skills/*/SKILL.md")):
     fields, body = frontmatter.split(s.read_text())
     assert fields["name"] == s.parent.name, f"{s.parent.name}: name is not the folder's"
 # Its hooks run in every session on the account: tests/house-rules.sh holds them
-# to Cowork's tools for the Mac, and to a Claude Code curator's (#122, #171).
+# to Cowork's tools for the Mac, and to a Claude Code curator's.
 PY
 )"
 if [ -z "$layout" ]; then pass "the marketplace lists the plugin, and each skill is named for its folder"
@@ -56,9 +56,9 @@ else fail "the marketplace lists the plugin, and each skill is named for its fol
 
 # bin/release, which writes the stamps, is the one definition of them: every
 # skill's "This is version" line and the scripts' stamp, which a rethread folder's
-# copy is checked by (#121), state plugin.json's version. A PR leaves the version
+# copy is checked by, state plugin.json's version. A PR leaves the version
 # alone: the release workflow sets it on main after the merge, so two PRs open at
-# once never take the same number (#136). --check compares it with the merge-base,
+# once never take the same number. --check compares it with the merge-base,
 # so a branch behind a release passes, and lets a skill the PR adds state an older
 # version, which the next release restamps. With no origin/main, every stamp must
 # agree. tests/release.sh checks bin/release itself.
@@ -76,7 +76,7 @@ fields() { # fields <key> <file>...: that frontmatter key's value in each file
   python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import frontmatter
 for f in sys.argv[3:]: print(frontmatter.split(open(f, encoding="utf-8").read())[0][sys.argv[2]])' "$REPO/plugins/rethread/scripts" "$@"
 }
-# The only project the repository ships is Intake (#163): its folder's name and
+# The only project the repository ships is Intake: its folder's name and
 # the name its instructions declare.
 names="$( { echo intake; fields name "$REPO/plugins/rethread/rules/INTAKE.md"; } | sort -u)"
 [ "$(wc -l <<<"$names")" -ge 2 ] || fail "the projects' names were read" "$names"
@@ -128,12 +128,12 @@ under "with no reach it says not saved, in settled words" "Reach" "Not saved. It
 under "with no reach it claims nothing else" "Reach" "Claim nothing else"
 under "reach back: it asks for the folder" "Reach" "ask for access to it"
 under "reach back: it looks again and saves from the conversation" "Reach" "save it from the conversation"
-# A session whose own instructions name the rethread folder has it (#167): that is how
+# A session whose own instructions name the rethread folder has it: that is how
 # a Code session in rethread's repository finds it, and the skill names no repository.
 under "a folder the session's instructions name is one it has" "Reach" "instructions name as the rethread folder"
 under "it never makes raw/" "Reach" "Never create \`raw/\`"
 # With the Mac's tools but no folder connected, a save asks for the rethread folder
-# before it answers (#152): the request comes first in Reach, ahead of the
+# before it answers: the request comes first in Reach, ahead of the
 # no-reach answer, and the description offers "not saved" only after it.
 under "with no folder connected, it asks before it answers" "Reach" "Never give the no-reach answer before you have asked"
 order="$(section Reach | grep -m1 -F -e "**Ask first.**" -e "**With no reach**")"
@@ -141,7 +141,7 @@ case "$order" in
   *"**Ask first.**"*) pass "the request for the folder comes before the no-reach answer" ;;
   *) fail "the request for the folder comes before the no-reach answer" "first in Reach: ${order:-neither}" ;;
 esac
-# Which folder is the rethread folder (#93): the marker setup writes, not a path or AGENTS.md.
+# Which folder is the rethread folder: the marker setup writes, not a path or AGENTS.md.
 under "the rethread folder is the folder holding RETHREAD.md or BRAIN.md" "Reach" "the one that holds \`RETHREAD.md\` or \`BRAIN.md\` at its top"
 under "its name or AGENTS.md doesn't make a folder the rethread folder" "Reach" "Its name, \`AGENTS.md\` or \`raw/\` don't make a folder the rethread folder"
 under "with no rethread folder, it asks for the owner's" "Reach" "ask the owner for their rethread folder"

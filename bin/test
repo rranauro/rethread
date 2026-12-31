@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs every tests/*.sh and fails if any one of them fails. This is the one list
 # of tests: the GitHub workflow and the maintainer before a commit both run
-# it, so a new tests/*.sh reaches both (#47).
+# it, so a new tests/*.sh reaches both.
 #
 #   bin/test          run every tests/*.sh
 #   bin/test <dir>    run every *.sh in another directory

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks that what the plugins ship holds nothing of their developer's (#161, #5).
+"""Checks that what the plugins ship holds nothing of their developer's (#5).
 
 What ships is the folder of each plugin the marketplace lists (bin/listing.py),
 Rethread's and each add-on's, and the listing itself: every owner who installs

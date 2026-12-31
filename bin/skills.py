@@ -5,7 +5,7 @@
 <repo> holds the plugins' skills (rethread's repository, by default this
 script's), and <brain-folder> the projects that declare skills
 (by default <repo>, as in a test's throwaway brain): bin/brain skills passes the
-rethread folder that bin/brain where names (#140).
+rethread folder that bin/brain where names.
 
 Each plugin the marketplace lists (bin/listing.py), Rethread's and each add-on,
 carries its skills to every project that has it, so its own folder says which
@@ -36,7 +36,7 @@ import pathlib
 import re
 import sys
 
-# rethread's one frontmatter reader is the plugin's, which sessions run (#121).
+# rethread's one frontmatter reader is the plugin's, which sessions run.
 # Writing no bytecode leaves that folder exactly what the plugin ships.
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))

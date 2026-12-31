@@ -4,5 +4,6 @@
   "description": "Rethread lets new conversations start from what you've worked out. It keeps plain files in a folder on your Mac, by project: sources you bring, what you settle, next steps. It keeps what you work out only on your yes to the words, asked once at the end. Each claim says whether you decided it or a source said it, and when. It stays out of conversations that don't mention it. It runs code without asking to refuse changes to that folder its rules forbid. Needs a Mac and the Claude desktop app.",
   "author": {
     "name": "Ron Ranauro"
-  }
+  },
+  "license": "MIT"
 }

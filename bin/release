@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sets each plugin's version after a change to it merges (#136, #5).
+"""Sets each plugin's version after a change to it merges (#5).
 
 The plugins are those the marketplace lists (bin/listing.py): Rethread's and each
 add-on. A PR leaves every version alone. The release workflow runs this on main:
@@ -172,7 +172,7 @@ def release(top):
     # its own, so each run checks it as a release would (#5), until its next one.
     if not due and not first:
         return
-    # Every owner gets what ships, so nothing of the developer's may (#161).
+    # Every owner gets what ships, so nothing of the developer's may.
     refused = leaks.refusal(top)
     if refused:
         sys.exit(f"release: nothing was released, because {refused}")
@@ -204,7 +204,7 @@ def release(top):
     git("add", "--", *written)
     parts = [f"the {n} plugin as {new}" for n, _, new in done]
     git("commit", "-q", "-m", f"Release {', '.join(parts[:-1]) + ', and ' if parts[1:] else ''}{parts[-1]}\n\n"
-        "Set by bin/release after a change to each merged (#136, #5). "
+        "Set by bin/release after a change to each merged (#5). "
         + " ".join(f"{n} was {old}." for n, old, _ in done) + "\n\n"
         "Affects both roles: every skill each released plugin carries states its new version.")
     for n, old, new in done:

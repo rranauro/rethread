@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that the owner can talk a source through and then keep what came of it
-# with one list and one yes (#62): converse (#55) and close are carried by the plugin,
+# with one list and one yes: converse (#55) and close are carried by the plugin,
 # talking writes nothing but the source brought, and close keeps nothing without a yes.
 # tests/save-skill.sh checks the plugin itself, tests/converse.sh how converse leads,
 # and tests/intake-offer.sh Intake's project choice.
@@ -78,9 +78,9 @@ under "$C" "close tells the owner a step for rethread stays in their rethread fo
 under "$C" "the rethread project's purpose says its steps stay in the folder (#79)" "The rethread project" "They stay in this rethread folder: nothing sends them to rethread's maintainer."
 under "$C" "a step for rethread names the skill by its own name" "The list" "Name the skill it is about by its own name"
 under "$C" "a step for rethread carries no client, personal or project details" "The list" "no client, personal or project details"
-under "$C" "a listed step for rethread says no more than the owner said or agreed to (#148)" "The list" "no more than the owner said or agreed to"
-under "$C" "a listed step for rethread shows its heading and body as they will be written (#148)" "The list" "Show its heading and body as they will be written"
-under "$C" "what the session would add to one is its own item, for its own yes (#148)" "The list" "is its own item, a step of its own, for its own yes"
+under "$C" "a listed step for rethread says no more than the owner said or agreed to" "The list" "no more than the owner said or agreed to"
+under "$C" "a listed step for rethread shows its heading and body as they will be written" "The list" "Show its heading and body as they will be written"
+under "$C" "what the session would add to one is its own item, for its own yes" "The list" "is its own item, a step of its own, for its own yes"
 under "$C" "it is written to projects/rethread/next/" "Keeping it" "\`projects/rethread/next/\`"
 # A rethread folder with no projects/rethread/ gets one the first time such a step is kept.
 R="The rethread project"

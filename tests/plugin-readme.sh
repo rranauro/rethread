@@ -73,10 +73,10 @@ if grep -qE '\b[0-9]+\.[0-9]+\.[0-9]+\b' "$README" 2>/dev/null; then
 else pass "it names no version number, so a release leaves it alone"; fi
 
 # --- it changes nothing a session loads --------------------------------------------
-loose="$(git -C "$REPO" ls-files -- "$P" | awk -F/ 'NF==3 {print $3}')"
+loose="$(git -C "$REPO" ls-files -- "$P" | awk -F/ 'NF==3 && $3!="LICENSE" {print $3}')"
 if [ "$loose" = "README.md" ]; then
-  pass "the README is the one file at the plugin's top, so it changes nothing Claude loads"
-else fail "the README is the one file at the plugin's top, so it changes nothing Claude loads" "files there: $(tr '\n' ' ' <<<"$loose")"; fi
+  pass "the README is the one file at the plugin's top beside its LICENSE, so it changes nothing Claude loads"
+else fail "the README is the one file at the plugin's top beside its LICENSE, so it changes nothing Claude loads" "files there: $(tr '\n' ' ' <<<"$loose")"; fi
 if ! cmp -s "$README" "$REPO/$P/rules/README.md"; then
   pass "it is apart from the shared rules' README, which sessions still read from rules/"
 else fail "it is apart from the shared rules' README, which sessions still read from rules/" "the two are the same"; fi

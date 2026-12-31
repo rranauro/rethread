@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Checks that no tracked file names the owner (#91). Their name is in OWNER.md,
-# which is content, so it is read from the rethread folder bin/brain where names
-# (#140), the same from the main checkout and each of its worktrees.
+# Checks that no tracked file names the owner. Their name is in OWNER.md,
+# which is content, so it is read from the rethread folder bin/brain where names,
+# the same from the main checkout and each of its worktrees.
 # A name can be an ordinary word, so it is looked for only in a linked worktree:
 # that is where rethread is developed (CLAUDE.md), and an owner who only uses it
 # has none. Anywhere else the check says it was skipped, and passes.

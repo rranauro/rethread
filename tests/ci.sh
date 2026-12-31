@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that a PR is gated on every test (#47): bin/test is the one list of
+# Checks that a PR is gated on every test: bin/test is the one list of
 # tests, and GitHub's workflow runs it. And that every test says what it guards
 # (#67): what an install receives, or how the plugin is developed and released.
 # Guards: how the plugin is developed and released: bin/test, the tests workflow, and every test's Guards line.

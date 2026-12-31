@@ -16,7 +16,7 @@ fail() { printf 'FAIL %s\n     %s\n' "$1" "$2"; fails=$((fails+1)); }
 # --- nothing tracked is content ---------------------------------------------
 # projects/ is content, every file of it: an install's projects live only in its
 # rethread folder, and the plugin carries Intake's instructions and the recipe as
-# shared rules (INTAKE.md, prompts/adding-a-project.md; #163).
+# shared rules (INTAKE.md, prompts/adding-a-project.md).
 tracked_content=""
 while IFS= read -r f; do
   case "$f" in
@@ -38,7 +38,7 @@ for p in OWNER.md BRAIN.md RETHREAD.md next-steps.html raw/x.md wiki/x.md archiv
   else fail "$p would be ignored" "no .gitignore rule covers it"; fi
 done
 
-# --- a fresh clone has the shared rules a project needs (#84, #163) ------------
+# --- a fresh clone has the shared rules a project needs ------------
 for f in plugins/rethread/rules/INTAKE.md plugins/rethread/rules/prompts/adding-a-project.md plugins/rethread/rules/templates/project-INSTRUCTIONS.md plugins/rethread/rules/templates/project-README.md; do
   if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then pass "git tracks $f"
   else fail "git tracks $f" "a fresh clone would not have it"; fi
@@ -52,7 +52,7 @@ hits="$(git grep -noE '(^|[^A-Za-z])projects/[A-Za-z0-9._-]*[A-Za-z0-9]' -- . ':
   | grep -vE 'projects/((brain-)?intake|rethread)$')"
 if [ -z "$hits" ]; then pass "nothing tracked points into any project but Intake"
 else fail "nothing tracked points into any project but Intake" "$hits"; fi
-# Intake's folder is intake (#163). What carries a date is history and keeps the
+# Intake's folder is intake. What carries a date is history and keeps the
 # name it had then: a line with a date in it, and in a README a dated entry,
 # "**The update of <date>**" to the next entry or heading, commands included.
 hits="$(git grep -lzF brain-intake -- plugins .claude-plugin | xargs -0 -r awk '

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Checks that no session tells one install from another (#139, decided
-# 2026-11-27 on #103, partly reversing #127): asked for a change to how the
+# Checks that no session tells one install from another (decided
+# 2026-11-27): asked for a change to how the
 # brain runs that can't wait to be released, every session says it can't be done
 # there and stops, saving no conclusion; a refusal never offers a conclusion or
-# says to report on #1, and a failed guard check is uninstalled; nothing a
+# says to report on an issue, and a failed guard check is uninstalled; nothing a
 # session reading the shared rules reads offers /distill. And no developer-only
 # branch comes back into the rules, prompts, the plugin's skills or its hooks.
 # Guards: what an install receives: the shared rules, skills and hooks treating every install alike.
@@ -48,10 +48,10 @@ has "what doing the work taught is a next step for the rethread project (#53)" "
 
 # A refusal's reason is followed as written (AGENTS.md, For the curator), so no
 # house-rules refusal or guard check offers a conclusion or sends the owner to
-# #1, and both refusals for how rethread runs say to save none.
-offers="$(cd "$REPO" && grep -nE 'as a conclusion|on #1([^0-9]|$)' plugins/rethread/hooks/*.py plugins/rethread/hooks/README.md)"
-if [ -z "$offers" ]; then pass "no refusal or guard check offers a conclusion or sends the owner to #1"
-else fail "no refusal or guard check offers a conclusion or sends the owner to #1" "$offers"; fi
+# an issue to report on, and both refusals for how rethread runs say to save none.
+offers="$(cd "$REPO" && grep -nE 'as a conclusion|on #[0-9]' plugins/rethread/hooks/*.py plugins/rethread/hooks/README.md)"
+if [ -z "$offers" ]; then pass "no refusal or guard check offers a conclusion or sends the owner to an issue to report on"
+else fail "no refusal or guard check offers a conclusion or sends the owner to an issue to report on" "$offers"; fi
 if (cd "$REPO/plugins/rethread/hooks" && python3 -B -c '
 import brain, sys
 sys.exit(not ("keep nothing in the wiki for it" in brain.RUN_HOW

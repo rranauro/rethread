@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Checks that a video of any kind is made by one general skill (#64): make-video
+# Checks that a video of any kind is made by one general skill: make-video
 # is an add-on (#5, tests/add-ons.sh), a plugin of its own beside Rethread's,
 # settles what the video is before anything
-# is written, says which format has been made and presents no other as experience,
-# and has taken the place of simplrstudio-video. tests/what-ships.sh checks that the
-# add-on names no project.
+# is written, says which format has been made and presents no other as experience.
+# tests/what-ships.sh checks that the add-on names no project.
 # Guards: what an install receives: the make-video add-on's skill.
 #
 #   tests/make-video.sh
@@ -65,11 +64,6 @@ done
 # --- one place for what the work taught (#53) ---------------------------------------------
 under "$V" "what a video taught about the skill is a next step for rethread" "After the video" "a next step for the \`rethread\` project"
 lacks "$V" "nothing is read before the skill runs to override it" "lessons"
-
-# --- the old skill is gone -----------------------------------------------------------------
-named="$(git -C "$REPO" grep -lF "simplrstudio-video" -- plugins .claude-plugin)"
-if [ -z "$named" ]; then pass "nothing that ships names the old skill"
-else fail "nothing that ships names the old skill" "$(echo $named)"; fi
 
 echo
 [ "$fails" -eq 0 ] && { echo "all passed"; exit 0; } || { echo "$fails failed"; exit 1; }

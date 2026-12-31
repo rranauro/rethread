@@ -1,8 +1,8 @@
 """Where a path on the Mac is in the rethread folder, and what may be done there.
 
-In a Cowork session whose host is the cloud, a hook runs there and can't see the Mac (#1), so this
+In a Cowork session whose host is the cloud, a hook runs there and can't see the Mac, so this
 knows the rethread folder by its paths alone, in Claude Code too: a folder named as brain-names lists, or that
-name followed by -<suffix>, anywhere (#93, #126).
+name followed by -<suffix>, anywhere.
 """
 import fnmatch
 import pathlib
@@ -18,19 +18,19 @@ RUN = {"agents.md", "bin", "claude.md", "developing.md", "docs", "glossary.md", 
        "readme.md", "skills", "sources.md", "templates", "tests", "wiki.md",
        ".claude", ".claude-plugin", ".github", ".gitignore", ".worktreeinclude",
        ".git"}
-# scripts/ is the folder's copy of the plugin's, gitignored, which a session only makes (#121, #125).
+# scripts/ is the folder's copy of the plugin's, gitignored, which a session only makes.
 ZONES = RUN | {"raw", "wiki", "archive", "projects", "scripts"}
 
 
 def named(folder):
-    """Whether a folder's name is a rethread folder's: a name brain-names lists, or one followed by -<suffix> (#126)."""
+    """Whether a folder's name is a rethread folder's: a name brain-names lists, or one followed by -<suffix>."""
     folder = folder.lower()
     return any(folder == n or (folder.startswith(n + "-") and folder != n + "-") for n in NAMES)
 
 
 HOME = "~"
 # Cowork mounts a project's own folder at ~/mnt/<name>; on a Mac that Claude Code
-# works on, a folder there is nobody's project (#171).
+# works on, a folder there is nobody's project.
 MOUNTS = True
 ROOT = "~/mnt/" + NAMES[0]
 # Where a command may start: Cowork's docs don't say, so each place it has been
@@ -43,7 +43,7 @@ INTAKE = "intake"
 # What the plugin ships in scripts/, and so what a session may run from the copy
 # as the rethread folder's own (AGENTS.md, Scripts; tests/scripts.sh keeps this list the plugin's).
 SCRIPTS = ("filing", "archive-file", "next-steps", "slugify", "backup", "check-wiki", "check-sources", "check-captures", "copy-scripts")
-# What the copy is made from: this plugin's own scripts/, readable where the hook runs (#112, #122).
+# What the copy is made from: this plugin's own scripts/, readable where the hook runs.
 SHIPPED = pathlib.Path(__file__).resolve().parent.parent / "scripts"
 
 CREATE_HOW = ("Create it as a new file with one shell command: set -o noclobber; "
@@ -189,7 +189,7 @@ def checkout(path, cwds=STARTS):
 def helper(path, cwds=STARTS):
     """The name of rethread's own program a path runs, such as scripts/filing, or None.
 
-    A session runs the rethread folder's scripts from the folder's copy, scripts/ (#121). A
+    A session runs the rethread folder's scripts from the folder's copy, scripts/. A
     brain not yet updated still has them in bin/, so either is the same program,
     named as the copy's. bin/ and tests/ are the rethread folder's own, which a curator can't
     write; scripts/ is written by the session that makes the copy, so only the

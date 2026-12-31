@@ -6,7 +6,7 @@ fetched: 2026-11-25
 said: 2026-11-20
 captured: 2026-11-25
 source: web-page
-why: "Compare against SimplrStudio's tiers."
+why: "Compare against Harbour's tiers."
 ---
 
 Why tiers fail

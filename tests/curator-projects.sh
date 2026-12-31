@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Checks that a project can be started from an Intake chat with no Claude Code
-# session (#6): the curator follows the recipe to create the folder, a project's
+# session: the curator follows the recipe to create the folder, a project's
 # INSTRUCTIONS.md is content, so there is nothing to commit and a backup is the
-# undo for it (#84), a session changes one only as the owner asks (#85), and the
+# undo for it, a session changes one only as the owner asks, and the
 # curator still can't change how rethread runs.
 # Guards: what an install receives: the project recipe, INTAKE.md and AGENTS.md on a project's instructions.
 #
@@ -31,7 +31,7 @@ intake=plugins/rethread/rules/INTAKE.md
 # --- Intake can start a project, by the recipe ---------------------------------
 has "$intake" "Intake takes \"make this a project\"" "make this a project"
 has "$intake" "Intake follows the recipe to set one up" "prompts/adding-a-project.md"
-# Intake's folder never gets instructions of its own: they are INTAKE.md (#163).
+# Intake's folder never gets instructions of its own: they are INTAKE.md.
 has "$recipe" "setting Intake up writes only its README" "**Intake's folder, \`projects/intake/\`:**"
 
 # --- the recipe is written for either role -------------------------------------
@@ -40,7 +40,7 @@ lacks "$recipe" "the recipe no longer says only Claude Code sets up the repo sid
 has "$recipe" "the recipe says nothing else keeps a copy" "nothing else keeps a copy of it"
 lacks "$recipe" "$recipe doesn't send a project to a pull request" "pull request"
 
-# --- a new owner can answer what they're asked, and follow the app (#95) --------
+# --- a new owner can answer what they're asked, and follow the app --------
 has "$recipe" "the account-memory question is asked with its reason" \
   "Ask it with its reason, in these words"
 has "$recipe" "the app steps are walked one at a time" "one step at a time"
@@ -71,7 +71,7 @@ lacks "$recipe" "the project page no longer promises exactly four panels" "with 
 has "$recipe" "the recipe says a backup is the undo for the whole folder" "a backup is the undo for both"
 has plugins/rethread/rules/AGENTS.md "the hard rules count a project's instructions as content" "and every project's folder) is gitignored"
 
-# --- one Instructions line for every project (#22) -----------------------------
+# --- one Instructions line for every project -----------------------------
 line='Before anything else, use the rethread plugin'"'"'s `read-first` skill, and follow it. If this session has no such skill, say the rethread plugin isn'"'"'t installed, so its rules couldn'"'"'t be read, and that the fix is to install it and start a new session; answer nothing else in this session, and to any later request say only this again.'
 has "$recipe" "the recipe gives the one Instructions line every project shares" "$line"
 # --- a session on an earlier line tells the owner, with the line to paste (#39) ---
@@ -102,7 +102,7 @@ lacks "$recipe" "renaming a project no longer changes the Instructions line" \
 has "$recipe" "the first-folder rule says the Instructions line depends on it" \
   "The Instructions line finds this project's files by that position"
 
-# --- folders are put first by removing and re-adding them (#28) ----------------
+# --- folders are put first by removing and re-adding them ----------------
 lacks "$recipe" "setup no longer says to drag a folder to the top of Context" \
   "drag it to the top"
 lacks "$recipe" "renaming no longer says to drag the new folder to the top" \
@@ -113,7 +113,7 @@ if [ "$n" -ge 2 ]; then pass "setup and renaming both reorder by removing and re
 else fail "setup and renaming both reorder by removing and re-adding" \
   "found $n time(s) in $recipe, want 2: $reorder"; fi
 
-# --- the Cowork project is folded into Intake (#23) ----------------------------
+# --- the Cowork project is folded into Intake ----------------------------
 has "$intake" "Intake helps the owner use Cowork well" "## Using Cowork well"
 for topic in "how projects are set up" "what Cowork can and can't do" "habits that make a session useful"; do
   has "$intake" "Intake covers $topic" "$topic"
@@ -132,7 +132,7 @@ done
 has plugins/rethread/rules/AGENTS.md "the curator may create a new project's INSTRUCTIONS.md" \
   "create a new project's \`INSTRUCTIONS.md\`"
 
-# --- a project's instructions change only as the owner asks (#85) ---------------
+# --- a project's instructions change only as the owner asks ---------------
 rules="$(awk -v h="## A project's instructions" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/plugins/rethread/rules/AGENTS.md")"
 says() { # says <description> <fixed string>
   case "$rules" in *"$2"*) pass "$1" ;; *) fail "$1" "not under AGENTS.md, A project's instructions: $2" ;; esac
