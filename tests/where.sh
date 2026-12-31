@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks bin/brain where (#140): how a Claude Code session in the rethread folder's
+# Checks bin/brain where: how a Claude Code session in the rethread folder's
 # repository finds the owner's rethread folder. The folder is set once per clone,
 # in its git config (brain.folder), so the main checkout and each of its
 # worktrees find the same one, wherever on the Mac it is. It is named only when
@@ -90,7 +90,7 @@ else fail "a folder that is gone isn't named" "exit 0: $out"; fi
 says="There is one kind of install: an owner's rethread folder, wherever it is on the Mac. The repository is where rethread is developed and holds no content. A Claude Code session finds the rethread folder; it never is one."
 if grep -qF -- "$says" "$REPO/plugins/rethread/rules/AGENTS.md"; then pass "the shared rules say there is one kind of install, and the repository holds no content"
 else fail "the shared rules say there is one kind of install, and the repository holds no content" "AGENTS.md doesn't say: $says"; fi
-# Content found at the main checkout, or a checkout needing it, is what #140 removed.
+# Content found at the main checkout, or a checkout needing it, is what having one kind of install did away with.
 hits="$(git -C "$REPO" grep -n -i -E "content (lives|is) (only )?(in|at) (the )?(mac's )?main checkout|main checkout's (path|paths|owner\.md|scripts/|tests/projects)|content is the main checkout|holds no content \(it stays in the main checkout" -- plugins .claude-plugin)"
 if [ -z "$hits" ]; then pass "nothing that ships puts content in the main checkout"
 else fail "nothing that ships puts content in the main checkout" "$hits"; fi

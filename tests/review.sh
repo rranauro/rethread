@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that a clone carries none of one developer's own tooling in its Claude
-# Code settings (#143): the tracked settings enable no plugin and register no
+# Code settings: the tracked settings enable no plugin and register no
 # hook, the repository's own ignore rules keep per-person settings out of git,
 # and Claude Code copies them into the worktrees it makes.
 # Guards: how the plugin is developed and released: the tracked Claude Code settings, .gitignore and .worktreeinclude.

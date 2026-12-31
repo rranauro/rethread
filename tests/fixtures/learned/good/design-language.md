@@ -10,7 +10,7 @@ atoms:
 ---
 # A title
 
-*As of 2026-11-24 (Cowork conversation, saved as a simplrstudio conclusion).*
+*As of 2026-11-24 (Cowork conversation, saved as a harbour conclusion).*
 
 I keep a written design language for every site.
 

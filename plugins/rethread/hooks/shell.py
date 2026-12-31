@@ -58,7 +58,7 @@ class _Reader:
     def __init__(self, text):
         self.t = text.replace("\\\n", "")
         # A quoted heredoc keeps the backslash-newlines t has joined, so its body
-        # is read from text (#125): where each joined piece starts in t and in text.
+        # is read from text: where each joined piece starts in t and in text.
         # Each piece: (where it starts in t, where it starts in text, its length).
         self.text, self.pieces, n = text, [], 0
         for piece in text.split("\\\n"):

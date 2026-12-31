@@ -12,9 +12,9 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FIX="$REPO/tests/fixtures/capture"
-SAVE=plugins/rethread/skills/converse/SKILL.md  # the capture rules, carried by the converse skill (#61, #55)
+SAVE=plugins/rethread/skills/converse/SKILL.md  # the capture rules, carried by the converse skill (#55)
 # The capture rules themselves, in the rethread plugin's scripts/: its house rules check a
-# capture with them as a session saves it (#1), and a session runs check-captures from
+# capture with them as a session saves it, and a session runs check-captures from
 # the rethread folder's copy where they couldn't (#14).
 SCRIPTS="$REPO/plugins/rethread/scripts"
 CHECK="$SCRIPTS/check-captures"
@@ -52,7 +52,7 @@ for spec in $SOURCE_KINDS; do
   else fail "capture has a $kind template with a why line" "no such template in the converse skill"; fi
 done
 
-# --- a saved source keeps its content (#60) ------------------------------------
+# --- a saved source keeps its content ------------------------------------
 # Capture fetches a link, and its template records how the content was got.
 page="$(awk '/^### A web page or link/{on=1;next} on&&/^### /{exit} on' "$REPO/$SAVE")"
 for line in '^content: ' '^fetched: ' '^said: '; do
@@ -84,7 +84,7 @@ out="$(check_dir "$TMP/raw")"
 if [ -z "$out" ]; then pass "a file may complete a source archived under another name"
 else fail "a file may complete a source archived under another name" "$out"; fi
 
-# --- a saved source can be found, distilled or not (#60) -------------------------
+# --- a saved source can be found, distilled or not -------------------------
 # Runs the searches SOURCES.md gives, as written but for the placeholders.
 searches="$(awk '/^## Finding a saved source/{on=1;next} on&&/^## /{exit} on&&/^```sh$/{c=1;next} on&&/^```$/{c=0} on&&c' "$REPO/plugins/rethread/rules/SOURCES.md" 2>/dev/null)"
 map="$(grep -F '(title|why' <<<"$searches")"; words="$(grep -F '<words>' <<<"$searches")"; rest="$(grep -F '<saved file>' <<<"$searches")"
@@ -107,7 +107,7 @@ out="$(found "${rest//<saved file>/$first}")"
 if [ "$out" = "raw/$late" ]; then pass "content supplied later is found from the source it completes"
 else fail "content supplied later is found from the source it completes" "got: $out"; fi
 
-# --- a decision is listed once (#30) ---------------------------------------------
+# --- a decision is listed once ---------------------------------------------
 # A session may already have written the decision into the README as it was
 # settled, so a README change at close merges rather than adds a second.
 readme="$(awk '$0=="### A project"{on=1;next} on&&/^##+ /{exit} on' "$REPO/$SAVE")"
@@ -119,7 +119,7 @@ close="$(sed -n '/^## What isn.t on it/,/^## /p' "$REPO/plugins/rethread/skills/
 if [[ "$close" == *"never write it there twice"* ]]; then pass "close never writes a decision into Decisions twice"
 else fail "close never writes a decision into Decisions twice" "not under ## What isn't on it in the close skill"; fi
 
-# --- what is taken from a source is kept only on the owner's yes (#59) ---------------
+# --- what is taken from a source is kept only on the owner's yes ---------------
 learned="$(sed -n '/^## What the owner settles or takes from a source/,/^## /p' "$REPO/$SAVE")"
 for phrase in "writing it on their yes" "when its source said it" "with no source there is none"; do
   if [[ "$learned" == *"$phrase"* ]]; then pass "capture's learning rule says: $phrase"
@@ -129,7 +129,7 @@ if sed -n '/^### A dropped file/,/^## /p' "$REPO/$SAVE" | grep -qF '`learning-`'
   pass "a dropped file can't take the learning- prefix"
 else fail "a dropped file can't take the learning- prefix" "not under ### A dropped file"; fi
 
-# --- nothing mentions raw/hold (#35) -----------------------------------------
+# --- nothing mentions raw/hold -----------------------------------------
 # raw/hold was an abandoned way to keep items out of the rethread folder; nothing creates
 # it, so nothing that ships may send a session looking for it.
 held="$(git -C "$REPO" grep -nF 'raw/hold' -- plugins .claude-plugin)"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks that the rethread folder works from a folder named second-brain anywhere on the Mac
-# (#93): no tracked file takes it to be at one path, the folder's name is matched
+# Checks that the rethread folder works from a folder named second-brain anywhere on the Mac:
+# no tracked file takes it to be at one path, the folder's name is matched
 # only through the one list (plugins/rethread/hooks/brain-names), a project's
 # work goes through the rethread folder the session found, and setup is written down
 # and ends by seeing the house rules refuse something there.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that the owner can have a topic or a project looked back over in a conversation
-# (#65; by the converse skill since #55): converse, carried by the plugin beside close,
+# (by the converse skill since #55): converse, carried by the plugin beside close,
 # keeps apart whose claim is whose, gives what the synthesis and the digest gave, writes
 # nothing, and leaves what they keep to close. Also checks that sessions have two roles,
 # and that nothing that ships names the retired processor role or its prompts.

@@ -7,7 +7,7 @@ folder, from the rethread folder's copy, where the house rules couldn't.
 import pathlib
 import re
 
-# The plugin's scripts/slugify, beside this file, is the naming rule (#121).
+# The plugin's scripts/slugify, beside this file, is the naming rule.
 SLUGIFY = pathlib.Path(__file__).resolve().parent / "slugify"
 # Every kind of source the converse skill has a template for, by its source: key,
 # with the name prefix it writes and the keys it requires beyond title,
@@ -30,7 +30,7 @@ NEED.update((kind, (["title", "captured", "why"] + keys, prefix, "captured"))
 RESERVED = {p: [k for k, v in NEED.items() if v[1] == p] for p in ("note-", "learning-")}
 # When a source said it, where capture knew it; a transcript's is published:.
 SAID = ("said", "published")
-# How a source's content was got (#60). A source saved before that has no such
+# How a source's content was got. A source saved before that has no such
 # line, so its absence is never a problem.
 CONTENTS = ("fetched", "pasted", "none")
 ISO = re.compile(r"\d{4}-\d{2}-\d{2}")

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks that rethread's terms are defined once, in GLOSSARY.md, that every
-# role reaches it (#42), and that no instruction file names a kind of session by
-# a phrase the glossary says to avoid (#55).
+# role reaches it, and that no instruction file names a kind of session by
+# a phrase the glossary says to avoid.
 # Guards: what an install receives: GLOSSARY.md and the words the shipped rules and skills use.
 #
 #   tests/glossary.sh
@@ -18,12 +18,12 @@ has() {
   else fail "$2" "not found in $1: $3"; fi
 }
 
-# --- the terms, as settled on 2026-11-24 (#42, #55, #59, #63), 2026-11-25 (#88), 2026-11-28 (#169), 2026-11-29 (#5), 2026-11-30 (#16, #17, #22), 2026-12-12 (#54, #56) and 2026-12-17 (#76)
+# --- the terms, as settled on 2026-11-24, 2026-11-25, 2026-11-28, 2026-11-29 (#5), 2026-11-30 (#16, #17, #22), 2026-12-12 (#54, #56) and 2026-12-17 (#76)
 G="$REPO/plugins/rethread/rules/GLOSSARY.md"
 if [ -f "$G" ]; then pass "GLOSSARY.md exists"; else fail "GLOSSARY.md exists" "missing"; G=/dev/null; fi
 # The wording was settled, so every entry is checked as written: changing or adding
 # one means changing it here too, on purpose. So a person's name, or "he" for the
-# owner, can't come back into one unseen (#88).
+# owner, can't come back into one unseen.
 IFS= read -r -d '' pinned <<'TERMS' || true
 # Glossary
 
@@ -169,17 +169,17 @@ hits="$(session_names "${files[@]}")"
 if [ -z "$hits" ]; then pass "no instruction file names a session by an avoided phrase"
 else fail "no instruction file names a session by an avoided phrase" "$hits"; fi
 
-# --- a role is named for its job, never for the app it runs in (#169) --------------
+# --- a role is named for its job, never for the app it runs in --------------
 # The curator and the maintainer are what a session does, not where it runs, so no
 # shared rule and no skill the plugin carries calls either one by an app's name.
-# It is a ratchet, not a parser: it catches the phrasings #169 removed and close
+# It is a ratchet, not a parser: it catches the phrasings once removed and close
 # variants, so a new one is judged in review and added here. What an app itself
 # does or has (Cowork's shells, a Code session in rethread's repository) is not a
 # role, and stays named for the app.
 role_by_app() {
   grep -nHE -- 'For Cowork|you'"'"'re in Cowork|(background|instructions) for Cowork|(Write|written) it for Cowork|reader is Cowork|(Cowork|Claude Code)(,| with the user)? (curates|maintains|folds|repeats what it reads|takes one before)|so can Claude Code|Claude Code sessions find their role|\| (Cowork|Claude Code), (day to day|with the user) \||The Cowork thread files' "$@"
 }
-# What #169 took out, so a later edit can't put it back unseen, and app mechanics
+# What was taken out, so a later edit can't put it back unseen, and app mechanics
 # the rules keep, so the guard is seen to leave them alone.
 avoided='If you'"'"'re in Cowork, you'"'"'re the curator: the section *For Cowork* below is yours.
 Claude Code sessions find their role in `CLAUDE.md`.

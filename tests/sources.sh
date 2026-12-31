@@ -2,7 +2,7 @@
 # Checks that a source is kept as the owner gave it, where it was saved, with no
 # separate distilled file made (#54), that a later session can find it, and that
 # the older distilled sources in sources/ still hold to the form they were
-# written in (#38): dated, and listed once in sources/INDEX.md.
+# written in: dated, and listed once in sources/INDEX.md.
 # Guards: what an install receives: SOURCES.md and how a saved source is found.
 #
 #   tests/sources.sh            check the repo and the real sources/
@@ -19,7 +19,7 @@ has() { # has <file> <label> <fixed string>
 }
 
 # Prints one line per problem in a sources directory, against SOURCES.md. The
-# check is scripts/check-sources, in the plugin (#121), kept for the older
+# check is scripts/check-sources, in the plugin, kept for the older
 # distilled sources. A scan that fails prints a problem line too.
 check_dir() {
   python3 -I "$REPO/plugins/rethread/scripts/check-sources" "$1"

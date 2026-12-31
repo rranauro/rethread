@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the shared rules the rethread plugin carries (#123): each lives once,
+# Checks the shared rules the rethread plugin carries: each lives once,
 # in its rules/ (#63), which holds nothing of the maintainer's; every rule a
 # skill or a carried rule points at is carried; and each skill and each
 # project's instructions say where the rules are read from.
@@ -32,7 +32,7 @@ for f in CLAUDE.md DEVELOPING.md bin/brain tests/plugin-rules.sh projects; do
   else pass "the plugin doesn't carry $f"; fi
 done
 
-# --- what the plugin carries, an owner with only the plugin can use (#162) --------
+# --- what the plugin carries, an owner with only the plugin can use --------
 # An owner who installs only the plugin has no clone: no repository's scripts or
 # tests, no git, no worktree. What only the rethread folder's developer can use is in
 # DEVELOPING.md and CLAUDE.md, which the plugin doesn't carry. What ships is
@@ -41,7 +41,7 @@ dev='(^|[^A-Za-z0-9_.-])(bin|tests)/|\bgit (add|checkout|clone|commit|config|dif
 hits="$(cd "$RULES" && find . -type f ! -name .DS_Store -print0 | xargs -0 grep -nHiE -- "$dev")"
 if [ -z "$hits" ]; then pass "no carried rule needs a clone, a repository script or test, git, or a worktree"
 else fail "no carried rule needs a clone, a repository script or test, git, or a worktree" "$hits"; fi
-# The guard catches what #162 took out, so a later edit can't put it back unseen.
+# The guard catches what was taken out on purpose, so a later edit can't put it back unseen.
 for line in 'run `bin/brain backup` first' 'A rethread folder that is a clone of the repository' \
             'a worktree'"'"'s, in a worktree' 'git pull --ff-only' '`git status` shows nothing' 'at `~/dev`' '`tests/projects.sh` passes'; do
   if grep -qiE -- "$dev" <<<"$line"; then pass "the guard catches: $line"
@@ -49,7 +49,7 @@ for line in 'run `bin/brain backup` first' 'A rethread folder that is a clone of
 done
 
 # The skills the plugin carries run in both roles, and an owner with only the
-# plugin reads them all (#167). The same words are checked, and with them what
+# plugin reads them all. The same words are checked, and with them what
 # only a session in rethread's repository uses: that repository, its masters,
 # and git. Those are checked in the skills alone, since the carried rules still
 # name the repository on purpose (AGENTS.md *Where the rules are read from*).
@@ -123,8 +123,8 @@ for want in "INSTRUCTIONS.md" "content/README.md" "the first one in Context" \
   else fail "read-first says: $want" "not in $RF"; fi
 done
 
-# A session of the rethread folder is one whose instructions send it to the rethread folder's AGENTS.md
-# (#167), a Cowork project's or, in Claude Code, curate's (#170): each skill says so
+# A session of the rethread folder is one whose instructions send it to the rethread folder's AGENTS.md,
+# a Cowork project's or, in Claude Code, curate's: each skill says so
 # in the same words, but setup, which runs only where no rethread folder is set up yet, and
 # curate and read-first, which are what send a Claude Code session and a Cowork one there.
 inbrain="- **In the rethread folder:** a session whose instructions send it to the rethread folder's \`AGENTS.md\`, as a Cowork project's do, and as the \`curate\` skill's do in Claude Code"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scripts for this rethread folder that the owner or a session can run. From anywhere: bin/brain <command>
-# Git (private, on GitHub) holds how rethread runs; content (raw/, wiki/,
+# Git (on GitHub) holds how rethread runs; content (raw/, wiki/,
 # archive/, sources/, OWNER.md, RETHREAD.md or BRAIN.md, projects/) is gitignored.
 # For content, cmd_backup is the undo.
 set -euo pipefail
@@ -12,7 +12,7 @@ cd "$ROOT"
 die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 info() { printf '\033[36m==>\033[0m %s\n' "$*"; }
 
-# The owner's rethread folder (#140). The repository is where it is developed
+# The owner's rethread folder. The repository is where it is developed
 # and holds no content, so a session here finds the rethread folder rather than
 # being one. It is set once per clone, in the clone's own git config
 # (brain.folder), which every worktree of the clone shares, so each finds the
@@ -49,8 +49,8 @@ cmd_where() {
 }
 need_brain() { BRAIN="$(brain_folder)" || exit 1; }
 
-# The backup is the plugin's, which sessions run from the rethread folder's copy
-# (#121): bring the copy up to date, as a session does before running a script,
+# The backup is the plugin's, which sessions run from the rethread folder's copy:
+# bring the copy up to date, as a session does before running a script,
 # then run it. The copy is made from the main checkout's plugin, the plugin as
 # merged, never a worktree's (AGENTS.md, Scripts), so a branch under development
 # never stamps its scripts into the owner's rethread folder.
@@ -72,14 +72,14 @@ cmd_backup() {
   bash "$BRAIN/scripts/backup"
 }
 
-# Marks this folder as a rethread folder (#93): RETHREAD.md at its top (or BRAIN.md, in a folder set up before #6) is what a session takes
+# Marks this folder as a rethread folder: RETHREAD.md at its top (or BRAIN.md, in a folder set up before #6) is what a session takes
 # the rethread folder by (the converse skill, Reach). Only in a clone, never a worktree or a
 # copy, and only under a name the house rules guard
 # (a name plugins/rethread/hooks/brain-names lists, or that name followed by
-# -<suffix>, #126), since a folder named otherwise has no guard. Never in a folder
+# -<suffix>), since a folder named otherwise has no guard. Never in a folder
 # that already holds someone's files, and it never writes a marker where either is, so
 # running it again is safe. Then it makes the script copy. The plugin's setup
-# skill does the same in a folder with no clone (#128).
+# skill does the same in a folder with no clone.
 cmd_setup() {
   local folder="${ROOT##*/}" named outer pattern base intake
   # One read of the hook's brain module: whether this folder's name is a rethread folder's,
@@ -108,7 +108,7 @@ print(brain.INTAKE)' "$ROOT/plugins/rethread/hooks" "$ROOT")
   else
     # Files that are neither rethread's repository nor its content, which git
     # ignores, are someone else's: a folder of a rethread folder's name that holds them is
-    # a folder someone already keeps, never taken over (#126). Claude Code's own
+    # a folder someone already keeps, never taken over. Claude Code's own
     # local files (.claude/, CLAUDE.local.md) are the maintainer's, not notes.
     local theirs n=2
     theirs="$(git -C "$ROOT" ls-files --others --exclude-standard -- . ':!.claude/' ':!CLAUDE.local.md')"
@@ -126,22 +126,22 @@ EOF
     info "wrote $ROOT/RETHREAD.md: sessions now take this folder for your rethread folder"
   fi
   # This clone is the rethread folder it works on (bin/brain where), unless one is
-  # already set for it. A bridge for a rethread folder set up from a clone, which #126 and
-  # #128 own; a clone rethread is developed in sets another folder.
+  # already set for it. A bridge for a rethread folder set up from a clone;
+  # a clone rethread is developed in sets another folder.
   if [ -z "$(git -C "$ROOT" config --get brain.folder)" ]; then
     git -C "$ROOT" config brain.folder "$ROOT"
     info "bin/brain where now names this folder"
   fi
-  # Intake's folder, which git no longer brings (#163), for its Cowork project to
+  # Intake's folder, which git no longer brings, for its Cowork project to
   # put first in Context (the recipe, prompts/adding-a-project.md, step 5).
   mkdir -p "$ROOT/projects/$intake"
-  # The first script copy, as a session makes it before its first script (#121).
+  # The first script copy, as a session makes it before its first script.
   local copied; copied="$(copy_scripts "$ROOT" "$ROOT")" || die "the marker is there, but the script copy failed: run bin/brain setup again"
   info "$copied"
   info "last, check the house rules (the rethread plugin's hooks) guard this folder: in a new Cowork session of one of its projects, ask it to run touch -c wiki/house-rules-check.md in the rethread folder. It should be refused, naming the rethread plugin and its version (plugins/rethread/README.md, Setting it up)."
 }
 
-# The names what the plugin ships is checked for (#161): the owner's and each of
+# The names what the plugin ships is checked for: the owner's and each of
 # the rethread folder's projects but Intake (bin/leaks.py). A release runs in CI, which has
 # no rethread folder, so this stores them as the repository's Actions secret
 # BRAIN_NAMES, for the tests and the release to read. Run it once, and again after

@@ -4,15 +4,15 @@
 # new-project skill fills in (README.md, "/projects"). A folder Cowork made with
 # nothing in it, or one whose declaration is missing a key, is reported.
 #
-# A project's instructions hold only what is its own (#83). What every project
+# A project's instructions hold only what is its own. What every project
 # shares is stated once, so one that repeats it is reported: eight words in a row
 # of AGENTS.md, a folder every project has, or a skill the plugin carries to every
 # session. A rule put in other words isn't caught.
 #
-# Only INSTRUCTIONS.md is read, never content/. Git tracks nothing under projects/
-# (#163): Intake's instructions are the shared rule INTAKE.md, checked here as
+# Only INSTRUCTIONS.md is read, never content/. Git tracks nothing under projects/:
+# Intake's instructions are the shared rule INTAKE.md, checked here as
 # Intake's folder would be. An install's projects are its rethread folder's, the one
-# bin/brain where names (#140), and are checked there; where it names none, that
+# bin/brain where names, and are checked there; where it names none, that
 # check is skipped. Intake's folder there, with no INSTRUCTIONS.md, is checked
 # against the plugin's rules/INTAKE.md, as Intake's are read (AGENTS.md, For the curator).
 #
@@ -52,7 +52,7 @@ import pathlib, re, sys
 d, bin_dir, root = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3])
 sys.path.insert(0, bin_dir)
 import skills, frontmatter  # skills.py puts the plugin's scripts/, where frontmatter is, on the path
-# Where a rethread folder is, by the house rules' own rule and list (#93).
+# Where a rethread folder is, by the house rules' own rule and list.
 sys.path.insert(0, str(pathlib.Path(bin_dir).parent / "plugins/rethread/hooks"))
 import brain
 
@@ -104,7 +104,7 @@ for p in sorted(x for x in d.iterdir() if x.is_dir()):
               "put the template's *Where the rules are* in its place (AGENTS.md, A project's instructions)")
     mounts = fields.get("mounts")
     for m in mounts if isinstance(mounts, list) else []:
-        # The two every project has, wherever the rethread folder is (#93).
+        # The two every project has, wherever the rethread folder is.
         if brain.below(m.rstrip("/")) in ([], ["projects", p.name.lower()]):
             print(f"{p.name}: mounts lists {m}, which every project has; list only the folders beyond those")
     declared = fields.get("skills")
@@ -195,7 +195,7 @@ PY
 )"
 want="name description account_memory mounts connectors skills
 ## What this project is for
-## Where the rules are"  # where, not what: the rules stay in AGENTS.md (#123)
+## Where the rules are"  # where, not what: the rules stay in AGENTS.md
 if [ "$got" = "$want" ]; then pass "the template declares what its own project needs and where the rules are, and nothing shared"
 else fail "the template declares what its own project needs and where the rules are, and nothing shared" "$got"; fi
 mkdir "$T/new"; sed 's/<on or off>/off/' "$template" > "$T/new/INSTRUCTIONS.md"

@@ -4,7 +4,7 @@
 hooks.json runs it before and after each of Cowork's tools for the Mac, the shell
 of a Cowork session whose host is the Mac, and Claude Code's Bash, Write, Edit
 and NotebookEdit, with the call's JSON on stdin. In Claude Code it judges only a
-session the curate skill marked as a project's curator (#171), or a Cowork
+session the curate skill marked as a project's curator, or a Cowork
 session whose host is the Mac, as Claude Code says it is (#24): every other one,
 the maintainer's included, is let through before anything is judged, and pays
 for no more than reading its state. Exit 2
@@ -46,7 +46,7 @@ CHANGES = REMOVES | {"write", "edit", "commit", "create", "put", "save"}
 SHELLS = {"device_bash", "Bash", WORKSPACE}
 # Claude Code's tools that change a file, and where each is given it.
 FILES = {"Write": "file_path", "Edit": "file_path", "MultiEdit": "file_path", "NotebookEdit": "notebook_path"}
-# The call curate makes once a session is a project's curator (#171): a shell
+# The call curate makes once a session is a project's curator: a shell
 # command that does nothing, alone in its call.
 MARK = re.compile(r"[ \t]*:[ \t]+rethread[ \t]+curator(?:[ \t]+[^\n;&|<>`$()]*)?[ \t]*\n?")
 UNKEPT = ("The house rules (the rethread plugin) couldn't remember that this session is a project's "
@@ -134,7 +134,7 @@ def captures(read, session):
 
 
 def copied(given):
-    """The paths in scripts/ that Cowork's copy to the Mac fills with the plugin's own bytes (#125).
+    """The paths in scripts/ that Cowork's copy to the Mac fills with the plugin's own bytes.
 
     What it copies is staged in the session's cloud, where the hook runs, so it
     can be read and compared before it lands.
@@ -181,7 +181,7 @@ def before(tool, given, session, cwds, local=False):
     if tool in SHELLS:
         read = Reading(str(given.get("command") or ""), session.filing, cwds, local)
         return read.refusals or captures(read, session)
-    # Whatever it is told, it may overwrite what is there (#1), Claude Code's Write and Edit as Cowork's copy to the Mac.
+    # Whatever it is told, it may overwrite what is there, Claude Code's Write and Edit as Cowork's copy to the Mac.
     if tool in FILES:
         return judged("write", written(tool, given, cwds), cwds, session.filing)
     does = CHANGES & set(tool.split("_"))
@@ -193,7 +193,7 @@ def before(tool, given, session, cwds, local=False):
 
 
 def after(tool, given, session, cwds):
-    """A call that succeeded: one that failed has no PostToolUse, in Cowork (#1) or Claude Code (#171)."""
+    """A call that succeeded: one that failed has no PostToolUse, in Cowork or Claude Code."""
     if tool not in SHELLS:
         return []
     read = Reading(str(given.get("command") or ""), session.filing, cwds)

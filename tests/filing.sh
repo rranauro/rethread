@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks scripts/filing, the lock and backup a session takes before it writes
-# entries (#39, #54): one write runs at a time and a second refuses, naming who
+# entries (#54): one write runs at a time and a second refuses, naming who
 # holds it and since when; a lock left by a run that died expires; every backup
 # lands inside the brain, where both apps can reach it, without nesting earlier
 # ones, and restoring it undoes what was written after it; and nothing is left
@@ -23,7 +23,7 @@ S="$(mktemp -d)"
 trap 'rm -rf "$S"' EXIT
 B="$S/brain"
 mkdir -p "$B/raw" "$B/wiki"
-# The scripts run from the rethread folder's copy of the plugin's (#121).
+# The scripts run from the rethread folder's copy of the plugin's.
 bash "$REPO/plugins/rethread/scripts/copy-scripts" "$B" >/dev/null
 F="$B/scripts/filing"
 
@@ -139,7 +139,7 @@ case " $(locks) " in *" .filing.lock.4 .filing.lock.4.released "*) pass "the loc
 no_lock
 
 # --- the lock where deleting isn't allowed ----------------------------------------
-# A Cowork session can create and rename on the Mac but not delete (#57), and a
+# A Cowork session can create and rename on the Mac but not delete, and a
 # rename over an existing file deletes it. Python loads this before the helper.
 mkdir "$S/nodelete"
 cat > "$S/nodelete/sitecustomize.py" <<'PY'
@@ -233,8 +233,8 @@ else pass "a backup does not hold earlier backups"; fi
 if grep -q 'raw/email-renewal-terms-2026-11-22.md' <<<"$(tar -tzf "$B/backups/$second")"; then
   pass "a backup holds raw/"
 else fail "a backup holds raw/" "raw/ missing from $second"; fi
-if grep -q '/OWNER\.md$' <<<"$(tar -tzf "$B/backups/$second")"; then pass "a backup holds the owner's file (#89)"
-else fail "a backup holds the owner's file (#89)" "OWNER.md missing from $second"; fi
+if grep -q '/OWNER\.md$' <<<"$(tar -tzf "$B/backups/$second")"; then pass "a backup holds the owner's file"
+else fail "a backup holds the owner's file" "OWNER.md missing from $second"; fi
 n="$(ls "$B/backups" | wc -l | tr -d ' ')"
 [ "$n" = 2 ] && pass "two backups in the same second are both kept" \
   || fail "two backups in the same second are both kept" "$n files: $(ls "$B/backups" | xargs)"
@@ -254,7 +254,7 @@ if [ "$(cat "$S/undo/brain/wiki/pricing.md")" = "as it was" ] && [ ! -e "$S/undo
 else fail "restoring the backup undoes the entries written after it" "$(ls "$S/undo/brain/wiki")"; fi
 rm -rf "$S/undo" "$B/wiki/new-entry.md"
 
-# --- backup: its name says which brain's folder it came from (#94) ----------------
+# --- backup: its name says which brain's folder it came from ----------------
 # Both ways of taking one, for a folder called anything the filesystem allows: each
 # backup's name carries the folder's as it is, and it restores the folder; a filing's
 # holds no earlier one. Some of these names are an option, an archive, a drive

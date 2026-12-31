@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that the rethread folder records a ticket in another repo when it's filed, and
-# never its status (#31): the rule is stated once in AGENTS.md, and each place a
+# never its status: the rule is stated once in AGENTS.md, and each place a
 # role writes about such a ticket points at it.
 # Guards: what an install receives: the shared rules on recording a ticket in another repo.
 #

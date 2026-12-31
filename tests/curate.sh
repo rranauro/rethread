@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks that a Claude Code session can be the curator of a project the owner
-# picks (#170): the plugin's curate skill asks which project, reads what a Cowork
+# picks: the plugin's curate skill asks which project, reads what a Cowork
 # session in it reads, stops where a project's boundary keeps the rethread folder from the
 # session, and writes nothing of the rethread folder's into a repository it runs in. The
 # maintainer stays the maintainer, and the other skills admit a session curate
@@ -86,7 +86,7 @@ under "$K" "it writes nothing of the rethread folder's into the repository it ru
 under "$K" "it backs up where the house rules don't guard it" "From then on" "Back up before a change the house rules would have checked, where they don't guard this session"
 lacks "$K" "it no longer says the house rules never act in Claude Code" "since they don't act in Claude Code"
 
-# --- it marks the session, so the house rules guard it (#171) -----------------------
+# --- it marks the session, so the house rules guard it -----------------------
 under "$K" "it marks the session in a call of its own" "Marking the session" "in a shell call of its own"
 under "$K" "the mark comes before any write" "Marking the session" "before anything is written to the rethread folder"
 under "$K" "a mark that can't be kept means backing up" "Marking the session" "back up before each change"
@@ -95,7 +95,7 @@ if [ -n "$b_line" ] && [ -n "$mark_line" ] && [ -n "$first_after" ] && [ "$b_lin
 then pass "the mark comes after the boundaries and before the scripts' copy"
 else fail "the mark comes after the boundaries and before the scripts' copy" "boundaries $b_line, mark $mark_line, first script $first_after"; fi
 mark="$(section "$K" "Marking the session" | grep -o '`: rethread curator [^`]*`' | head -1 | tr -d '`')"
-if [ -n "$mark" ] && python3 -I - "$REPO/plugins/rethread/hooks" "${mark/<name>/retirement}" <<'PY'
+if [ -n "$mark" ] && python3 -I - "$REPO/plugins/rethread/hooks" "${mark/<name>/garden}" <<'PY'
 import sys; sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True
 import house_rules; sys.exit(0 if house_rules.MARK.fullmatch(sys.argv[2]) else 1)
 PY

@@ -10,7 +10,7 @@ This file is for you, the owner. Nothing else in this folder needs reading: the 
 
 Each step of setting up is told here, and only here: the rest of this plugin points to it.
 
-1. **Install this plugin.** Where Claude offers the plugin marketplace you got it from, install `rethread` there, and it updates itself. Where it doesn't, as in some managed builds of the Claude desktop app, install it from its zip: in Claude, Customize > Add > Upload plugin, and choose the zip as you downloaded it, `rethread-<version>.zip`. Don't unzip it first: the upload takes the zip as it is. Safari unzips a download by itself while its "Open 'safe' files after downloading" setting is on, so turn that off and download it again, or use another browser. Its hooks are the house rules, which guard your rethread folder, so there is nothing else to install. If your account installed the old `house-rules` plugin, uninstall it at claude.ai/plugins, so the same hooks don't run twice.
+1. **Install this plugin.** At claude.ai/plugins, add `rranauro/rethread` as a marketplace, with **Sync automatically** on, then install `rethread` from it, and it updates itself. Where the marketplace isn't offered, as in some managed builds of the Claude desktop app, install it from its zip: download the newest `rethread-<version>.zip` from github.com/rranauro/rethread/releases, then in Claude, Customize > Add > Upload plugin, and choose the zip as you downloaded it. Don't unzip it first: the upload takes the zip as it is. Safari unzips a download by itself while its "Open 'safe' files after downloading" setting is on, so turn that off and download it again, or use another browser. Its hooks are the house rules, which guard your rethread folder, so there is nothing else to install. If your account installed the old `house-rules` plugin, uninstall it at claude.ai/plugins, so the same hooks don't run twice.
 2. **Make an empty folder named `rethread` in Finder**, wherever you like on your Mac. Another name of the form `rethread-<something>` works too (`rethread-studio`, say). Any other name isn't guarded by the house rules. It must hold nothing (Finder's own `.DS_Store` aside).
 3. **Ask a Cowork session in the desktop app, with access to that folder, to "set up my rethread folder".** The plugin's `setup` skill marks the folder as your rethread folder with a `RETHREAD.md` at its top, and makes the folder's copy of the plugin's scripts. It refuses a folder named otherwise, one inside another rethread folder, and one that already holds files. A folder already set up is never set up again: it writes no second marker, and only makes the copy of the scripts if it is missing or out of date.
 4. **Make Intake's project, on the desktop.** The `setup` skill offers to walk you through it in the Cowork app one step at a time, by the recipe, `rules/prompts/adding-a-project.md` beside this file, which has every screen and value, the order of the folders in Context and the memory setting among them. Make every project on the desktop. A project made on the phone never has your rethread folder. A project made in the Cowork app on the desktop and opened later on the phone, with the Mac awake, starts with no folder connected: the session asks for access to your rethread folder, and reaches it once you approve on the phone; if you decline, a new session asks again (checked on the phone on 2026-11-28).
@@ -27,7 +27,7 @@ rethread uses whichever model you pick when you start a conversation; it can't s
 
 Ask any session "which version of rethread do you have?". The answer is the plugin's version.
 
-The newest version is the one marked Latest on the Releases page of the GitHub repository the zip came from.
+The newest version is the one marked Latest on Rethread's Releases page, github.com/rranauro/rethread/releases.
 
 ## Updating it
 
@@ -37,4 +37,4 @@ Installed by upload, it never updates itself, and nothing tells it a newer versi
 
 ## More
 
-The recipe, `rules/prompts/adding-a-project.md` beside this file, has the Cowork app's screens for making a project. The `rules/README.md` beside it says how Rethread works. Where you can reach Rethread's repository, its `DEVELOPING.md` *The plugin* says more about installing and updating the plugin.
+The recipe, `rules/prompts/adding-a-project.md` beside this file, has the Cowork app's screens for making a project. The `rules/README.md` beside it says how Rethread works. In Rethread's repository, github.com/rranauro/rethread, `DEVELOPING.md` *The plugin* says more about installing and updating the plugin.

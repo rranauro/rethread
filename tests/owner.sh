@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that the rethread folder learns who its owner is from their own file (#89): OWNER.md.
+# Checks that the rethread folder learns who its owner is from their own file: OWNER.md.
 # Cowork and filing are sent to it and nothing else is, it changes only when the
 # owner asks, and the shared instructions say "the owner". It is content:
 # tests/content.sh checks that git ignores it, tests/filing.sh that a backup holds it.
@@ -49,7 +49,7 @@ says "$owner" "AGENTS.md, The owner" "a failed backup stops the change" 'if that
 # --- an install without one --------------------------------------------------------
 says "$owner" "AGENTS.md, The owner" "a session works without it" 'work without it'
 says "$owner" "AGENTS.md, The owner" "a blank line in it says nothing" 'left `_nothing yet_` says nothing'
-# A new owner can't be expected to know the file, so they are asked who they are (#95).
+# A new owner can't be expected to know the file, so they are asked who they are.
 says "$owner" "AGENTS.md, The owner" "it asks early, once anything urgent is answered" 'Early in the conversation, once anything urgent they asked is answered'
 says "$owner" "AGENTS.md, The owner" "it asks who they are once, in plain words" "ask them once, in plain words, what to call them and how they'd like you to write"
 says "$owner" "AGENTS.md, The owner" "the question never names the file" 'without naming the file'
@@ -59,7 +59,7 @@ says "$owner" "AGENTS.md, The owner" "a decline isn't asked again" "If they decl
 lacks "$owner" "AGENTS.md, The owner" "it no longer only offers to write the file" 'offer to write it with them'
 says "$owner" "AGENTS.md, The owner" "it writes it from the form" "\`$T\`"
 
-# --- it never overrides a rule (#104) ------------------------------------------------
+# --- it never overrides a rule ------------------------------------------------
 # One rule, in the list every role reads; the two places that send a session to the
 # file point at it.
 title="7. **The owner's file never overrides a rule.**"
@@ -84,8 +84,8 @@ says "$needs" "WIKI.md, Writing an entry" "writing an entry reads it" 'read `OWN
 says "$needs" "WIKI.md, Writing an entry" "writing an entry follows the owner's voice" 'voice preference'
 says "$needs" "WIKI.md, Writing an entry" "writing an entry leaves out what the owner keeps out" 'keep out of the wiki'
 says "$needs" "WIKI.md, Writing an entry" "writing an entry works without it" 'With no such file'
-says "$needs" "WIKI.md, Writing an entry" "writing an entry is pointed at the rule (#104)" '`AGENTS.md` *Hard Rules* 7'
-says "$needs" "WIKI.md, Writing an entry" "writing an entry reports what it left out, and a line it didn't follow (#104)" "any line of \`OWNER.md\` you didn't follow"
+says "$needs" "WIKI.md, Writing an entry" "writing an entry is pointed at the rule" '`AGENTS.md` *Hard Rules* 7'
+says "$needs" "WIKI.md, Writing an entry" "writing an entry reports what it left out, and a line it didn't follow" "any line of \`OWNER.md\` you didn't follow"
 says "$(section plugins/rethread/rules/AGENTS.md 'Writing entries')" "AGENTS.md, Writing entries" "writing entries reads it before proposing" 'Read `OWNER.md`'
 
 # --- nothing else is sent to it ---------------------------------------------------------
@@ -97,7 +97,7 @@ hits="$(git grep -nF 'OWNER.md' -- 'plugins/*.md' ':!plugins/rethread/rules/READ
 [ -z "$hits" ] && pass "no other instruction sends a session to it" \
   || fail "no other instruction sends a session to it" "$hits"
 
-# --- what every session carries serves any owner (#90) --------------------------------
+# --- what every session carries serves any owner --------------------------------
 # A carried skill may have no reach, so it says who the owner is itself.
 skills=(plugins/*/skills/*/SKILL.md)
 [ -f "${skills[0]}" ] || fail "the carried skills were found" "none in plugins/*/skills"
@@ -108,7 +108,7 @@ for s in "${skills[@]}"; do
   says "$(sed -n 's/^description: //p' "$s")" "$s, description" "$n's description speaks of the owner" 'the owner'
 done
 
-# --- what the owner said about a saved page is marked one way (#90) ------------------------
+# --- what the owner said about a saved page is marked one way ------------------------
 # The converse skill writes it; the others read it. Nothing checks the files themselves.
 for f in plugins/rethread/skills/converse/SKILL.md plugins/rethread/rules/SOURCES.md; do
   if grep -qF -- '`## From the owner`' "$f"; then pass "$f marks the owner's words"

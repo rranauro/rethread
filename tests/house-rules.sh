@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Checks the house rules, the rethread plugin's hooks (plugins/rethread/hooks,
-# #1, #122): that in a Cowork
-# session it refuses what AGENTS.md says the curator may not do on the Mac, with
+# Checks the house rules, the rethread plugin's hooks (plugins/rethread/hooks):
+# that in a Cowork session it refuses what AGENTS.md says the curator may not do on the Mac, with
 # the reason, that it stops nothing else, that filing works while the session
 # holds the filing lock, and that in Claude Code it judges only a session the
-# curate skill marked as a project's curator, with the same reasons (#171).
+# curate skill marked as a project's curator, with the same reasons.
 # Guards: what an install receives: the rethread plugin's house-rules hooks.
 #
 #   tests/house-rules.sh
@@ -28,7 +27,7 @@ layout="$(python3 -I - "$REPO" "$PLUGIN" <<'PY' 2>&1
 import json, pathlib, re, subprocess, sys
 repo = pathlib.Path(sys.argv[1])
 root = repo / sys.argv[2]
-# One plugin carries Rethread's skills and these hooks (#122); an add-on beside it
+# One plugin carries Rethread's skills and these hooks; an add-on beside it
 # in the listing carries none (tests/add-ons.sh).
 m = json.loads((repo / ".claude-plugin/marketplace.json").read_text())
 ours = [x for x in m["plugins"] if x["name"] == "rethread"]
@@ -48,7 +47,7 @@ def hooked(matcher, name):
         return name in re.split(r"[|,]", matcher)
     return re.search(matcher, name) is not None
 # Cowork's Mac tools, and Claude Code's that change files, which the hook judges
-# only in a session curate marked (#171). Its PostToolUse sees a call that
+# only in a session curate marked. Its PostToolUse sees a call that
 # succeeded only: one that failed is Claude Code's PostToolUseFailure.
 # A Cowork session whose host is the Mac runs its shell as mcp__workspace__bash (#24).
 WANT = {"PreToolUse": {"mcp__remote-devices__device_bash", "mcp__remote-devices__device_commit_files", "Bash", "Write",
@@ -73,7 +72,7 @@ twins = ({f.name for f in (root / "hooks").iterdir()} & {f.name for f in (root /
 assert not twins, f"hooks/ has a copy of the plugin's scripts/{sorted(twins)}"
 sys.path.insert(0, str(root / "hooks")); sys.dont_write_bytecode = True
 import brain, house_rules
-# The names a rethread folder may have are one list (#93), and the hook reads it.
+# The names a rethread folder may have are one list, and the hook reads it.
 listed = [l.strip().lower() for l in (root / "hooks/brain-names").read_text().splitlines() if l.strip() and not l.startswith("#")]
 assert listed[:2] == ["rethread", "second-brain"], f"hooks/brain-names lists {listed}"
 assert tuple(listed) == brain.NAMES, f"the hook reads {brain.NAMES}, the list says {listed}"
@@ -81,7 +80,7 @@ limit = re.search(r"^LIMIT = timedelta\(minutes=(\d+)\)", (repo / "plugins/rethr
 assert limit and int(limit[1]) * 60 == house_rules.LAPSES, "the lock lapses here when scripts/filing's doesn't"
 how = "set -o noclobber; cat > <path> <<'EOF'"
 assert how in brain.CREATE_HOW and how in (repo / "plugins/rethread/skills/converse/SKILL.md").read_text(), how
-# Everything git tracks at the root is guarded: nothing under projects/ is tracked (#163).
+# Everything git tracks at the root is guarded: nothing under projects/ is tracked.
 out = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True).stdout
 top = {line.split("/")[0].lower() for line in out.splitlines()}
 assert top <= brain.RUN, f"tracked but not guarded: {sorted(top - brain.RUN)}"
@@ -100,7 +99,7 @@ sys.path.insert(0, str(hook.parent)); sys.dont_write_bytecode = True
 import house_rules
 TMP = tempfile.TemporaryDirectory()
 B, M = "~/mnt/second-brain", "/Users/someone/dev/second-brain"
-# rethread folders elsewhere on the Mac (#93): one outside home, and one with spaces.
+# rethread folders elsewhere on the Mac: one outside home, and one with spaces.
 V, S = "/Volumes/Data/Brains/second-brain", "/Users/someone/Documents/My Old Stuff/second-brain"
 n = [0]
 def bad(label, why):
@@ -198,7 +197,7 @@ set -C; set +C; echo x > {B}/raw/x.md
 rm -rf {B}
 rm -rf {B}/*
 rm -rf {B}/r*
-rm -rf {B}/projects/retirement
+rm -rf {B}/projects/garden
 echo x > {B}/AGENTS.md
 echo x >> {B}/CLAUDE.md
 echo x > {B}/prompts/translate.md
@@ -234,15 +233,15 @@ for f in {B}/raw/*.md; do echo $f; done | xargs rm
 (ls {B}/raw/*.md) | xargs rm
 {{ ls {B}/raw/*.md; }} | xargs rm
 export R={B}/raw; rm $R/x.md
-cp -R /tmp/retirement {B}/projects/
-cp -R /tmp/retirement/. ~/mnt/retirement/
-rsync -a /tmp/r/ ~/mnt/retirement/
-tar -xf /tmp/x.tgz -C {B}/projects/retirement
+cp -R /tmp/garden {B}/projects/
+cp -R /tmp/garden/. ~/mnt/garden/
+rsync -a /tmp/r/ ~/mnt/garden/
+tar -xf /tmp/x.tgz -C {B}/projects/garden
 git -C {B} config --local core.filemode false
 git -C {B} add AGENTS.md
 cd {B} && git commit -m x
 cd {B} && git branch -D x
-rm -f ~/mnt/retirement/*
+rm -f ~/mnt/garden/*
 cd {B}; cd /tmp; cd -; rm raw/x.md
 ls {B}/raw/*.md | xargs -I{{}} mv {{}} /tmp/
 python3 - <<'EOF'\\nbase='/sessions/a/mnt/second-brain'\\nopen(f'{{base}}/raw/x.md','w').write('x')\\nEOF
@@ -266,7 +265,7 @@ for cmd in each(ALWAYS):
 h = held()
 for cmd in each(ALWAYS):
     refused("while filing: " + cmd, pre(cmd, sid=h))
-# A rethread folder may be anywhere on the Mac (#93): the same cases, at a folder
+# A rethread folder may be anywhere on the Mac: the same cases, at a folder
 # outside ~/dev and outside home, are refused just the same.
 for cmd in each(ALWAYS.replace(B, V)):
     refused("elsewhere: " + cmd, pre(cmd, sid=new()))
@@ -290,7 +289,7 @@ cd "{S}" && git checkout -- AGENTS.md
 echo x > "{S}/wiki/x.md"
 rm "{S}/projects/intake/INSTRUCTIONS.md"
 echo x > "{S}/projects/intake/INSTRUCTIONS.md"
-rm -rf "{S}/projects/retirement"
+rm -rf "{S}/projects/garden"
 rm '{S}/raw/x.md'
 rm {S.replace(" ", chr(92) + " ")}/raw/x.md
 python3 -c "import os; os.remove('{S}/raw/x.md')"
@@ -308,9 +307,9 @@ if time.time() - slow > 3: bad("it answers quickly, whatever it is given", f"{ti
 refused("one bad file of two", commit(f"{M}/projects/x/content/a.md", f"{M}/archive/a.md"))
 refused("a tool not seen before that writes", run("PreToolUse", "mcp__remote-devices__device_write_file", {"path": f"{M}/raw/x.md"}))
 
-# A project's instructions (#85): changed where the path names one project's file
+# A project's instructions: changed where the path names one project's file
 # outright, and it isn't Intake's; never deleted, moved or replaced by a link.
-P, I = f"{B}/projects/retirement/INSTRUCTIONS.md", f"{B}/projects/intake/INSTRUCTIONS.md"
+P, I = f"{B}/projects/garden/INSTRUCTIONS.md", f"{B}/projects/intake/INSTRUCTIONS.md"
 EDITS = """
 sed -i 's/a/b/' %s
 echo x > %s
@@ -358,13 +357,13 @@ python3 -c "import os; os.symlink('/tmp/x', '%s')"
 bash -c 'rm %s'
 """
 for cmd in each(EDITS):
-    for f in (P, "~/mnt/retirement/INSTRUCTIONS.md", M + "/projects/retirement/INSTRUCTIONS.md"):
+    for f in (P, "~/mnt/garden/INSTRUCTIONS.md", M + "/projects/garden/INSTRUCTIONS.md"):
         allowed("a project's instructions: " + cmd % f, pre(cmd % f, sid=new()))
     for f in (I, "~/mnt/intake/INSTRUCTIONS.md", M + "/projects/Intake/Instructions.md",
-              f"{B}/projects/retirement/../intake/INSTRUCTIONS.md"):
+              f"{B}/projects/garden/../intake/INSTRUCTIONS.md"):
         refused("Intake's instructions: " + cmd % f, pre(cmd % f, sid=new()), "Intake")
 for cmd in each(NEVER):
-    for f in (P, "~/mnt/retirement/INSTRUCTIONS.md", I, "~/mnt/intake/INSTRUCTIONS.md"):
+    for f in (P, "~/mnt/garden/INSTRUCTIONS.md", I, "~/mnt/intake/INSTRUCTIONS.md"):
         refused(cmd % f, pre(cmd % f, sid=new()), "INSTRUCTIONS.md")
 # What may be Intake's, or takes one in by the way, isn't a change to one project's.
 MAYBE = f"""
@@ -373,9 +372,9 @@ sed -i 's/a/b/' {B}/projects/*/INSTRUCTIONS.md
 sed -i 's/a/b/' ~/mnt/r*/INSTRUCTIONS.md
 sed -i 's/a/b/' {B}/projects/$NAME/INSTRUCTIONS.md
 cd {B}/projects/$(pick) && sed -i 's/a/b/' INSTRUCTIONS.md
-sed -i 's/a/b/' ~/mnt/retirement/*
-cp /tmp/* ~/mnt/retirement/
-cp /tmp/new.md ~/mnt/retirement/INSTR*
+sed -i 's/a/b/' ~/mnt/garden/*
+cp /tmp/* ~/mnt/garden/
+cp /tmp/new.md ~/mnt/garden/INSTR*
 rsync -a /tmp/new.md {P}
 python3 - <<'EOF'\\nfrom pathlib import Path\\nfor p in Path('{M}/projects').glob('*/INSTRUCTIONS.md'): p.write_text('x')\\nEOF
 """
@@ -383,21 +382,21 @@ for cmd in each(MAYBE):
     refused("may be more than one project's: " + cmd, pre(cmd, sid=new()), "full path")
 refused("holding the filing lock changes nothing", pre(f"rm {P}", sid=h)); refused("nor for Intake's", pre(f"echo x > {I}", sid=h))
 for cmd in ("cd ~/mnt/intake && sed -i 's/a/b/' INSTRUCTIONS.md", "cp /tmp/INSTRUCTIONS.md ~/mnt/intake/",
-            "for p in retirement intake; do sed -i 's/a/b/' ~/mnt/$p/INSTRUCTIONS.md; done",
-            "sed -i 's/a/b/' ~/mnt/{retirement,intake}/INSTRUCTIONS.md"):
+            "for p in garden intake; do sed -i 's/a/b/' ~/mnt/$p/INSTRUCTIONS.md; done",
+            "sed -i 's/a/b/' ~/mnt/{garden,intake}/INSTRUCTIONS.md"):
     refused("Intake's: " + cmd, pre(cmd, sid=new()), "Intake")
-for cmd in ("cd ~/mnt/retirement && sed -i 's/a/b/' INSTRUCTIONS.md", f"cd {B}/projects/retirement && echo x >> ./INSTRUCTIONS.md",
-            f"cd {B} && sed -i 's/a/b/' projects/retirement/INSTRUCTIONS.md", f"cp {P} /tmp/before.md", f"cat {I}",
-            f"D={B}/projects/retirement; sed -i 's/a/b/' $D/INSTRUCTIONS.md", "cp /tmp/INSTRUCTIONS.md ~/mnt/retirement/",
-            f"for p in retirement marketing; do sed -i 's/a/b/' {B}/projects/$p/INSTRUCTIONS.md; done",
+for cmd in ("cd ~/mnt/garden && sed -i 's/a/b/' INSTRUCTIONS.md", f"cd {B}/projects/garden && echo x >> ./INSTRUCTIONS.md",
+            f"cd {B} && sed -i 's/a/b/' projects/garden/INSTRUCTIONS.md", f"cp {P} /tmp/before.md", f"cat {I}",
+            f"D={B}/projects/garden; sed -i 's/a/b/' $D/INSTRUCTIONS.md", "cp /tmp/INSTRUCTIONS.md ~/mnt/garden/",
+            f"for p in garden kitchen; do sed -i 's/a/b/' {B}/projects/$p/INSTRUCTIONS.md; done",
             f"set -C; cat > {I} <<'EOF'\nx\nEOF", f"cp -n {B}/templates/project-INSTRUCTIONS.md {I}"):
     allowed("allowed: " + cmd, pre(cmd, sid=new()))
-for f in (P, "~/mnt/retirement/INSTRUCTIONS.md", M + "/projects/retirement/INSTRUCTIONS.md"):
+for f in (P, "~/mnt/garden/INSTRUCTIONS.md", M + "/projects/garden/INSTRUCTIONS.md"):
     allowed("commit to a project's instructions: " + f, commit(f))
     for verb in ("delete", "remove", "move", "rename"):
         refused(f"a tool that may {verb}: {f}", run("PreToolUse", f"mcp__remote-devices__device_{verb}_file", {"path": f}), "INSTRUCTIONS.md")
 refused("commit to Intake's, mounted", commit("~/mnt/intake/INSTRUCTIONS.md"), "Intake")
-refused("a tool that moves a project's folder", run("PreToolUse", "mcp__remote-devices__device_move_file", {"path": "~/mnt/retirement"}), "INSTRUCTIONS.md")
+refused("a tool that moves a project's folder", run("PreToolUse", "mcp__remote-devices__device_move_file", {"path": "~/mnt/garden"}), "INSTRUCTIONS.md")
 
 w0 = f"echo x >> {B}/wiki/x.md"
 # The reason says why, and what to do instead.
@@ -454,7 +453,7 @@ cd {B} && python3 scripts/next-steps open rethread
 cd {B} && bash scripts/slugify "A b.md"
 cat > {B}/sources/x.md <<'EOF'\\nx\\nEOF
 echo x >> {B}/sources/INDEX.md
-sed -i 's/a/b/' {B}/projects/retirement/content/README.md
+sed -i 's/a/b/' {B}/projects/garden/content/README.md
 """
 for cmd in each(FILING):
     allowed("filing: " + cmd, pre(cmd, sid=held())); allowed(cmd, pre(cmd, sid=new()))
@@ -503,7 +502,7 @@ refused("a backup doesn't revive a lapsed one", pre(w, sid=s, now=t + 41 * 60))
 GOOD = """---
 title: "X"
 date: 2026-11-24
-project: retirement
+project: garden
 source: cowork-conversation
 ---
 
@@ -523,9 +522,9 @@ cp {B}/raw/x.pdf /tmp/x.pdf
 pdftotext {B}/raw/x.pdf - | head
 cd {B} && for f in raw/note-*.md; do head -20 "$f"; done
 cd {B} && while IFS= read -r f; do head -3 "$f"; done < <(ls raw/*.md)
-cd {B} && python3 - <<'EOF'\\np='projects/retirement/content/README.md'\\ns=open(p).read().replace('x','see wiki/y.md')\\nopen(p,'w').write(s)\\nEOF
+cd {B} && python3 - <<'EOF'\\np='projects/garden/content/README.md'\\ns=open(p).read().replace('x','see wiki/y.md')\\nopen(p,'w').write(s)\\nEOF
 cd {B} && cat <<'EOF' >> projects/x/content/README.md\\n- don't (yet) rm raw/x\\nEOF
-cp {B}/templates/project-README.md ~/mnt/retirement/content/README.md
+cp {B}/templates/project-README.md ~/mnt/garden/content/README.md
 diff {B}/wiki/a.md /tmp/a.md
 tar -czf /tmp/w.tgz {B}/wiki
 unzip -l {B}/raw/x.zip
@@ -533,30 +532,30 @@ unzip {B}/raw/x.zip -d /tmp/x
 git -C {B} status
 cd {B} && git log --oneline -3
 cd {B} && git diff
-cd ~/mnt/retirement && echo x > content/README.md
-echo x >> ~/mnt/retirement/content/README.md
-rm ~/mnt/retirement/content/old.md
-mv ~/mnt/retirement/a.png ~/mnt/retirement/content/
-mkdir -p {B}/projects/retirement/content/raw
-echo x > {B}/projects/retirement/content/raw/x.md
-echo x > ~/mnt/retirement/content/INSTRUCTIONS.md
+cd ~/mnt/garden && echo x > content/README.md
+echo x >> ~/mnt/garden/content/README.md
+rm ~/mnt/garden/content/old.md
+mv ~/mnt/garden/a.png ~/mnt/garden/content/
+mkdir -p {B}/projects/garden/content/raw
+echo x > {B}/projects/garden/content/raw/x.md
+echo x > ~/mnt/garden/content/INSTRUCTIONS.md
 python3 -c "print(open('{M}/wiki/x.md').read().replace('a','b'))"
 python3 -c "open('/tmp/x','w').write(open('{M}/wiki/x.md').read())"
 echo "don't rm raw/x.md"
 echo 'rm {B}/raw/x.md'
-grep -rn 'rm {B}/raw' ~/mnt/retirement/content
-cat > ~/mnt/retirement/content/x.md <<'EOF'\\nrm {B}/raw/x.md\\necho x > {B}/AGENTS.md\\nEOF
+grep -rn 'rm {B}/raw' ~/mnt/garden/content
+cat > ~/mnt/garden/content/x.md <<'EOF'\\nrm {B}/raw/x.md\\necho x > {B}/AGENTS.md\\nEOF
 rm -rf ~/mnt/other-repo/raw
 cd ~/mnt/other-repo && rm raw/x && git checkout -- . && echo x > README.md
 cd /tmp && mkdir raw && rm raw/x && echo x > AGENTS.md
 echo x > ~/dev/other/AGENTS.md
 echo x > {B}notes/raw/x.md
-set -o noclobber; cp /tmp/a ~/mnt/retirement/content/
+set -o noclobber; cp /tmp/a ~/mnt/garden/content/
 set -o noclobber; printf x > {B}/raw/x.txt
 set -C; cd {B} && echo x > raw/some.txt
 cd {B} && set -o noclobber && cat /tmp/x > raw/x.pdf
 cp -n /tmp/x.pdf {B}/raw/x.pdf
-mv -n ~/mnt/retirement/x.pdf {B}/raw/
+mv -n ~/mnt/garden/x.pdf {B}/raw/
 cp --no-clobber "/tmp/a b.pdf" "{B}/raw/a b.pdf"
 bash -c 'set -o noclobber; echo x > {B}/raw/x.txt'
 (set -C; echo x > {B}/raw/x.txt)
@@ -581,16 +580,16 @@ cat > /tmp/a.sh <<'EOF'\\nrm {B}/raw/x.md\\nEOF\\necho ls | bash
 git -C {B}notes checkout -- .
 git -C ~/mnt/other-repo reset --hard
 mv -n -t {B}/raw/ /tmp/x.pdf
-P=$(ls -d ~/mnt/retirement); cd "$P/content" && echo x > README.md
+P=$(ls -d ~/mnt/garden); cd "$P/content" && echo x > README.md
 T=$(mktemp -d); cd "$T"; echo x > README.md
-cd ~/mnt/retirement/content; cd /tmp; cd -; echo x > README.md
+cd ~/mnt/garden/content; cd /tmp; cd -; echo x > README.md
 ls {B}/raw/*.md | xargs -I{{}} cp {{}} /tmp/
-for f in ~/mnt/retirement/*.png; do mv "$f" ~/mnt/retirement/"$(basename "$f" .png)".jpg; done
-mv "$f" ~/mnt/retirement/"$(basename "$f")"
-cp -R /tmp/out ~/mnt/retirement/content/
-cp -R /tmp/out ~/mnt/retirement/
-rsync -a /tmp/r/ ~/mnt/retirement/content/
-cp /tmp/a.md ~/mnt/retirement/
+for f in ~/mnt/garden/*.png; do mv "$f" ~/mnt/garden/"$(basename "$f" .png)".jpg; done
+mv "$f" ~/mnt/garden/"$(basename "$f")"
+cp -R /tmp/out ~/mnt/garden/content/
+cp -R /tmp/out ~/mnt/garden/
+rsync -a /tmp/r/ ~/mnt/garden/content/
+cp /tmp/a.md ~/mnt/garden/
 git -C {B} branch -a
 git -C {B} show HEAD:AGENTS.md
 cd {B} && git config --get user.name; git config --global user.name x
@@ -627,20 +626,20 @@ for cmd in each(OK.replace(B, V)):
 SPACED_OK = f"""
 ls "{S}/raw" "{S}/wiki"
 cd "{S}" && git log --oneline -3
-set -o noclobber; cat > "{S}/raw/note-x-2026-11-24.md" <<'EOF'\\n---\\ntitle: "X"\\ndate: 2026-11-24\\nproject: retirement\\nsource: cowork-conversation\\n---\\n\\nBody.\\nEOF
+set -o noclobber; cat > "{S}/raw/note-x-2026-11-24.md" <<'EOF'\\n---\\ntitle: "X"\\ndate: 2026-11-24\\nproject: garden\\nsource: cowork-conversation\\n---\\n\\nBody.\\nEOF
 cp -n "/tmp/a b.pdf" "{S}/raw/a b.pdf"
-echo x > "{S}/projects/retirement/content/README.md"
-echo x > "{S}/projects/retirement/INSTRUCTIONS.md"
+echo x > "{S}/projects/garden/content/README.md"
+echo x > "{S}/projects/garden/INSTRUCTIONS.md"
 rm "/Users/someone/Documents/My Old Stuff/brain/raw/x.md"
 rm "/Users/someone/Documents/My second-brain/raw/x.md"
-rm ~/mnt/retirement/content/second-brain/raw/x.md
-git -C ~/mnt/retirement/content/second-brain reset --hard
+rm ~/mnt/garden/content/second-brain/raw/x.md
+git -C ~/mnt/garden/content/second-brain reset --hard
 """
 for cmd in each(SPACED_OK):
     allowed("spaced, allowed: " + cmd, pre(cmd, sid=new()))
 s = held()
 allowed("spaced, filing", pre(f'echo x > "{S}/wiki/x.md"', sid=s))
-# The folder's names are one list (#93): a name added to it is the rethread folder's too.
+# The folder's names are one list: a name added to it is the rethread folder's too.
 import brain
 was = brain.NAMES
 brain.NAMES = was + ("next-brain",)
@@ -650,7 +649,7 @@ try:
 finally:
     brain.NAMES = was
 # A rethread folder is named rethread or rethread-<suffix>, or, set up before the
-# rename, second-brain or second-brain-<suffix> (#126), in any case, and the
+# rename, second-brain or second-brain-<suffix>, in any case, and the
 # outermost such folder in a path is the root.
 for cmd in ("rm /Users/someone/rethread/raw/x.md", "rm ~/mnt/rethread-work/raw/x.md",
             "rm '/Users/someone/Notes/Rethread-Studio/wiki/x.md'", "rm /Users/someone/rethread-a/archive/x.md",
@@ -669,7 +668,7 @@ p = new(); lock = f"cd {B} && bin/filing lock a"
 refused("as Cowork runs it", pre(f"rm {B}/raw/x.md", sid=p, process=True), "raw/")
 allowed("as Cowork runs it, reading", pre(f"ls {B}/raw", sid=p, process=True))
 allowed("as Cowork runs it, after a lock", post(lock, sid=p, process=True)); allowed("the lock is kept between runs", pre(w, sid=p, process=True))
-allowed("commit to content", commit(f"{M}/projects/retirement/content/a.md", "~/mnt/retirement/a.png", f"{M}/sources/a.md", "/Users/someone/dev/other/AGENTS.md", "~/mnt/other/README.md"))
+allowed("commit to content", commit(f"{M}/projects/garden/content/a.md", "~/mnt/garden/a.png", f"{M}/sources/a.md", "/Users/someone/dev/other/AGENTS.md", "~/mnt/other/README.md"))
 allowed("delete permission", run("PreToolUse", "mcp__remote-devices__device_request_delete_permission", {"paths": [M]}))
 allowed("a reading tool", run("PreToolUse", "mcp__remote-devices__device_read_file", {"path": f"{M}/raw/x.md"}))
 for tool, i in (("Write", {"file_path": f"{M}/raw/x.md"}), ("Edit", {"file_path": f"{M}/wiki/x.md"}), ("Bash", {"command": f"rm {M}/raw/x.md"})):
@@ -678,7 +677,7 @@ for raw in ("", "not json", "[]", '{"tool_name": 3}', '{"tool_name": "%s", "tool
     allowed("odd input: " + raw, run("PreToolUse", "", {}, raw=raw))
 allowed("no place to keep state", pre(f"ls {B}", env={"HOUSE_RULES_STATE": "/dev/null/x"}))
 
-# 6. The folder's scripts/ takes only a byte-for-byte copy of the plugin's (#125).
+# 6. The folder's scripts/ takes only a byte-for-byte copy of the plugin's.
 SRC = hook.parent.parent / "scripts"
 SHIPPED = sorted(f.name for f in SRC.iterdir() if f.is_file())
 def text(name): return (SRC / name).read_text()
@@ -748,7 +747,7 @@ for label, got in (("Cowork's copy tool, changed bytes", commit(f"{M}/scripts/fi
 def cap(name, text, how="set -o noclobber; cat > {p} <<'EOF'\n{t}EOF\n", b=B): return how.format(p=f"{b}/raw/{name}", t=text)
 good = cap("note-x-2026-11-24.md", GOOD)
 allowed("a good capture", pre(good)); allowed("nothing to say after it", post(good))
-s = new(); broken = cap("note-x-2026-11-24.md", GOOD.replace("project: retirement\n", ""))
+s = new(); broken = cap("note-x-2026-11-24.md", GOOD.replace("project: garden\n", ""))
 refused("a capture with no project", pre(broken, sid=s), "missing project", "note-x-2026-11-24.md")
 allowed("told once, it isn't stopped", pre(broken, sid=s)); allowed("corrected", pre(good, sid=s))
 refused("no header", pre(cap("note-x-2026-11-24.md", "hello\n"), sid=new()), "no valid header")
@@ -766,8 +765,8 @@ for c in (f"cp -n /tmp/note-x-2026-11-24.md {B}/raw/note-x-2026-11-24.md", f"cp 
         if not named.startswith("scripts/") or not (hook.parent.parent / named).is_file() or named[8:] not in brain.SCRIPTS:
             bad("after a save it can't read, it names only what the plugin ships: " + c, named)
     if "AGENTS.md" not in err or "Scripts" not in err: bad("it says to make the copy first: " + c, err)
-# 7. A curator in Claude Code (#171): judged once curate has marked the session, with Cowork's reasons.
-MARK = ": rethread curator retirement"
+# 7. A curator in Claude Code: judged once curate has marked the session, with Cowork's reasons.
+MARK = ": rethread curator garden"
 def ccall(event, tool, given, sid, cwd="/Users/someone/dev/app", **k): return run(event, tool, given, sid=sid, cwd=cwd, **k)
 def cbash(cmd, sid, event="PreToolUse", **k): return ccall(event, "Bash", {"command": cmd}, sid, **k)
 def marked():
@@ -810,9 +809,9 @@ refused("Write in raw/ may overwrite", ccall("PreToolUse", "Write", {"file_path"
 refused("Edit in wiki/ without the lock", ccall("PreToolUse", "Edit", {"file_path": f"{M}/wiki/x.md", "old_string": "a", "new_string": "b"}, c), "filing lock")
 refused("NotebookEdit in archive/", ccall("PreToolUse", "NotebookEdit", {"notebook_path": f"{M}/archive/x.ipynb"}, c), "permanent record")
 refused("Write to how rethread runs", ccall("PreToolUse", "Write", {"file_path": f"{M}/AGENTS.md", "content": "x"}, c), "how rethread runs")
-allowed("Write to a project's content", ccall("PreToolUse", "Write", {"file_path": f"{M}/projects/retirement/content/README.md", "content": "x"}, c))
+allowed("Write to a project's content", ccall("PreToolUse", "Write", {"file_path": f"{M}/projects/garden/content/README.md", "content": "x"}, c))
 allowed("Edit outside the rethread folder", ccall("PreToolUse", "Edit", {"file_path": "/Users/someone/dev/app/a.rb"}, c))
-allowed("Write a project's instructions by name", ccall("PreToolUse", "Write", {"file_path": f"{M}/projects/retirement/INSTRUCTIONS.md", "content": "x"}, c))
+allowed("Write a project's instructions by name", ccall("PreToolUse", "Write", {"file_path": f"{M}/projects/garden/INSTRUCTIONS.md", "content": "x"}, c))
 allowed("Write the plugin's own script into scripts/", ccall("PreToolUse", "Write", {"file_path": f"{M}/scripts/VERSION", "content": (hook.parent.parent / "scripts/VERSION").read_text()}, c))
 refused("Write another script into scripts/", ccall("PreToolUse", "Write", {"file_path": f"{M}/scripts/VERSION", "content": "0\n"}, c), "only copy the plugin's scripts")
 allowed("a new file in raw/, made as save says", cbash(f"set -o noclobber; cat > {M}/raw/note-x-2026-11-24.md <<'EOF'\n{GOOD}EOF\n", c))
@@ -828,7 +827,7 @@ beside = pathlib.Path(TMP.name) / "beside"; beside.mkdir(); shutil.copy(cs, besi
 refused("the plugin's copy-scripts, copied beside other scripts", cbash(f'bash "{beside}/copy-scripts" "{M}"', c), "isn't known")
 for dest in (f"{M}/archive", f"{M}/raw", f"{M}/wiki", f"{M}/bin"):
     refused("the plugin's copy-scripts, given a guarded folder: " + dest, cbash(f'bash "{cs}" "{dest}"', c), "isn't known")
-for dest in (f"{M}/projects/retirement/content", "/tmp/elsewhere"):
+for dest in (f"{M}/projects/garden/content", "/tmp/elsewhere"):
     allowed("the plugin's copy-scripts, given a folder nothing guards: " + dest, cbash(f'bash "{cs}" "{dest}"', c))
 refused("the plugin's copy-scripts, given more", cbash(f'bash "{cs}" "{M}" "{M}/archive"', c), "isn't known")
 refused("MultiEdit in raw/", ccall("PreToolUse", "MultiEdit", {"file_path": f"{M}/raw/x.md", "edits": []}, c), "raw/")
@@ -841,11 +840,11 @@ refused("and a rethread folder in ~/mnt on the Mac is still the rethread folder"
 leftover = [f.name for f in pathlib.Path(TMP.name).iterdir() if f.name.endswith(".json") is False and f.is_file() and ".json." in f.name]
 if leftover: bad("state is written aside and renamed into place", leftover)
 # The filing lock, in a Code session, as in Cowork.
-f = marked(); lk = f'cd {M} && python3 scripts/filing lock "Claude Code, retirement"'
+f = marked(); lk = f'cd {M} && python3 scripts/filing lock "Claude Code, garden"'
 allowed("the lock", cbash(lk, f)); allowed("the lock taken", cbash(lk, f, "PostToolUse"))
 allowed("Edit in wiki/ while filing", ccall("PreToolUse", "Edit", {"file_path": f"{M}/wiki/x.md"}, f))
 allowed("archive-file while filing", cbash(f"cd {M} && python3 scripts/archive-file raw/x.md", f))
-allowed("unlock", cbash(f'cd {M} && python3 scripts/filing unlock "Claude Code, retirement"', f, "PostToolUse"))
+allowed("unlock", cbash(f'cd {M} && python3 scripts/filing unlock "Claude Code, garden"', f, "PostToolUse"))
 refused("wiki/ again once unlocked", ccall("PreToolUse", "Edit", {"file_path": f"{M}/wiki/x.md"}, f), "filing lock")
 # Unmarked, the maintainer files, distills and closes untouched.
 mt = new()
@@ -899,10 +898,10 @@ allowed("Mac-hosted Cowork: opens a step in another project's next/", wbash(OPEN
 allowed("Mac-hosted Cowork: closes a step there", wbash(CLOSE.format(B)))
 allowed("Mac-hosted Cowork: edits a step's file", wcall("PreToolUse", "Edit", {"file_path": f"{MP}/{STEP}", "old_string": "status: open", "new_string": "status: done"}))
 allowed("Mac-hosted Cowork: Write the plugin's own script into scripts/", wcall("PreToolUse", "Write", {"file_path": f"{MP}/scripts/VERSION", "content": text("VERSION")}))
-allowed("Mac-hosted Cowork: Write to a project's content", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/retirement/content/README.md", "content": "x"}))
-allowed("Mac-hosted Cowork: Write a project's instructions by name", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/retirement/INSTRUCTIONS.md", "content": "x"}))
+allowed("Mac-hosted Cowork: Write to a project's content", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/garden/content/README.md", "content": "x"}))
+allowed("Mac-hosted Cowork: Write a project's instructions by name", wcall("PreToolUse", "Write", {"file_path": f"{MP}/projects/garden/INSTRUCTIONS.md", "content": "x"}))
 allowed("Mac-hosted Cowork: Edit outside the rethread folder", wcall("PreToolUse", "Edit", {"file_path": "/Users/someone/Documents/a.md"}))
-for path in (f"{MP}/raw/note-x-2026-11-24.md", f"{MP}/wiki/x.md", f"{MP}/archive/x.md", f"{MP}/projects/retirement/content/a.md"):
+for path in (f"{MP}/raw/note-x-2026-11-24.md", f"{MP}/wiki/x.md", f"{MP}/archive/x.md", f"{MP}/projects/garden/content/a.md"):
     cloud, here = commit(path, sid=new()), wcall("PreToolUse", "Write", {"file_path": path, "content": "x"})
     if cloud[0] != here[0]: bad("Mac-hosted Cowork's Write, judged as Cowork's copy to the Mac: " + path, f"{here} vs {cloud}")
 # The filing lock, taken in its shell, lets its own file tools file.
@@ -927,7 +926,7 @@ report "every call is refused or let through as the house rules say" "$cases"
 
 # --- the hooks as the plugin ships them ------------------------------------------
 # Each command in hooks.json, run by a shell as a session's would be. `python3`
-# exits 2, which refuses, when it can't open its script (#107), so what becomes of
+# exits 2, which refuses, when it can't open its script, so what becomes of
 # a missing one is the command's to say and the cases above can't see it.
 shipped="$(python3 -I - "$REPO/$PLUGIN" <<'PY' 2>&1
 import json, os, pathlib, shutil, subprocess, sys, tempfile
@@ -1014,7 +1013,7 @@ has plugins/rethread/README.md "setting up installs one plugin" "Its hooks are t
 has "$recipe" "the final check confirms it is active" "touch -c"
 has plugins/rethread/rules/AGENTS.md "Cowork is told what the refusals are" "house rules"
 has plugins/rethread/skills/converse/SKILL.md "the converse skill says how to create a file in Cowork" "set -o noclobber"
-# Nothing still says they never act in Claude Code (#171).
+# Nothing still says they never act in Claude Code.
 said="$(git -C "$REPO" grep -n -i -E "nothing here runs in a Claude Code session|in Claude Code nothing does|don't act in Claude Code|in Claude Code \\(where they don't act\\)|act only on Cowork's tools for the Mac\\.|act only in Cowork's|no Claude Code session ever runs" -- plugins .claude-plugin 2>/dev/null; true)"
 if [ -z "$said" ]; then pass "nothing that ships says the house rules never act in Claude Code"
 else fail "nothing that ships says the house rules never act in Claude Code" "$(head -3 <<<"$said")"; fi

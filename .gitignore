@@ -8,11 +8,11 @@ wiki
 /lessons
 # Who this install's owner is (plugins/rethread/rules/AGENTS.md, For the curator).
 /OWNER.md
-# What marks this folder as a rethread folder (bin/brain setup, #93): a clone or a worktree has none.
+# What marks this folder as a rethread folder (bin/brain setup): a clone or a worktree has none.
 /BRAIN.md
 /RETHREAD.md
-# The rethread folder's copy of the plugin's scripts, which sessions run (#121;
-# plugins/rethread/rules/AGENTS.md, Scripts). Its master is plugins/rethread/scripts/.
+# The rethread folder's copy of the plugin's scripts, which sessions run
+# (plugins/rethread/rules/AGENTS.md, Scripts). Its master is plugins/rethread/scripts/.
 /scripts/
 plans
 tickets
@@ -22,14 +22,14 @@ site
 backups
 # A project (its instructions, state, decisions, outputs) may hold PII, so it stays
 # on disk. Intake's instructions and the recipe for a project are shared rules
-# (plugins/rethread/rules/: INTAKE.md, prompts/adding-a-project.md), so nothing in projects/ is tracked (#163).
+# (plugins/rethread/rules/: INTAKE.md, prompts/adding-a-project.md), so nothing in projects/ is tracked.
 /projects/
 # The page of open next steps, made on request (scripts/next-steps page); it may hold personal details.
 /next-steps.html
-# Where a Cowork session saves a file it attaches for the owner (seen in #2's runs).
+# Where a Cowork session saves a file it attaches for the owner (seen in Cowork runs).
 /Claude outputs/
 # What Python compiles when a helper imports another (a Cowork session leaves
 # it in bin/).
 __pycache__/
-# Per-person Claude Code settings: one developer's own tooling (#143).
+# Per-person Claude Code settings: one developer's own tooling.
 /.claude/settings.local.json

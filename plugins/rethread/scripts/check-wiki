@@ -4,7 +4,7 @@ index lists every entry once, with its updated date, and links only entries that
 exist; every section carries a date or an Unresolved mark; every entry opens with
 valid frontmatter; every claim's tag is in one of the two forms WIKI.md gives,
 with real dates, and ends its claim; and every learned claim, the older form, is
-labelled in the one form WIKI.md gives (#59). Prints one line per problem, and
+labelled in the one form WIKI.md gives. Prints one line per problem, and
 exits 1 if there is any.
 
   python3 scripts/check-wiki               check the rethread folder's wiki/

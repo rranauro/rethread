@@ -6,7 +6,7 @@
 # Rethread where Rethread isn't there. tests/release.sh checks that each plugin is
 # released on its own, and tests/what-ships.sh that each is checked for what ships.
 # Each listed plugin's description is at most 500 characters, which claude.ai's
-# marketplace sync requires.
+# marketplace sync requires, and its folder carries the repository's LICENSE.
 # Guards: what an install receives: the marketplace listing and each add-on plugin's layout and skills.
 #
 #   tests/add-ons.sh
@@ -86,6 +86,25 @@ PY
 )"
 if [ -z "$long" ]; then pass "every listed plugin's description, in the listing and its plugin.json, is at most 500 characters"
 else fail "every listed plugin's description, in the listing and its plugin.json, is at most 500 characters" "$long"; fi
+
+# --- each listed plugin's folder carries the licence -------------------------------------
+# An owner who installs a folder, or its release zip, has only what is in it.
+unlicensed="$(python3 -I - "$REPO" <<'PY' 2>&1
+import pathlib, sys
+repo = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(repo / "bin"))
+import listing
+root = (repo / "LICENSE").read_bytes()
+for name, folder in listing.plugins(repo):
+    copy = repo / folder / "LICENSE"
+    if not copy.is_file():
+        print(f"{folder} has no LICENSE")
+    elif copy.read_bytes() != root:
+        print(f"{folder}/LICENSE differs from the repository's")
+PY
+)"
+if [ -z "$unlicensed" ]; then pass "every listed plugin's folder carries a LICENSE identical to the repository's"
+else fail "every listed plugin's folder carries a LICENSE identical to the repository's" "$unlicensed"; fi
 
 # --- Rethread's own plugin names no add-on ---------------------------------------------
 # By its plugin's name or a skill's, as a whole word, anywhere in Rethread's folder:

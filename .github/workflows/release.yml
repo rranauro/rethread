@@ -1,14 +1,14 @@
 name: release
 
-# Sets each plugin's next version after a change to it merges (#136, #5): Rethread's
+# Sets each plugin's next version after a change to it merges (#5): Rethread's
 # and each add-on the marketplace lists. A PR leaves every version alone; bin/release
 # decides from main's history which plugins changed since their own last release,
 # and commits one release for them if any did. That
 # commit goes straight to main (CLAUDE.md names the exception), pushed as the
 # deploy key in the RELEASE_DEPLOY_KEY secret: the main ruleset refuses the
-# built-in token and lets deploy keys bypass it (#155). The secret belongs to the
+# built-in token and lets deploy keys bypass it. The secret belongs to the
 # versioning environment, whose only deployment branch is main, so a workflow run
-# on any other branch can't read it and push past the ruleset (#160). Unlike the
+# on any other branch can't read it and push past the ruleset. Unlike the
 # token's, that push starts this workflow again, and that run releases nothing,
 # since the release it pushed is the last one in main's history.
 on:
@@ -40,7 +40,7 @@ jobs:
       - name: Release each plugin that changed
         env:
           HAS_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY != '' }}
-          # What bin/release checks what ships for (#161). Without it, it refuses.
+          # What bin/release checks what ships for. Without it, it refuses.
           BRAIN_NAMES: ${{ secrets.BRAIN_NAMES }}
         run: |
           git config user.name "github-actions[bot]"
@@ -78,7 +78,7 @@ jobs:
       - name: Publish each plugin's last release as a zip
         env:
           GH_TOKEN: ${{ github.token }}
-          # The zips are checked for what ships again (#161): the names grow.
+          # The zips are checked for what ships again: the names grow.
           BRAIN_NAMES: ${{ secrets.BRAIN_NAMES }}
         run: |
           # The GitHub Releases that have their zip: bin/release writes every release since.

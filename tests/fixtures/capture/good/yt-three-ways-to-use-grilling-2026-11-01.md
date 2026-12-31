@@ -5,7 +5,7 @@ channel: AI Hero
 published: 2026-08-14
 captured: 2026-11-01
 source: youtube-paste
-why: "Grilling before building might fix how I scope SimplrStudio tickets."
+why: "Grilling before building might fix how I scope Harbour tickets."
 ---
 
 0:00

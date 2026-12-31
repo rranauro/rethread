@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the scripts a curator runs against content (#121): the plugin carries
+# Checks the scripts a curator runs against content: the plugin carries
 # them in its scripts/, a session runs them from a copy in the rethread folder's own
 # scripts/, and that copy is stamped by the plugin's scripts/VERSION. A copy with
 # no stamp, or one whose stamp differs from the plugin's, is made again, byte for
@@ -178,12 +178,12 @@ else fail "no instruction runs a curator script from bin/ or tests/" "$old"; fi
 if grep -qF 'scripts/VERSION' "$REPO/plugins/rethread/rules/AGENTS.md" && grep -qF 'copy-scripts' "$REPO/plugins/rethread/rules/AGENTS.md"; then
   pass "AGENTS.md says where the scripts run from, and how the copy is checked"
 else fail "AGENTS.md says where the scripts run from, and how the copy is checked" "no scripts/VERSION or copy-scripts in AGENTS.md"; fi
-# The house rules check the copy, so a session adds no check Cowork can't run (#95).
+# The house rules check the copy, so a session adds no check Cowork can't run.
 section() { awk -v h="## $2" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/$1"; }
 case "$(section plugins/rethread/rules/AGENTS.md Scripts)" in *'the house rules are the check: add none of your own'*)
   pass "AGENTS.md Scripts says the house rules are the copy's check" ;;
   *) fail "AGENTS.md Scripts says the house rules are the copy's check" "not under '## Scripts' in AGENTS.md" ;; esac
-# A Cowork session's shell on the Mac can't see the plugin's folder, which is in its cloud workspace (#151).
+# A Cowork session's shell on the Mac can't see the plugin's folder, which is in its cloud workspace.
 scripts_section="$(section plugins/rethread/rules/AGENTS.md Scripts)"
 case "$scripts_section" in *"Read the plugin's stamp and files in your cloud workspace"*'never through the shell on the Mac'*)
   pass "AGENTS.md Scripts says where a Cowork session reads the plugin's stamp" ;;

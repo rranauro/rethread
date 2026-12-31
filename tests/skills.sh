@@ -186,7 +186,7 @@ has "a missing master is reported" '^NO MASTER +shared'
 [ "$status" -ne 0 ] && pass "a missing master exits non-zero" || fail "a missing master exits non-zero" "exit 0"
 
 # --- bin/brain runs it -----------------------------------------------------------
-# From a clone of its own, on the rethread folder that clone names (#140): the plugin's
+# From a clone of its own, on the rethread folder that clone names: the plugin's
 # masters are the clone's, the projects that declare skills are the rethread folder's.
 R="$T/repo"; mkdir -p "$R/plugins/rethread"
 cp -R "$REPO/bin" "$R/bin"

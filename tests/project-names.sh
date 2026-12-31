@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Checks that instruction files call Intake by the name it has in the Cowork app
-# (#21). It is the one project git tracks, so it is the only one what ships
-# names; another project's old name is content, and stays out of here (#84). A
+# Checks that instruction files call Intake by the name it has in the Cowork app.
+# It is the one project git tracks, so it is the only one what ships
+# names; another project's old name is content, and stays out of here. A
 # line that carries a date (YYYY-MM-DD) is history and keeps the old name.
 # Guards: what an install receives: shipped text calling Intake by its app name.
 #
