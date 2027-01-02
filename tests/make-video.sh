@@ -3,6 +3,8 @@
 # is an add-on (#5, tests/add-ons.sh), a plugin of its own beside Rethread's,
 # settles what the video is before anything
 # is written, says which format has been made and presents no other as experience.
+# It offers to study reference videos before the shot list, and has the owner OK
+# an edit plan before footage they recorded is rendered (#84).
 # tests/what-ships.sh checks that the add-on names no project.
 # Guards: what an install receives: the make-video add-on's skill.
 #
@@ -24,6 +26,17 @@ lacks() { # lacks <file> <label> <fixed string>
 under() { # under <file> <label> <heading> <fixed string>
   if grep -qF -- "$4" <<<"$(awk -v h="## $3" '$0==h{on=1;next} on&&/^## /{exit} on' "$REPO/$1" 2>/dev/null)"; then pass "$2"
   else fail "$2" "not under '## $3' in $1: $4"; fi
+}
+stage() { # stage <file> <label> <stage> <fixed string>
+  if grep -qF -- "$4" <<<"$(awk -v h="### $3" '$0==h{on=1;next} on&&/^###? /{exit} on' "$REPO/$1" 2>/dev/null)"; then pass "$2"
+  else fail "$2" "not under '### $3' in $1: $4"; fi
+}
+before() { # before <file> <label> <earlier stage> <later stage>
+  local a b
+  a="$(grep -nxF -- "### $3" "$REPO/$1" 2>/dev/null | head -1 | cut -d: -f1)"
+  b="$(grep -nxF -- "### $4" "$REPO/$1" 2>/dev/null | head -1 | cut -d: -f1)"
+  if [ -n "$a" ] && [ -n "$b" ] && [ "$a" -lt "$b" ]; then pass "$2"
+  else fail "$2" "in $1, '### $3' is at line ${a:-none}, '### $4' at line ${b:-none}"; fi
 }
 
 # --- carried, in any of the rethread folder's projects, and kept out of other sessions -------
@@ -52,9 +65,33 @@ under "$V" "a format nobody has made is said to be one" "Formats" "Nobody has ma
 under "$V" "what is worked out for it is labelled" "Formats" "untried"
 
 # --- every stage is there --------------------------------------------------------------
-for stage in Script Music "Shot list" Capture Build Review Publish; do
+for stage in Script References Music "Shot list" Capture "Edit plan" Build Review Publish; do
   has "$V" "there is a stage for: $stage" "### $stage"
 done
+
+# --- reference videos, studied before the shot list (#84) --------------------------------
+before "$V" "references come before the shot list" References "Shot list"
+stage "$V" "the owner can skip the references" References "They can skip it"
+stage "$V" "it says what it could not see in a reference" References "what you could not see"
+stage "$V" "it doesn't guess at what it could not see" References "Never fill a gap with a guess"
+stage "$V" "only pacing and technique are borrowed" References "Borrow pacing and technique only"
+stage "$V" "no footage, words or music are borrowed" References "never another video's footage, words or music"
+stage "$V" "the owner agrees what is borrowed" References "Agree with the owner, one by one"
+stage "$V" "the choices are saved in the project's content" References "in the project's \`content/\`, as \`<video>-references.md\`"
+stage "$V" "the references are labelled untried" References "*Untried.*"
+stage "$V" "it says what to do with no tool for watching video" References "With no tool for watching video"
+stage "$V" "the shot list follows what was chosen" "Shot list" "(*References*)"
+
+# --- footage the owner recorded, cut only to a plan they OK (#84) --------------------------
+before "$V" "the edit plan comes before the build" "Edit plan" Build
+stage "$V" "the edit plan is for footage the owner recorded" "Edit plan" "footage the owner recorded"
+stage "$V" "nothing is rendered until the owner OKs the plan" "Edit plan" "until they OK it"
+stage "$V" "the plan lists the retakes" "Edit plan" "**Retakes:**"
+stage "$V" "the plan lists the pauses to cut" "Edit plan" "**Pauses:**"
+stage "$V" "the edit plan is saved in the project's content" "Edit plan" "in the project's \`content/\`, as \`<video>-edit-plan.md\`"
+stage "$V" "the edit plan is labelled untried" "Edit plan" "*Untried.*"
+stage "$V" "the build follows what was chosen" Build "Follow the choices in *References*"
+stage "$V" "the build renders only from a plan they OK'd" Build "render only from an edit plan"
 
 # --- general: no project's path, product or notes ----------------------------------------
 for own in "projects/" "~/Movies"; do

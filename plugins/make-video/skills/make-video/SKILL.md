@@ -47,7 +47,7 @@ Where what a project wrote earlier about making videos, or a wiki entry on it, d
 
 ## Formats
 
-- **Made:** an explainer with music and no voice: a product overview of about a minute, through several cuts (2026-11-07 to 2026-11-20). What *Stages* says comes from it.
+- **Made:** an explainer with music and no voice: a product overview of about a minute, through several cuts (2026-11-07 to 2026-11-20). What *Stages* says comes from it, but for *References* and *Edit plan*, which are untried.
 - **Not made:** every other one: an explainer of another kind or length, an explainer with a voice, a tutorial with either sound, a use case. Nobody has made one. Say so to the owner. Use the stages that carry over, work out the rest with the owner, and label each part you work out as untried wherever you write it. Never give a guess, or general advice, as what was learned here. How to write for a voice, record one or cut to one is not known here, and nor is how to show a task step by step. The one thing settled in advance for a tutorial, and itself untried, is that it covers one feature and names it.
 
 ## Stages
@@ -55,6 +55,8 @@ Where what a project wrote earlier about making videos, or a wiki entry on it, d
 Keep this order: the work went well once it did. Each stage ends with the owner's OK before the next begins. Where the owner brings a video that is partly made, start from the stage it is in.
 
 What is marked *music only* isn't known to hold with a voice, and nothing here has been tried on a tutorial.
+
+*References* and *Edit plan* were added later and are untried: no video has been made with either. Say so to the owner when you reach one, and label what comes of it as untried wherever you write it. Either can be passed over: *References* when the owner skips it, *Edit plan* when they recorded no footage.
 
 ### Script
 
@@ -73,6 +75,21 @@ The words come first, and the pictures are cut to them. *Music only:* the text a
 
 Save it in the project's `content/`, as `<video>-script.md`. Outside the rethread folder, put it where the owner says.
 
+### References
+
+*Untried.* Offer this before the music and the shot list, since a pace worth borrowing bears on both: would the owner like to name two or three videos whose editing they like, for this one to borrow from? They can skip it. If they do, go on to *Music* and don't ask again for this video.
+
+- Study how each one is edited, not what it says: how long shots are held and where the cuts fall, how the pace changes, how captions look and come in, zooms and other moves, and the transitions.
+- A link the owner gives here is still saved as the `converse` skill says, but don't ask for its transcript: this step doesn't need one.
+- Watch with whatever tool for watching video the session has. Where the tool sends the video to another service, say so first, and wait for the owner's yes if the video isn't public.
+- Know what the tool showed you. Frames taken every so often miss cuts between them, and don't show how a move or a transition runs; a transcript shows nothing of the picture. Look closer at a short stretch where the tool can.
+- For each video, tell the owner what you saw, with its times, and what you could not see or hear. Never fill a gap with a guess, or with what videos of that kind usually do. If another model did the watching, say that these are its observations.
+- **With no tool for watching video,** say so, and don't judge the editing from a title, a description, a transcript or memory. Offer the owner three ways on: install such a tool and come back to this step, describe what they like or give you screenshots of it, or skip the step. Write down what they describe as their words, not as something you saw.
+- Borrow pacing and technique only, never another video's footage, words or music, and nothing that would pass for its brand.
+- Agree with the owner, one by one, which to borrow and which to leave. Where a choice goes against something this skill says, such as a live zoom where *Shot list* has a hard cut, say what was learned and let them choose. What they choose holds for this video.
+
+Save it in the project's `content/`, as `<video>-references.md`: each video's title and link, what was seen and what couldn't be, and the choices, each with where in this video it applies. The shot list and the build follow those choices: read the file before each, and name the choice a shot uses in the shot list. Outside the rethread folder, put it where the owner says.
+
 ### Music
 
 - *Music only:* choose the track before editing, because every cut lands on its beat.
@@ -86,6 +103,7 @@ Save it in the project's `content/`, as `<video>-script.md`. Outside the rethrea
 
 Stills carry a short overview better than moving screen captures, which try to do too much and fight the text.
 
+- Where the owner chose things to borrow (*References*), follow them, and say on each shot which one it uses.
 - *Music only:* one still per card, and at most two screens per caption. Four screens under one line was the hardest part to follow.
 - Name each file by its shot number and what it shows (`03-the-editor.png`), so that they sort in script order.
 - Change one thing at a time. When a caption changes and the picture moves together, the viewer is reading and looking at once and loses the story.
@@ -108,8 +126,22 @@ Give the owner a checklist of what to capture, shot by shot:
 - Call what is on screen by the name viewers see, never by an ID, since IDs change.
 - Dates in captures age. A stale and a fresh pair need an obviously past year for the stale one, and the day the fresh one must be captured again written down.
 
+### Edit plan
+
+*Untried.* Only for footage the owner recorded, such as themselves talking or their screen. Show them a plan of the edit, and render nothing, not even one shot's clip, until they OK it.
+
+- Work from the recording itself: a transcript with times for what is said, `ffmpeg -af silencedetect` for the pauses, and frames for what is on screen. Say what you couldn't see or hear, and don't guess at it. Where a tool would send the recording to another service, ask the owner first.
+- List, in order, each stretch to keep and each to cut, with its start and end times, what is said or shown there, and why.
+- **Retakes:** put the takes of the same line together, say which you would keep and why, and let the owner choose.
+- **Pauses:** list each one to cut or shorten, and how much of it stays. Leave one that lets a point land.
+- Say where captions, zooms, stills and transitions go, following the shot list and what was chosen in *References*.
+- Give the length before and after.
+
+Save it in the project's `content/`, as `<video>-edit-plan.md`, with the owner's OK and its date. Outside the rethread folder, put it where the owner says. If the plan changes after that, show the change and get their OK again before rendering it. The recording itself is never changed: cuts are made in the build.
+
 ### Build
 
+- Follow the choices in *References*, and for footage the owner recorded, render only from an edit plan they have OK'd.
 - A scripted ffmpeg build turns stills, text and music into a cut in about a minute, so another try is cheap, and nobody has to learn a video editor. Extend the project's latest one if it has one.
 - Media never goes into the rethread folder, whose backups copy everything in it on every run. Put stills, music and cuts where the project keeps its media, or outside the rethread folder in a place agreed with the owner.
 - Let each picture land first. Bring its caption in a beat later, on a frame that isn't moving. Move only after a hold of about 1.5 seconds (three beats), eased (smoothstep), and no further than 1.05×, but for the rare move that says something itself.
